@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-27-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-28-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -891,8 +891,6 @@
     html.gm .set-open-btn, html.gm .gd-guide, html.gm .gd-legend, html.gm .gd-ok, html.gm .btn-restore-all-day { display: none !important; }
     /* temporizador: solo lo necesario, más grande */
     html.gm #tm_overlay #tm_prev, html.gm #tm_overlay #tm_more_btn, html.gm #tm_overlay #tm_radj, html.gm #tm_overlay #tm_radjl, html.gm #tm_overlay #tm_more, html.gm #tm_overlay #tm_plus, html.gm #tm_overlay #tm_stop, html.gm #tm_overlay #tm_bd, html.gm #tm_overlay #tm_summary, html.gm #tm_overlay #tm_scrollhint { display: none !important; }
-    html.gm #tm_overlay #tm_round { pointer-events: none; }
-    html.gm #tm_overlay #tm_round::after { content: none !important; }
     html.gm #tm_overlay #tm_station { font-size: 1.55rem !important; }
     html.gm #tm_overlay #tm_side { width: 128px !important; }
     html.gm #tm_overlay #tm_side > .tm-btn { padding: 16px 4px !important; }
@@ -10905,7 +10903,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var ph = CT.phases[CT.i], G = CT.guide, o = { t: now, i: CT.i, pos: G.pos, rr: ph.r, rt: CT.rounds, rl: CT.roundLabel || 'Serie', pt: ph.t, sn: ctShort(ph.st || '') };
       if (ph.open) o.oe = CT.paused ? (CT.openElapsed || 0) : now - CT.openStart; else o.rm = CT.paused ? (CT.remain || 0) : Math.max(0, CT.end - now);
       if (G.cls) { o.k = 'c'; o.clase = G.clase; o.t0 = G.t0; o.res = G.results; o.am = CT.amrapN || 0; o.nr = CT.noReady ? 1 : 0; o.ls = CT.listSel || 0; o.sq = CT.seqI || 0; o.tm = G.times || []; var tbS = G.times && G.times[G.pos]; o.bt = tbS ? now - tbS.t0 : 0; }
-      else { o.k = 'g'; o.dayId = G.dayId; o.ci = CT.ci; }
+      else { o.k = 'g'; o.dayId = G.dayId; o.ci = CT.ci; if (G.at) o.at = G.at; }   // «at»: si cambió de lugar, al continuar el bloque se rearma igual
       resumeStore(o);
     }
     function ctSaveResumeNext(G, nextPos) {   // entre bloques: se retoma en el inicio del siguiente
@@ -11024,6 +11022,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           try { wkToast('▶ Retomas desde la ' + (c.restMode === 'round' ? 'serie ' : 'ronda ') + (nn + 1) + (ss > 0 ? ', ejercicio ' + (ss + 1) : '')); } catch (e) {}
         }
       }
+      if (guide && !extra && guide.at) { if (guide.at.n > 0) extra = guide.at.n; startSt = guide.at.s || 0; }   // modo guiado: punto elegido en «Estoy en…»
       if (extra) c.rondas = (typeof extra === 'number') ? String(Math.max(1, (parseInt(src.rondas, 10) || 1) - extra)) : '1';   // número = retomar; true = "1 serie más"
       var built = buildCircuitPhases(c);
       if (built.err) { await appAlert(built.err); return; }
@@ -11263,7 +11262,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function ctWhereOk() {
       if (CT.cls) return !!clsWhereInfo();
-      return !!(CT.active && !CT.done && !CT.guide && CT.srId && SR[CT.srId] && SR[CT.srId].base >= 1 && CT.phases && CT.phases[CT.i]);
+      return !!(CT.active && !CT.done && (!CT.guide || guiadoOn()) && CT.srId && SR[CT.srId] && SR[CT.srId].base >= 1 && CT.phases && CT.phases[CT.i]);   // también en modo guiado (28/11/2026)
     }
     function ctWhereOpen() {
       if (!ctWhereOk()) return;
@@ -11311,6 +11310,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       var ci = CT.ci, sid = CT.srId, gk = gdKeyOf(sid);
       ctWhereClose();
+      if (CT.guide) {   // modo guiado: el bloque se rearma desde esa ronda/ejercicio y el entreno sigue guiado
+        var G0 = CT.guide;
+        startCircuitTimerGo(ci, sid, false, { dayId: G0.dayId, blocks: G0.blocks, pos: G0.pos, at: { n: TW.r - 1, s: TW.s } }).then(function() { ctSaveResume(true); });
+        return;
+      }
       if (!gk) return;
       try {   // se deja guardado dónde está (también hacia atrás) y el temporizador se rearma desde ahí, igual que al retomar un bloque a medias
         var o = gdStore(gk.dayId);
@@ -12927,7 +12931,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function guideRun(dayId, blocks, pos, resume) {
       var b = blocks[pos]; if (!b) return;
-      startCircuitTimer(b.ci, b.srId, false, { dayId: dayId, blocks: blocks, pos: pos }, resume);
+      startCircuitTimer(b.ci, b.srId, false, { dayId: dayId, blocks: blocks, pos: pos, at: (resume && resume.at) || null }, resume);
     }
     function ctGuideClear() { if (CT.gTimer) { clearInterval(CT.gTimer); CT.gTimer = null; } }
     function ctGuideProgress(ph) {   // barra y texto de avance del día: cuánto llevas y cuánto falta; amarillo cuando ya casi
@@ -17381,6 +17385,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_preg', t: 'Pregunta del día', x: 'Toca una respuesta. Tu coach la ve.' },
       { t: 'Sigue la pantalla', x: 'Después de tocar «Empezar», la pantalla te dice qué ejercicio hacer, te muestra el video, cuenta el tiempo y te avisa cuándo descansar. No tienes que tocar nada más.' },
       { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales, al volver tocas «Continuar» y sigues donde ibas.' },
+      { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
       { t: 'Al terminar', x: 'Tu entreno se guarda solo. Solo te preguntamos cómo te sentiste, para que tu coach lo sepa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas y cuántas veces has venido este mes.' },
       { t: '¡Listo!', x: 'Puedes volver a ver esta explicación cuando quieras con «📖 Cómo usar la app».' }
