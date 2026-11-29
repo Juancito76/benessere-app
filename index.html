@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-28-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-28-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -2423,10 +2423,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (changed) { try { vidLibQueue(name, video); } catch (e) {} }
     }
     function forgetExerciseVideo(name) {
-      var lib = getVideoLibrary();
+      var lib = getVideoLibrary(), was = lib[name];
       delete lib[name];
       setVideoLibrary(lib);
-      try { vidLibQueue(name, ''); } catch (e) {}
+      try { vidLibQueue(name, '', was); } catch (e) {}
+    }
+    // Identifica un video aunque el link esté escrito distinto (youtu.be, watch?v=, shorts…)
+    function vidKey(link) { var v = String(link || '').trim(); return v ? (ytIdStrict(v) || v) : ''; }
+    // ¿Son el mismo ejercicio escrito distinto? (mayúsculas, tildes, signos, plural u orden de palabras; «con» y «sin» no se confunden)
+    function vidSameEx(a, b) {
+      if (!vsNorm(a) || !vsNorm(b)) return false;
+      if (vsNorm(a) === vsNorm(b)) return true;
+      var sin = function(x) { return /(^| )sin( |$)/.test(vsNorm(x)); };
+      return vsSigKey(a) === vsSigKey(b) && sin(a) === sin(b);
     }
     // Se llama al perder el foco un campo de nombre o de video de ejercicio: toma el par
     // actual desde el propio formulario (ya reflejado en routineDays por el oninput previo)
@@ -2546,7 +2555,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<div style="font-weight:700; font-size:0.85rem; margin-bottom:4px;">' + escHtml(n) + '</div>' +
           '<div style="display:flex; gap:8px; align-items:center;">' +
             '<a href="' + escHtml(lib[n]) + '" target="_blank" rel="noopener" style="flex:1; font-size:0.72rem; color:var(--primary); word-break:break-all;">' + escHtml(lib[n]) + '</a>' +
-            '<button type="button" style="background:transparent; border:none; color:#aaa; cursor:pointer; font-size:0.9rem; flex-shrink:0;" onclick="pickVideoDelete(' + jsArg(n) + ')" title="Quitar de la biblioteca">🗑️</button>' +
+            '<button type="button" style="background:transparent; border:none; color:#aaa; cursor:pointer; font-size:0.9rem; flex-shrink:0;" onclick="pickVideoDelete(' + jsArg(n) + ',' + jsArg(lib[n]) + ')" title="Eliminar este video">🗑️</button>' +
           '</div>' +
         '</div>';
       });
@@ -2617,11 +2626,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function vidLibStatus(txt, color) { var el = document.getElementById('videoLibStatus'); if (el) { el.style.color = color || ''; el.innerHTML = txt || ''; } }
     // La biblioteca se reparte en varios registros enlazados (cada uno con un tope de tamaño): el primero es VIDEOS_ID y cada uno apunta al siguiente ("n").
     // Formato de un registro: { _v: 2, e: { ejercicio: link, ... }, n: 'id del siguiente' }. El formato anterior (objeto plano) se sigue leyendo.
-    var VID_CHUNK_RAW = 30000, VID_MAX_CHUNKS = 40;
-    function vidRecEncode(entries, next) {
+    // El primero lleva además «x», la lista de borrados recientes, para que otro dispositivo con una copia vieja no los vuelva a subir.
+    var VID_CHUNK_RAW = 30000, VID_MAX_CHUNKS = 40, VID_TOMB_MAX = 200;
+    function vidRecEncode(entries, next, tomb) {
+      var body = { _v: 2, e: entries, n: next || '' };
+      if (tomb && Object.keys(tomb).length) body.x = tomb;
       return encodePayload(buildUltraCompactState({
         clientName: 'VIDEOS', clientGender: 'o', startDate: '', durationWeeks: 1,
-        coachMsgTitle: '__VIDEOS__', coachMsgBody: JSON.stringify({ _v: 2, e: entries, n: next || '' }), coachName: COACH ? COACH.name : '',
+        coachMsgTitle: '__VIDEOS__', coachMsgBody: JSON.stringify(body), coachName: COACH ? COACH.name : '',
         configFeatures: { nutrition: false, demos: false }, measures: {}, measureLog: [], routineDays: []
       }));
     }
@@ -2632,15 +2644,29 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
         var src = (o._v === 2) ? (o.e || {}) : o, e = {};
         Object.keys(src).forEach(function(k) { if (typeof src[k] === 'string') e[k] = src[k]; });
-        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '' };
+        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {} };
       } catch (err) { return null; }
     }
-    // Anota un cambio pendiente (video vacío = quitar) y programa la subida
-    function vidLibQueue(name, video) {
+    // Anota un cambio pendiente (video vacío = quitar; «was» = el link que se quitó) y programa la subida
+    function vidLibQueue(name, video, was) {
       var k = normKey(name); if (!k) return;
-      var ops = vidOpsGet().filter(function(o) { return normKey(o.n) !== k; });
-      ops.push({ n: String(name).trim(), v: String(video || '').trim() });
+      var v = String(video || '').trim(), vk = vidKey(v);
+      var ops = vidOpsGet().filter(function(o) { return o.all ? o.all !== vk : normKey(o.n) !== k; });   // volver a poner un video anula su «quitar de todos lados» pendiente
+      var op = { n: String(name).trim(), v: v };
+      if (!v && was) op.was = vidKey(was);
+      ops.push(op);
       vidOpsSet(ops);
+      vidLibSchedule();
+    }
+    // Anota que un video se quitó de toda la biblioteca (bajo cualquier nombre, también los que este dispositivo aún no conoce)
+    function vidLibQueueAll(link) {
+      var vk = vidKey(link); if (!vk) return;
+      var ops = vidOpsGet().filter(function(o) { return o.all ? o.all !== vk : !(o.v && vidKey(o.v) === vk); });
+      ops.push({ all: vk });
+      vidOpsSet(ops);
+      vidLibSchedule();
+    }
+    function vidLibSchedule() {
       if (vidSyncTimer) clearTimeout(vidSyncTimer);
       vidSyncTimer = setTimeout(function() { vidLibSync(false); }, 2500);
     }
@@ -2653,16 +2679,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         return fetchJson(SHARE_SCRIPT_URL + '?id=' + encodeURIComponent(cur), { redirect: 'follow' }, 25000).then(function(j) {
           if (!(j && j.ok && j.p)) throw new Error('sin datos');
           var r = vidRecDecode(j.p); if (!r) throw new Error('formato');
-          recs.push({ id: cur, e: r.e, n: r.n });
+          recs.push({ id: cur, e: r.e, n: r.n, x: r.x });
           return step(r.n);
         });
       }
       return step(id);
     }
     // Reparte las entradas (ordenadas) en trozos que no pasen del tope de tamaño
-    function vidSplit(lib) {
+    function vidSplit(lib, firstUsed) {
       var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
-      var chunks = [{}], size = 0;
+      var chunks = [{}], size = firstUsed || 0;   // el primer registro reserva espacio para la lista de borrados
       names.forEach(function(n) {
         var add = n.length + String(lib[n]).length + 8;
         if (size + add > VID_CHUNK_RAW && Object.keys(chunks[chunks.length - 1]).length) { chunks.push({}); size = 0; }
@@ -2671,13 +2697,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return chunks;
     }
     // Escribe los trozos: primero crea los registros nuevos del final hacia el principio (para conocer su código), luego actualiza los existentes
-    function vidWriteChunks(chunks, recs) {
+    function vidWriteChunks(chunks, recs, tomb) {
       var k = chunks.length, ids = recs.map(function(r) { return r.id; }), created = {};
       if (k > VID_MAX_CHUNKS) return Promise.reject(new Error('demasiados registros'));
       function idOf(i) { return i < ids.length ? ids[i] : created[i]; }
       function create(i) {
         if (i < ids.length) return Promise.resolve();
-        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '');
+        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '', i === 0 ? tomb : null);
         return fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__VIDEOS__' }) }, 25000).then(function(j) {
           if (!(j && j.ok && j.id)) throw new Error((j && j.error) || 'no se pudo crear');
           created[i] = j.id;
@@ -2687,13 +2713,56 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       function update(i) {
         if (i >= Math.min(ids.length, k)) return Promise.resolve();
         var next = i + 1 < k ? idOf(i + 1) : '', old = recs[i];
-        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next) return update(i + 1);
-        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next), pin: COACH.pin }).then(function(j) {
+        var tb = i === 0 ? (tomb || {}) : {};
+        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next && JSON.stringify(old.x || {}) === JSON.stringify(tb)) return update(i + 1);
+        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next, tb), pin: COACH.pin }).then(function(j) {
           if (!(j && j.ok)) { var er = new Error((j && j.error) || 'no se pudo actualizar'); er.code = j && j.error; throw er; }
           return update(i + 1);
         });
       }
       return create(k - 1).then(function() { return update(0); }).then(function() { return idOf(0); });
+    }
+    // Combina lo compartido (recs) con los cambios pendientes de este coach (ops) y su copia local, respetando lo borrado
+    function vidMerge(recs, ops, local) {
+      var remote = {}, tomb = {};
+      recs.forEach(function(r) {
+        Object.keys(r.e).forEach(function(n) { remote[n] = r.e[n]; });
+        Object.keys(r.x || {}).forEach(function(k) { tomb[k] = r.x[k]; });
+      });
+      var merged = {}, byKey = {}, delKeys = {};
+      Object.keys(remote).forEach(function(n) { merged[n] = remote[n]; byKey[normKey(n)] = n; });
+      function mark(k, v) { delete tomb[k]; tomb[k] = v; }   // lo más reciente queda al final de la lista
+      function dead(k, link) { var vk = vidKey(link); return !!tomb['*' + vk] || tomb[k] === vk; }
+      ops.forEach(function(o) {
+        if (o.all) {
+          mark('*' + o.all, 1);
+          Object.keys(merged).forEach(function(n) { if (vidKey(merged[n]) === o.all) { delete byKey[normKey(n)]; delete merged[n]; } });
+          return;
+        }
+        var k = normKey(o.n), ex = byKey[k];
+        if (!o.v) {
+          var was = o.was || (ex ? vidKey(merged[ex]) : '');
+          delKeys[k] = true; if (ex) { delete merged[ex]; delete byKey[k]; }
+          if (was) mark(k, was);
+        } else {
+          if (ex && ex !== o.n) delete merged[ex];
+          merged[o.n] = o.v; byKey[k] = o.n; delete delKeys[k];
+          delete tomb[k]; delete tomb['*' + vidKey(o.v)];
+        }
+      });
+      // Un dispositivo con una versión anterior pudo volver a subir algo borrado: se quita
+      Object.keys(merged).forEach(function(n) { var k = normKey(n); if (dead(k, merged[n])) { delete merged[n]; delete byKey[k]; } });
+      Object.keys(local).forEach(function(n) { var k = normKey(n); if (!byKey[k] && !delKeys[k] && !dead(k, local[n])) { merged[n] = local[n]; byKey[k] = n; } });
+      var keys = Object.keys(tomb);
+      keys.slice(0, Math.max(0, keys.length - VID_TOMB_MAX)).forEach(function(k) { delete tomb[k]; });
+      return { lib: merged, tomb: tomb };
+    }
+    // Saca de la cola lo que ya quedó subido; si mientras tanto entraron cambios nuevos, programa otra subida
+    function vidOpsDone(sent) {
+      var done = sent.map(function(o) { return JSON.stringify(o); });
+      var left = vidOpsGet().filter(function(o) { return done.indexOf(JSON.stringify(o)) < 0; });
+      vidOpsSet(left);
+      if (left.length) vidLibSchedule();
     }
     // Baja la biblioteca compartida, le aplica los cambios pendientes de este coach, la combina con la local y la sube
     function vidLibSync(manual) {
@@ -2707,33 +2776,25 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var id = vidLibId();
       if (!id && !manual) return;   // el registro compartido se crea solo desde el panel (botón o al abrirlo), para ver el código que hay que pegar
       vidSyncing = true;
-      var sent = vidOpsGet();
+      var sent = [];
       vidLibStatus('Sincronizando…', '');
       var getRemote = id ? vidFetchChain(id) : Promise.resolve([]);
       getRemote.then(function(recs) {
+        sent = vidOpsGet();   // se leen al combinar: así entra también lo borrado mientras se descargaba
+        var m = vidMerge(recs, sent, getVideoLibrary()), merged = m.lib, tomb = m.tomb;
         var remote = {};
         recs.forEach(function(r) { Object.keys(r.e).forEach(function(n) { remote[n] = r.e[n]; }); });
-        var merged = {}, byKey = {};
-        Object.keys(remote).forEach(function(n) { merged[n] = remote[n]; byKey[normKey(n)] = n; });
-        var delKeys = {};
-        sent.forEach(function(o) {
-          var k = normKey(o.n), ex = byKey[k];
-          if (!o.v) { delKeys[k] = true; if (ex) { delete merged[ex]; delete byKey[k]; } }
-          else { if (ex && ex !== o.n) delete merged[ex]; merged[o.n] = o.v; byKey[k] = o.n; }
-        });
-        var local = getVideoLibrary();
-        Object.keys(local).forEach(function(n) { var k = normKey(n); if (!byKey[k] && !delKeys[k]) { merged[n] = local[n]; byKey[k] = n; } });
-        var same = Object.keys(merged).length === Object.keys(remote).length && Object.keys(merged).every(function(n) { return remote[n] === merged[n]; });
         setVideoLibrary(merged);
         // Si la rutina ya estaba armada antes de bajar la biblioteca compartida, completa los videos que quedaron vacíos
         try { if (autoFillVideosFromLibrary() > 0) { renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {}
         var count = Object.keys(merged).length;
-        if (same && id) { vidSyncing = false; vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0'); renderVideoLibrary(); return; }
-        return vidWriteChunks(vidSplit(merged), recs).then(function(headId) {
+        var same = Object.keys(merged).length === Object.keys(remote).length && Object.keys(merged).every(function(n) { return remote[n] === merged[n]; })
+          && JSON.stringify((recs[0] && recs[0].x) || {}) === JSON.stringify(tomb);
+        if (same && id) { vidSyncing = false; vidOpsDone(sent); vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0'); renderVideoLibrary(); return; }
+        return vidWriteChunks(vidSplit(merged, JSON.stringify(tomb).length), recs, tomb).then(function(headId) {
           vidSyncing = false;
           if (!id && headId) { try { localStorage.setItem(VID_ID_KEY, headId); } catch (e) {} }
-          var left = vidOpsGet().filter(function(o) { return !sent.some(function(s) { return s.n === o.n && s.v === o.v; }); });
-          vidOpsSet(left);
+          vidOpsDone(sent);
           vidLibStatus('✅ Sincronizada · ' + count + ' ejercicios.' + vidIdHint(id || headId), '#06d6a0');
           renderVideoLibrary();
         });
@@ -6667,9 +6728,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!val) { await appAlert('Ese campo todavía no tiene ningún link de video.'); return; }
       if (!/^https?:\/\//i.test(val)) { await appAlert('Ese texto no parece un link válido (debe empezar con http:// o https://).'); return; }
       var nm = ''; try { nm = String(new Function('return ' + pvNamePath(path) + ';')() || '').trim(); } catch (e) {}
-      var inLib = nm ? findVideoInLibrary(nm) : '';
       DEMO_FIELD = path;
-      if (demoFloatOpen(val, true, false, (inLib && String(inLib).trim() === val) ? libKeyFor(nm) : '', false, nm)) return;
+      if (demoFloatOpen(val, true, false, '', false, nm)) return;
       window.open(val, '_blank', 'noopener');
     }
     // Nombre exacto con que está guardado en la biblioteca (la búsqueda ignora mayúsculas y espacios)
@@ -6778,7 +6838,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return '<div style="display:flex; gap:6px; align-items:stretch;">' +
         '<button type="button" class="pick-ex-btn" style="flex:1; min-width:0;' + (star ? ' border-color:var(--accent);' : '') + '" onclick="pickVideoChoose(' + jsArg(link) + ')" title="' + escHtml(link) + '">' + escHtml(name) + '</button>' +
         '<button type="button" class="btn-pick-ex" style="margin-top:0;" onclick="pickVideoTest(' + jsArg(link) + ',' + jsArg(name) + ')" title="Abrir este video para verificarlo">▶ Probar</button>' +
-        '<button type="button" class="btn-pick-ex" style="margin-top:0; border-color:var(--danger); color:var(--danger);" onclick="pickVideoDelete(' + jsArg(name) + ')" title="Eliminar de la biblioteca">🗑️ Eliminar</button>' +
+        '<button type="button" class="btn-pick-ex" style="margin-top:0; border-color:var(--danger); color:var(--danger);" onclick="pickVideoDelete(' + jsArg(name) + ',' + jsArg(link) + ')" title="Eliminar este video">🗑️ Eliminar</button>' +
       '</div>';
     }
     // Abre el link guardado en una pestaña nueva, sin elegirlo
@@ -6789,12 +6849,80 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (demoFloatOpen(link, true, true, name || '', false, name || '')) return;
       window.open(link, '_blank', 'noopener');
     }
-    // Quita un video de la biblioteca (compartida entre coaches: se borra para todos). Pide confirmación.
-    async function pickVideoDelete(name) {
-      if (!(await appConfirm('¿Eliminar "' + name + '" de la biblioteca de videos?\n\nComo la biblioteca es compartida, se borra para todos los coaches. Los ejercicios que ya tienen ese link en una rutina no cambian.'))) return;
-      forgetExerciseVideo(name);
-      renderPickVideo();
-      if (document.getElementById('videoLibBody')) renderVideoLibrary();
+    // Pregunta cómo eliminar un video: solo de un ejercicio (estaba mal puesto ahí) o de toda la biblioteca (ya no se ve).
+    // Devuelve 'one', 'all' o '' (cancelar).
+    function videoDeleteAsk(exName, others) {
+      return new Promise(function(resolve) {
+        var list = others.slice(0, 6).map(function(n) { return '• ' + n; }).join('\n') + (others.length > 6 ? '\n…y ' + (others.length - 6) + ' más' : '');
+        var msg = '¿Cómo quieres eliminar este video?\n\n' + (exName ? 'Ejercicio: ' + exName + '\n' : '') +
+          (others.length ? (exName ? 'También lo tienen:\n' : 'Lo tienen:\n') + list : 'Ningún otro ejercicio de la biblioteca lo tiene.') +
+          '\n\nLa biblioteca es compartida entre coaches. Las rutinas ya enviadas no cambian.';
+        function btn(id, bg, fg, border, title, sub) {
+          return '<button type="button" id="' + id + '" style="background:' + bg + '; color:' + fg + '; border:1px solid ' + border + '; border-radius:10px; padding:10px 12px; font-weight:800; font-size:0.86rem; cursor:pointer; width:100%; text-align:center; line-height:1.35;">' + escHtml(title) + (sub ? '<span style="display:block; font-weight:600; font-size:0.72rem; opacity:.85;">' + escHtml(sub) + '</span>' : '') + '</button>';
+        }
+        var wrap = appModalBase(msg, '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' +
+          btn('vdel_one', 'var(--primary)', '#000', 'var(--primary)', exName ? '🎯 Solo de este ejercicio' : '🎯 Solo de este espacio', 'Estaba mal puesto aquí; los demás lo conservan') +
+          btn('vdel_all', '#ff6b6b', '#000', '#ff6b6b', '🗑️ De toda la biblioteca', 'Ya no se ve; se quita de todos los ejercicios') +
+          btn('vdel_no', 'transparent', '#aaa', '#444', 'Cancelar', '') + '</div>');
+        wrap.id = 'vdel_modal';
+        function done(v) { try { document.body.removeChild(wrap); } catch (e) {} resolve(v); }
+        document.getElementById('vdel_one').onclick = function() { done('one'); };
+        document.getElementById('vdel_all').onclick = function() { done('all'); };
+        document.getElementById('vdel_no').onclick = function() { done(''); };
+        wrap.addEventListener('click', function(ev) { if (ev.target === wrap) done(''); });
+      });
+    }
+    // Vacía, en la rutina y en la clase que se están armando, los espacios que cumplan la condición (nombre, link)
+    function videoClearFields(match) {
+      var days = 0, cls = 0;
+      try {
+        (routineDays || []).forEach(function(d) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) {
+          if (!sb) return;
+          if (sb.video && match(sb.name, sb.video)) { sb.video = ''; days++; }
+          if (sb.altVideo && match(sb.alt, sb.altVideo)) { sb.altVideo = ''; days++; }
+        }); }); });
+      } catch (e) {}
+      try {
+        if (CLS_WORK) (CLS_WORK.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) {
+          if (sb && sb.video && match(sb.name, sb.video)) { sb.video = ''; cls++; }
+        }); });
+      } catch (e) {}
+      if (days) try { renderDays(); setTimeout(vidBadgeAll, 150); } catch (e) {}
+      if (cls) try { clsReadHeadSafe(); clsRenderPreview(); } catch (e) {}
+    }
+    // Flujo completo de «Eliminar» un video. exName = ejercicio desde el que se pidió; fieldPath = espacio desde el que se abrió la prueba.
+    // Devuelve true si se eliminó algo.
+    async function videoDeleteFlow(link, exName, fieldPath) {
+      link = String(link || '').trim(); exName = String(exName || '').trim();
+      var vk = vidKey(link), lib = getVideoLibrary();
+      var users = Object.keys(lib).filter(function(n) { return vidKey(lib[n]) === vk; }).sort(function(a, b) { return a.localeCompare(b, 'es'); });
+      var mine = exName ? users.filter(function(n) { return vidSameEx(n, exName); }) : [];
+      var others = users.filter(function(n) { return mine.indexOf(n) < 0; });
+      var how;
+      if (!users.length) {
+        if (!fieldPath) return false;
+        if (!(await appConfirm('Este video no está en la biblioteca. ¿Quitarlo solo del campo del ejercicio?'))) return false;
+        how = 'one';
+      } else how = await videoDeleteAsk(exName, others);
+      if (!how) return false;
+      if (how === 'all') {
+        users.forEach(function(n) { forgetExerciseVideo(n); });
+        vidLibQueueAll(link);
+        videoClearFields(function(n, v) { return vidKey(v) === vk; });
+      } else {
+        mine.forEach(function(n) { forgetExerciseVideo(n); });
+        if (exName) videoClearFields(function(n, v) { return vidKey(v) === vk && vidSameEx(n, exName); });
+      }
+      if (fieldPath) { try { if (vidKey(new Function('return ' + fieldPath + ';')()) === vk) { new Function('v', fieldPath + ' = v;')(''); renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {} }
+      try { if (document.getElementById('modal_pick_video').classList.contains('active')) renderPickVideo(); } catch (e) {}
+      try { if (document.getElementById('videoLibBody')) renderVideoLibrary(); } catch (e) {}
+      showToastTop(how === 'all' ? '🗑️ Video eliminado de toda la biblioteca.' : '🎯 Video quitado ' + (exName ? 'solo de «' + exName + '».' : 'solo de ese espacio.'));
+      return true;
+    }
+    // «Eliminar» desde la lista de la biblioteca o desde «Elegir video»: «name» es la entrada de esa fila
+    async function pickVideoDelete(name, link) {
+      var lib = getVideoLibrary();
+      await videoDeleteFlow(link || lib[name] || lib[libKeyFor(name)] || '', name, '');
     }
 
     function switchDaySection(dayId, sec) {
@@ -11747,7 +11875,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       document.body.appendChild(w);
       document.getElementById('demo_float_x').onclick = demoFloatClose;
       document.getElementById('demo_float_speed').onclick = demoToggleSpeed;
-      if (check && !noDel) document.getElementById('demo_float_del').onclick = function() { demoFloatDelete(url, delName); };
+      if (check && !noDel) document.getElementById('demo_float_del').onclick = function() { demoFloatDelete(url, exName || delName); };
       if (useIt) document.getElementById('demo_float_use').onclick = function() { demoFloatClose(); try { pickVideoChoose(String(url).trim()); } catch (e) { console.error(e); } };
       if (check) {   // desde el constructor: además del video, dice si la app lo podrá mostrar a los clientes
         try { vidCheckQ(id).then(function(st) {
@@ -11774,22 +11902,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       demoRemTick();
       DEMO_REM_T = setInterval(demoRemTick, 500);
     }
-    // «🗑️ Eliminar» en la ventana de prueba de un video: lo quita de la biblioteca (compartida entre coaches). Si el video venía de un campo de ejercicio, también lo vacía.
-    async function demoFloatDelete(url, delName) {
-      var link = String(url || '').trim(), lib = getVideoLibrary(), names = [];
-      if (delName) names = [delName];
-      else Object.keys(lib).forEach(function(k) { if (String(lib[k] || '').trim() === link) names.push(k); });
-      var msg = names.length
-        ? '¿Eliminar de la biblioteca de videos?\n\n' + names.map(function(n) { return '• ' + n; }).join('\n') + '\n\nComo la biblioteca es compartida, se borra para todos los coaches. Los ejercicios que ya tienen ese link en una rutina no cambian.'
-        : 'Este video no está en la biblioteca. ¿Quitarlo solo del campo del ejercicio?';
-      if (!(await appConfirm(msg))) return;
-      names.forEach(function(n) { forgetExerciseVideo(n); });
-      if (DEMO_FIELD) { try { new Function('v', DEMO_FIELD + ' = v;')(''); } catch (e) {} try { renderDays(); setTimeout(vidBadgeAll, 150); } catch (e) {} }
+    // «🗑️ Eliminar» en la ventana de prueba de un video: pregunta si quitarlo solo de ese ejercicio o de toda la biblioteca
+    async function demoFloatDelete(url, exName) {
+      if (!(await videoDeleteFlow(url, exName, DEMO_FIELD))) return;
       DEMO_FIELD = '';
       demoFloatClose();
-      try { if (document.getElementById('modal_pick_video') && document.getElementById('modal_pick_video').classList.contains('active')) renderPickVideo(); } catch (e) {}
-      try { if (document.getElementById('videoLibBody')) renderVideoLibrary(); } catch (e) {}
-      showToastTop('🗑️ Video eliminado.');
     }
     var DEMO_FIELD = '';   // ruta del campo de video desde el que se abrió la prueba (para vaciarlo al eliminar)
     // ----- «Siguiente video»: pasa al siguiente ejercicio del mismo bloque sin cerrar la ventana; un aviso de 2 s dice cuál es -----
@@ -15045,8 +15162,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (item.type !== 'circuito') sub.series = edxVal('edx_' + p + '_' + k + '_series');
         sub.reps = edxVal('edx_' + p + '_' + k + '_reps');
         sub.notes = edxVal('edx_' + p + '_' + k + '_notes');
+        var oldVideo = String(sub.video || '').trim();
         sub.video = edxVal('edx_' + p + '_' + k + '_video');
-        if (sub.name && sub.video && ytIdStrict(sub.video)) rememberExerciseVideo(sub.name, sub.video);
+        if (sub.name && sub.video && sub.video !== oldVideo && ytIdStrict(sub.video)) rememberExerciseVideo(sub.name, sub.video);
         sub.uni = edxChk('edx_' + p + '_' + k + '_uni');
         sub.peso = edxChk('edx_' + p + '_' + k + '_peso');
       });
@@ -16623,7 +16741,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!v) { await appAlert('Ese ejercicio todavía no tiene ningún link de video.'); return; }
       if (!/^https?:\/\//i.test(v)) { await appAlert('Ese texto no parece un link válido (debe empezar con http:// o https://).'); return; }
       DEMO_FIELD = '';
-      if (demoFloatOpen(v, true)) return;
+      if (demoFloatOpen(v, true, false, '', false, String(sb.name || '').trim())) return;
       window.open(v, '_blank', 'noopener');
     }
     function clsReadHead() {
