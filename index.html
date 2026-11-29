@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -215,6 +215,26 @@
     .sub-box { background: rgba(0,0,0,0.3); border: 1px solid #353535; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
     .sub-box:last-child { margin-bottom: 0; }
     .sub-tag { font-size: 0.75rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    /* Reps a tiempo (29/11/2026) */
+    .rt-time { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .rt-time .btn { flex:1; min-width:150px; }
+    .rt-time .btn[hidden] { display:none; }
+    #rt_dlg { position:fixed; inset:0; z-index:100020; background:rgba(0,0,0,.82); display:flex; align-items:center; justify-content:center; padding:12px; }
+    .rt-box { width:100%; max-width:560px; max-height:calc(100vh - 24px); display:flex; flex-direction:column; background:#161616; border:2px solid var(--primary); border-radius:14px; padding:16px; }
+    .rt-ttl { font-size:1.05rem; font-weight:900; color:var(--primary); }
+    .rt-txt { font-size:.83rem; color:#ddd; line-height:1.45; margin:6px 0 10px; }
+    .rt-list { overflow:auto; border:1px solid #333; border-radius:10px; min-height:90px; }
+    .rt-day { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 10px; background:#222; font-weight:800; color:#fff !important; font-size:.82rem !important; }
+    .rt-row { display:grid; grid-template-columns:20px minmax(0,1fr) auto auto 130px; gap:8px; align-items:center; padding:7px 10px; border-top:1px solid #2a2a2a; font-size:.83rem; }
+    #rt_dlg input[type=checkbox] { width:18px; height:18px; margin:0; }
+    .rt-row label { margin:0 !important; min-width:0; text-transform:none !important; }
+    .rt-row label b { display:block; color:#fff; font-size:.83rem; }
+    .rt-row label small { display:block; color:var(--muted); font-size:.7rem; }
+    .rt-row input[type=text] { width:100%; margin:0; padding:6px 8px; color:#06d6a0; font-weight:800; }
+    .rt-from { color:#aaa; } .rt-arrow { color:#888; }
+    #rt_ok { width:100%; margin-top:12px; padding:13px; } #rt_ok:disabled { opacity:.5; }
+    #rt_no { width:100%; margin-top:8px; }
+    @media (max-width:480px) { .rt-row { grid-template-columns:20px auto auto minmax(0,1fr); row-gap:4px; } .rt-row label { grid-column:2 / -1; } .rt-from { grid-column:2; } }
     /* Constructor ordenado (29/11/2026) */
     .mv-btns { display: flex; gap: 4px; flex: 0 0 auto; }
     .mv-btn { width: 32px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: #121212; color: var(--primary); border: 1px solid var(--border); border-radius: 8px; font-size: .78rem; font-weight: 900; cursor: pointer; padding: 0; }
@@ -1088,6 +1108,10 @@
 
       <section class="section-box">
         <div class="section-title">📋 Programación de Días <span class="badge" id="daysCounterBadge">1 Día</span></div>
+        <div class="rt-time">
+          <button type="button" class="btn btn-secondary" onclick="timeConvertOpen()">⏱ Convertir reps a tiempo</button>
+          <button type="button" class="btn btn-secondary" id="rt_undo" onclick="timeConvertUndo()" hidden>↩ Volver a reps</button>
+        </div>
         <div id="daysList"></div>
         <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="addNewDay()">➕ Añadir Nuevo Día</button>
         <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 8px;" onclick="addRestDay()">🌙 Añadir Día de Descanso</button>
@@ -1227,7 +1251,7 @@ Almuerzo: 1.5 palmas Proteína + 1.5 puños Carbohidratos + 2 puños Vegetales +
 Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
 --
 Vigencia: semanas 1-2
-Ejercicio: Sentadilla búlgara | Series: 3 | Reps: 10-12 — EP3 | Notas: Pausa 1s en fondo | Unilateral: si | Video: https://youtube.com/watch?v=3iG_8tBw6mU
+Ejercicio: Sentadilla búlgara | Series: 3 | Reps: 12 — EP3 | Notas: Pausa 1s en fondo | Unilateral: si | Video: https://youtube.com/watch?v=3iG_8tBw6mU
 Vigencia: semanas 3-4
 Biserie: Sentadilla búlgara + Curl femoral | Series: 3 | Reps: 12 | Notas: Fusión de fase Intensificación | Video: https://youtube.com/watch?v=3iG_8tBw6mU | Video: https://youtube.com/watch?v=aaaaaaaaaaa
 --
@@ -1698,7 +1722,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           cena: '1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa'
         },
         items: [
-          { type: 'normal', slot: 1, vigenciaDesde: 1, vigenciaHasta: null, sub: [{ name: 'Sentadilla Goblet', series: '4', reps: '10-12', notes: 'RIR 2, pausa 1s en fondo', video: 'https://youtube.com/watch?v=3iG_8tBw6mU' }] }
+          { type: 'normal', slot: 1, vigenciaDesde: 1, vigenciaHasta: null, sub: [{ name: 'Sentadilla Goblet', series: '4', reps: '12', notes: 'RIR 2, pausa 1s en fondo', video: 'https://youtube.com/watch?v=3iG_8tBw6mU' }] }
         ]
       }
     ];
@@ -3207,7 +3231,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         container.appendChild(dayDiv);
       });
       scanTreadmill();
-      exThumbSync();
+      exThumbSync(); rtUndoSync();
     }
 
     // ---- Constructor ordenado (29/11/2026): fila compacta con miniatura, y subir / bajar / duplicar bloques y días ----
@@ -3782,7 +3806,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var el = document.querySelector('input[oninput^="routineDays[' + f.di + '].items[' + f.ii + '].sub[' + f.k + '].' + (f.alt ? 'altVideo' : 'video') + '"]');
         if (!el) { showToastTop('No encontré ese video en la rutina; búscalo en ' + (d.title || 'su día') + '.'); return; }
         clearVideoMissingMarks(); el.classList.add('video-missing'); dayEnsureOpen(el);
-        setTimeout(function() { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); } catch (e) {} }, 150);
+        setTimeout(function() { try { el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 150);
         showToastTop('🎥 ' + (d.title || 'Día') + ': cambia el video aquí', 3500);
       } catch (e) {}
     }
@@ -3961,7 +3985,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (!el) continue;
         VNEXT_I = (VNEXT_I + t + 1) % miss.length;
         el.classList.add('video-missing'); dayEnsureOpen(el);
-        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); } catch (e) {}
+        try { el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
         showToastTop('🎥 ' + m.label, 2500);
         return;
       }
@@ -4093,7 +4117,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var shown = miss.slice(0, 8).map(function(m) { return '• ' + m.label; }).join('\n');
         await appAlert('🎥 Falta el video de ' + miss.length + ' ejercicio(s) o alternativa(s):\n\n' + shown);
       }
-      if (first) { dayEnsureOpen(first); try { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus(); } catch (e) {} }
+      if (first) { dayEnsureOpen(first); try { first.focus({ preventScroll: true }); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
       return false;
     }
     // ---- Modo guiado (13/11/2026): todo va por tiempo. Antes de enviar/actualizar, si queda algo por reps no se envía y se ofrece convertirlo ----
@@ -4117,6 +4141,68 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       });
       return out;
     }
+    // ---- Reps a tiempo en cualquier rutina (29/11/2026): el coach elige qué ejercicios convertir y puede volver a las reps ----
+    var RT_UNDO = [];   // {sub, prev, now}: solo en esta sesión; se devuelve lo que no se haya editado después
+    function rtRemember(sub, to) { var u = RT_UNDO.filter(function(x) { return x.sub === sub; })[0]; if (u) u.now = to; else RT_UNDO.push({ sub: sub, prev: sub.reps, now: to }); sub.reps = to; }
+    function rtUndoList() {
+      var live = [];
+      (routineDays || []).forEach(function(d) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) { live.push(sb); }); }); });
+      return RT_UNDO.filter(function(x) { return live.indexOf(x.sub) >= 0 && x.sub.reps === x.now; });
+    }
+    function rtUndoSync() { var b = document.getElementById('rt_undo'); if (b) b.hidden = !rtUndoList().length; }
+    function timeConvertUndo() {
+      var list = rtUndoList(); list.forEach(function(x) { x.sub.reps = x.prev; }); RT_UNDO = [];
+      renderDays(); setTimeout(vidBadgeAll, 150);
+      showToastTop('↩ ' + list.length + (list.length === 1 ? ' ejercicio volvió' : ' ejercicios volvieron') + ' a reps.');
+    }
+    function timeConvertList() {   // ejercicios por reps; las pirámides («10-9-8») y los bloques que se cuentan por reps no se marcan solos
+      return guiadoByReps().filter(function(x) { return !/\d\s*-\s*\d+\s*-\s*\d/.test(x.reps); }).map(function(x) {
+        var it = routineDays[x.di].items[x.ii], tipo = (it.circ || {}).tipo || '';
+        x.on = !/^(amrap|escalera|portiempo)$/.test(tipo); x.sub = it.sub[x.k];
+        var w = it.vigenciaDesde > 1 || it.vigenciaHasta ? 'semanas ' + (it.vigenciaDesde || 1) + (it.vigenciaHasta ? '-' + it.vigenciaHasta : '+') : '';
+        x.info = [x.on ? '' : 'bloque por reps', w].filter(Boolean).join(' · ');
+        return x;
+      });
+    }
+    function timeConvertOpen() {
+      var list = timeConvertList();
+      if (!list.length) { showToastTop('⏱ No hay ejercicios por reps: la rutina ya va por tiempo.'); return; }
+      var old = document.getElementById('rt_dlg'); if (old) old.remove();
+      var w = document.createElement('div'); w.id = 'rt_dlg';
+      var h = '', lastDi = -1;
+      list.forEach(function(x, i) {
+        if (x.di !== lastDi) { lastDi = x.di; h += '<label class="rt-day"><input type="checkbox" data-day="' + x.di + '" checked><span>' + escHtml(x.day) + '</span></label>'; }
+        h += '<div class="rt-row"><input type="checkbox" id="rt_c' + i + '" data-di="' + x.di + '"' + (x.on ? ' checked' : '') + '><label for="rt_c' + i + '"><b>' + escHtml(x.name) + '</b>' + (x.info ? '<small>' + escHtml(x.info) + '</small>' : '') + '</label>' +
+          '<span class="rt-from">' + escHtml(x.reps || '—') + '</span><span class="rt-arrow">→</span><input type="text" id="rt_t' + i + '" value="' + escHtml(x.to) + '" aria-label="Tiempo para ' + escHtml(x.name) + '"></div>';
+      });
+      w.innerHTML = '<div class="rt-box"><div class="rt-ttl">⏱ Convertir reps a tiempo</div><div class="rt-txt">Marca los ejercicios o días que quieres por tiempo. Puedes cambiar cada tiempo antes de convertir.</div>' +
+        '<div class="rt-list">' + h + '</div><button type="button" id="rt_ok" class="btn btn-accent"></button><button type="button" id="rt_no" class="btn btn-secondary">Cancelar</button></div>';
+      document.body.appendChild(w);
+      var rows = function() { return list.map(function(x, i) { return document.getElementById('rt_c' + i); }); };
+      var sync = function() {
+        var n = rows().filter(function(c) { return c.checked; }).length, ok = document.getElementById('rt_ok');
+        ok.disabled = !n; ok.innerText = '✅ Convertir ' + n + (n === 1 ? ' ejercicio' : ' ejercicios');
+        w.querySelectorAll('[data-day]').forEach(function(dc) {
+          var cs = rows().filter(function(c) { return c.getAttribute('data-di') === dc.getAttribute('data-day'); }), on = cs.filter(function(c) { return c.checked; }).length;
+          dc.checked = on === cs.length; dc.indeterminate = on > 0 && on < cs.length;
+        });
+      };
+      w.addEventListener('change', function(e) {
+        var d = e.target.getAttribute('data-day');
+        if (d !== null) rows().forEach(function(c) { if (c.getAttribute('data-di') === d) c.checked = e.target.checked; });
+        sync();
+      });
+      document.getElementById('rt_no').onclick = function() { w.remove(); };
+      document.getElementById('rt_ok').onclick = function() {
+        var n = 0, bad = null;
+        rows().forEach(function(c, i) { var t = document.getElementById('rt_t' + i); if (!c.checked) return; var v = t.value.trim(); if (/^\d+$/.test(v)) v += ' s'; if (!isTimeText(v)) { bad = bad || t; return; } t.value = v; });
+        if (bad) { showToastTop('Escribe un tiempo, por ejemplo «40 s» o «1 min».'); bad.focus(); return; }
+        rows().forEach(function(c, i) { if (!c.checked) return; rtRemember(list[i].sub, document.getElementById('rt_t' + i).value.trim()); n++; });
+        w.remove(); renderDays(); setTimeout(vidBadgeAll, 150);
+        showToastTop('✅ ' + n + (n === 1 ? ' ejercicio convertido' : ' ejercicios convertidos') + ' a tiempo.');
+      };
+      sync();
+    }
     function guiadoGuard() {
       var cb = document.getElementById('featureGuiado');
       if (!cb || !cb.checked) return true;
@@ -4137,7 +4223,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       document.body.appendChild(w);
       document.getElementById('gm_guard_no').onclick = function() { w.remove(); };
       document.getElementById('gm_guard_ok').onclick = function() {
-        list.forEach(function(x) { try { routineDays[x.di].items[x.ii].sub[x.k].reps = x.to; } catch (e) {} });
+        list.forEach(function(x) { try { rtRemember(routineDays[x.di].items[x.ii].sub[x.k], x.to); } catch (e) {} });
         w.remove();
         try { switchGenTab('tab_builder', document.querySelectorAll('.gen-tab-btn')[0]); renderDays(); setTimeout(vidBadgeAll, 150); } catch (e) {}
         showToastTop('✅ ' + list.length + (list.length === 1 ? ' ejercicio convertido' : ' ejercicios convertidos') + ' a tiempo. Revisa y vuelve a enviar.');
@@ -4180,7 +4266,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var go = await appConfirm('🎥 ' + bad.length + (bad.length > 1 ? ' videos no se podrán mostrar' : ' video no se podrá mostrar') + ' dentro de la app:\n\n' + shown + (bad.length > 8 ? '\n• … y ' + (bad.length - 8) + ' más' : '') + '\n\nAceptar = ir a corregirlos\nCancelar = enviar de todos modos (el cliente solo verá el botón "Ver demostración")');
       if (!go) { clearVideoMissingMarks(); return true; }
       switchGenTab('tab_builder', document.querySelectorAll('.gen-tab-btn')[0]);
-      if (first) { dayEnsureOpen(first); try { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus(); } catch (e) {} }
+      if (first) { dayEnsureOpen(first); try { first.focus({ preventScroll: true }); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
       return false;
     }
     // Banderas del texto de importación: "Unilateral: si" / "Unilateral: A,B" (letras del combo) y "Peso: no"
@@ -8315,7 +8401,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           items: [
             {
               type: 'normal', slot: 1, vigenciaDesde: 1, vigenciaHasta: 2,
-              sub: [{ name: 'Sentadilla búlgara', series: '3', reps: '10-12 — EP3', notes: 'Pausa 1s en fondo', video: 'https://youtube.com/watch?v=3iG_8tBw6mU' }]
+              sub: [{ name: 'Sentadilla búlgara', series: '3', reps: '12 — EP3', notes: 'Pausa 1s en fondo', video: 'https://youtube.com/watch?v=3iG_8tBw6mU' }]
             },
             {
               type: 'biserie', slot: 1, vigenciaDesde: 3, vigenciaHasta: 4,
