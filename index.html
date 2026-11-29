@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -467,6 +467,16 @@
     .capsule-group .cap-card.day-sug { animation: vsIn .3s ease-out backwards, daySugGlow 2.6s ease-in-out .4s infinite; }
     .capsule-btn.cap-card.day-sug .cap-s { color: #ffd60a; font-weight: 800; }
     .capsule-btn.cap-card.day-sug .cap-s::before { content: '👉 Te toca hoy · '; }
+    .capsule-btn.cap-card.day-sug.day-late .cap-s::before { content: '👉 Pendiente de esta semana · '; }
+    .wd-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .wd-row label { margin: 0; font-size: .78rem; font-weight: 800; color: var(--muted); text-transform: none; }
+    .wd-row select { width: auto; min-width: 170px; margin: 0; padding: 7px 10px; font-size: .85rem; }
+    .wd-warn { font-size: .74rem; font-weight: 800; color: #ffd166; }
+    .vrep-reply { background: #06d6a0; border: none; color: #04251c; border-radius: 6px; padding: 3px 10px; font-size: .74rem; font-weight: 800; cursor: pointer; }
+    .vrep-replied { font-size: .74rem; font-weight: 800; color: #06d6a0; margin-top: 4px; }
+    .msg-quote { text-align: left; border-left: 3px solid #4d8bff; background: #11151d; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: .82rem; color: #cfd6e6; }
+    .pend-box label.msg-chk { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .8rem; font-weight: 700; color: #fff; text-align: left; text-transform: none; cursor: pointer; }
+    .pend-box label.msg-chk input { width: 19px; height: 19px; margin: 0; flex: none; accent-color: #06d6a0; }
     .capsule-group .cap-card.day-on { position: relative; box-shadow: var(--shadow-card), 0 0 0 3px #06d6a0; }
     .capsule-group .cap-card.day-on::after { content: '⏱ ENTRENANDO HOY'; position: absolute; top: -10px; right: 12px; background: #06d6a0; color: #000; font-weight: 900; font-size: 0.68rem; letter-spacing: .3px; padding: 3px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
     .capsule-btn.cap-card.day-on .cap-s { color: #06d6a0; font-weight: 800; }
@@ -3219,6 +3229,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '</div>' +
         '</div>' +
         '<div class="day-body">' +
+        (day.rest ? '' : wdRowHtml(dayIndex)) +
         '<details class="day-extra"' + ((DAYX_OPEN.has(day) ? DAYX_OPEN.get(day) : !!day.rest) ? ' open' : '') + ' ontoggle="dayExtraToggle(this, ' + dayIndex + ')">' +
         '<summary><span>⚙️ Objetivo del día, hábitos y seguridad' + (showNutri ? ', nutrición' : '') + '</span><span class="dx-sum">' + escHtml(dayExtraSummary(day)) + '</span></summary>' +
         '<div class="goal-box"><label>💡 Objetivo del día (el cliente lo ve: para qué le sirve este entreno)</label><textarea rows="2" placeholder="' + (day.rest ? 'Opcional. Ej.: Hoy te recuperas para llegar con energía al próximo entreno.' : 'Si lo dejas vacío, la app pone uno automático según el nombre del día y sus ejercicios.') + '" oninput="routineDays[' + dayIndex + '].goal = this.value">' + escHtml(day.goal || '') + '</textarea></div>' +
@@ -3681,6 +3692,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var day = routineDays[di]; if (!day) return;
       var ordered = dayTitlesInOrder(), copy = JSON.parse(JSON.stringify(day));
       copy.id = newDayId();   // identificador propio: el historial del cliente no se mezcla con el del día original
+      delete copy.wd;   // dos entrenos no caen el mismo día
       copy.title = String(day.title || 'Día') + ' (copia)';
       routineDays.splice(di + 1, 0, copy);
       if (ordered) renumberDayTitles();
@@ -4986,6 +4998,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             habits: d.habits || (Array.isArray(d.h) ? { kcal: d.h[0]||'', agua: d.h[1]||'', sueno: d.h[2]||'', pasos: d.h[3]||'', entreno: d.h[4]||'' } : { kcal: '', agua: '', sueno: '', pasos: '', entreno: '' }),
             security: d.security || d.s || '',
             goal: d.goal || '',
+            wd: wdClean(d.wd) || undefined,
             diet: d.diet || (Array.isArray(d.dt) ? { desayuno: d.dt[0]||'', snack: d.dt[1]||'', almuerzo: d.dt[2]||'', cena: d.dt[3]||'' } : { desayuno: '', snack: '', almuerzo: '', cena: '' }),
             rest: d.rest === true || d.rest === 1,
             loadPlan: Array.isArray(d.loadPlan) ? d.loadPlan : undefined,
@@ -5408,6 +5421,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }
         if (curSection === 'DIA' && curDay) {
           var dLower = line.toLowerCase();
+          if (/^d[ií]a\s+de\s+(la\s+)?semana\s*:/.test(dLower)) { var wdTxt = wdParse(line.substring(line.indexOf(':') + 1)); if (wdTxt) curDay.wd = wdTxt; else delete curDay.wd; continue; }
           if (/^objetivo(\s+del\s+d[ií]a)?\s*:/.test(dLower)) { curDay.goal = line.substring(line.indexOf(':') + 1).trim(); continue; }
           if (dLower.indexOf('kcal:') !== -1 || dLower.indexOf('agua:') !== -1 || dLower.indexOf('sueño:') !== -1 || dLower.indexOf('pasos:') !== -1) {
             var parts = line.split('|');
@@ -5736,6 +5750,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var nm = title.replace(/^\s*d[ií]a\s*\d*\s*:?\s*/i, '').trim();
         L.push('');
         L.push('[' + (d.rest ? 'DESCANSO' : 'DIA') + ' ' + num + (nm ? ': ' + nm : '') + ']');
+        if (!d.rest && wdClean(d.wd)) L.push('Día de la semana: ' + WD_NAMES[wdClean(d.wd) - 1].toLowerCase());
         if (String(d.goal || '').trim()) L.push('Objetivo del día: ' + String(d.goal).replace(/[\r\n]+/g, ' ').trim());
         var h = d.habits || {};
         L.push('Kcal: ' + expClean(h.kcal) + ' | Agua: ' + expClean(h.agua) + ' | Sueño: ' + expClean(h.sueno) + ' | Pasos: ' + expClean(h.pasos) + ' | Entreno: ' + expClean(h.entreno));
@@ -6043,6 +6058,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           if (d.loadPlan && d.loadPlan.length) dArr.push(d.loadPlan.map(function(x) { return [x.desde, x.hasta == null ? 0 : x.hasta, x.pct]; }));
           var dGoal = String(d.goal || '').trim();   // objetivo del día (posición 8; sin él, el enlace queda igual que antes)
           if (dGoal) { if (dArr.length < 8) dArr.push(0); dArr.push(dGoal); }
+          var dWd = d.rest ? 0 : wdClean(d.wd);   // día de la semana fijado por el coach (posición 9)
+          if (dWd) { while (dArr.length < 9) dArr.push(0); dArr.push(dWd); }
           return dArr;
         }),
         full.coachName || '',
@@ -6124,6 +6141,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             habits: { kcal: h[0]||'', agua: h[1]||'', sueno: h[2]||'', pasos: h[3]||'', entreno: h[4]||'' },
             security: d[3] || '',
             goal: typeof d[8] === 'string' ? d[8] : '',
+            wd: wdClean(d[9]) || undefined,
             rest: d[6] === 1,
             loadPlan: Array.isArray(d[7]) ? d[7].map(function(x) { return { desde: x[0], hasta: x[1] ? x[1] : null, pct: x[2] }; }) : undefined,
             diet: { desayuno: dt[0]||'', snack: dt[1]||'', almuerzo: dt[2]||'', cena: dt[3]||'' },
@@ -6748,12 +6766,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       // «Comentarle a mi Coach» es solo del cliente; en la vista de coach la Nota ocupa toda la fila
       var avBtn = document.getElementById('ath_avisar_btn'), ntBtn = document.getElementById('ath_note_btn');
       avBtn.style.display = isCoachView() ? 'none' : ''; ntBtn.style.gridColumn = isCoachView() ? '1 / -1' : '';
-      var nTr = 0, restIds = [];
+      var nTr = 0, restIds = [], wdPlan = wkManual(state.routineDays) ? wkPlan(state.routineDays) : null, dayCards = [];
       state.routineDays.forEach(function(d, i) {
         if (d.rest) { restIds.push(d.id); return; }   // los descansos van juntos en una sola tarjeta
         nTr++;
-        capsuleHtml += capCard(dayColors[i % dayColors.length], '💪', 'Día de entrenamiento ' + nTr, dayNameOf(d) || 'Tu entrenamiento', "openDay('" + d.id + "')", d.id);
+        var wdN = wdPlan ? wdPlan[i] : 0;
+        dayCards.push({ w: wdN, h: capCard(dayColors[i % dayColors.length], '💪', wdN ? WD_NAMES[wdN - 1] + ' · Entreno ' + nTr : 'Día de entrenamiento ' + nTr, dayNameOf(d) || 'Tu entrenamiento', "openDay('" + d.id + "')", d.id) });
       });
+      if (wdPlan) dayCards.sort(function(a, b) { return a.w - b.w; });   // con días fijados, las tarjetas van en el orden de la semana
+      capsuleHtml += dayCards.map(function(c) { return c.h; }).join('');
       if (restIds.length) capsuleHtml += capCard('#5c6b8a', '🌙', 'Días de descanso', restTodayIs(nTr) ? '¡Hoy descansas, recupérate bien!' : (isNutri ? 'Tu nutrición y recuperación' : 'Recuperación'), 'openRestDays()');
       var usoCli = (state.configFeatures && state.configFeatures.uso) || 'r';
       if (usoCli === 'rc' || usoCli === 'c') capsuleHtml += capCard('#b388ff', '🎓', 'Clases', 'Clase de hoy, anteriores y retos', 'openClasesTab()');
@@ -7619,6 +7640,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-11-29-dias', title: '📅 Tus entrenos con día fijo', text: 'Si tu coach le puso día a cada entreno, la tarjeta lo dice («Lunes · Entreno 1») y la app te marca el de hoy. Si se te pasó uno, te lo recuerda como «Pendiente de esta semana».' },
       { id: '2026-11-29-animaciones', title: '🎞 Mira cómo se mueve cada ejercicio', text: 'Muchos ejercicios ahora tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande. «Ver demostración» sigue igual, con el video.' },
       { id: '2026-11-28-pregunta-ventana', title: '💭 La pregunta del día te recibe al entrar', text: 'Ahora la pregunta del día sale en una ventana cuando abres la app. Respóndela con un toque, o toca «Ahora no» y contéstala más tarde desde el inicio.' },
       { id: '2026-11-28-objetivo', title: '💡 Para qué sirve cada entreno', text: 'Al abrir un día de entreno ves su objetivo: qué vas a trabajar hoy y para qué te sirve.' },
@@ -9704,11 +9726,50 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       athAvisarOpen();
       var mo = document.getElementById('av_motivo'); if (mo) mo.value = f === 'm' ? 'molestia' : 'otro';
     }
-    // El coach contesta desde el aviso (mensaje directo o WhatsApp)
-    function pregCoachResponder(i) {
-      var r = VREP_INBOX[i]; if (!r) return;
-      var nom = String(r.cli || '').trim().split(/\s+/)[0] || '';
-      msgComposeOpen(r.rid || r.id, r.cli, 'Hola ' + nom + ', vi tu respuesta de hoy. ');
+    // El coach contesta desde cualquier aviso (mensaje directo o WhatsApp)
+    function vrepCanReply(r) {   // los avisos del link de clases no son de una persona: un mensaje directo ahí lo vería todo el mundo
+      var rid = String((r && (r.rid || r.id)) || ''); if (!rid) return false;
+      if (/^clase\b.*\(/i.test(String(r.cli || ''))) return false;
+      var cls = ''; try { cls = clsLinkId(); } catch (e) {}
+      return [cls, ANNOUNCE_ID, VIDEOS_ID, CLASS_ID].indexOf(rid) < 0;
+    }
+    function vrepReplyTexts(r) {
+      var nom = String(r.cli || '').trim().split(/\s+/)[0] || '', hola = 'Hola ' + nom + ', ';
+      var mot = String(r.mot || '').replace(/^💬 Responde a tu mensaje:\s*/, '').trim(), dia = String(r.dia || '').trim();
+      if (r.tipo === 'pregunta') return { text: hola + 'vi tu respuesta de hoy. ', quote: [dia, mot].filter(Boolean).join(' → ') };
+      if (r.tipo === 'sentir') return { text: hola + 'vi cómo te sentiste en tu entreno. ', quote: [mot, dia].filter(Boolean).join(' · ') };
+      if (r.tipo === 'datos') return { text: hola + 'vi que actualizaste tus datos. ', quote: mot };
+      if (r.tipo === 'aviso') return { text: hola, quote: mot };
+      var ej = String(r.ej || '').trim();
+      return { text: hola + 'recibí tu aviso del video. ', quote: 'Video' + (ej ? ' de ' + ej : '') + (mot ? ' (' + mot + ')' : '') };
+    }
+    function vrepReplyBtn(r, i) {
+      if (!vrepCanReply(r)) return '';
+      return '<button type="button" class="vrep-reply" onclick="vrepReply(' + i + ')">💬 Responder</button>';
+    }
+    function vrepReply(i) {
+      var r = VREP_INBOX[i]; if (!r || !vrepCanReply(r)) return;
+      var key = vrepDupKey(r), ts = VREP_INBOX.filter(function(x) { return vrepDupKey(x) === key; }).map(function(x) { return String(x.t); });
+      var tx = vrepReplyTexts(r), esVideo = !r.tipo || r.tipo === 'video';
+      msgComposeOpen(r.rid || r.id, r.cli, tx.text, {
+        quote: tx.quote, close: !esVideo,
+        sent: function(text, cerrar) {
+          var idxs = []; VREP_INBOX.forEach(function(x, k) { if (ts.indexOf(String(x.t)) >= 0) idxs.push(k); });
+          if (cerrar) { idxs.forEach(function(k) { VREP_INBOX[k]._resp = text; }); vrepResolveGroup(idxs); return; }
+          var o = vrepRepliedLoad(); ts.forEach(function(t) { o[t] = Date.now(); }); vrepRepliedSave(o);
+          vrepInboxRender();
+        }
+      });
+    }
+    var VREP_REPLIED_KEY = 'bn_vrep_replied_v1';
+    function vrepRepliedLoad() { try { var o = JSON.parse(localStorage.getItem(VREP_REPLIED_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+    function vrepRepliedSave(o) {
+      try { var ks = Object.keys(o); if (ks.length > 300) ks.sort(function(a, b) { return o[a] - o[b]; }).slice(0, ks.length - 300).forEach(function(k) { delete o[k]; }); localStorage.setItem(VREP_REPLIED_KEY, JSON.stringify(o)); } catch (e) {}
+    }
+    function vrepRepliedTag(r) {   // se muestra cuando le respondiste pero el aviso sigue abierto (se guarda en este dispositivo)
+      var t = vrepRepliedLoad()[String(r.t)]; if (!t) return '';
+      var d = ''; try { d = new Date(t).toLocaleString('es-CR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      return '<div class="vrep-replied">✓ Le respondiste' + (d ? ' · ' + escHtml(d) : '') + '</div>';
     }
     // El historial guarda hasta 300 registros: al llenarse, primero salen las visitas y los registros diarios viejos, para no perder marcas de entrenos
     function recortarSesiones(a) {
@@ -9794,6 +9855,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function restTodayIs(nTrain) {   // hoy toca descanso según el día de la semana (misma agenda que sugiere el día de entreno)
       try {
         if (isCoachView()) return false;
+        var ds = (athleteActiveState && athleteActiveState.routineDays) || [];
+        if (wkManual(ds)) {   // días fijados: descansa si hoy no cae ningún entreno y no hay uno atrasado esta semana
+          var pk = wkPlanPick(ds, loadWorkouts()), tw = ((new Date().getDay() + 6) % 7) + 1, pl = wkPlan(ds), tdy = todayIso();
+          if (Object.keys(pl).some(function(i) { return pl[i] === tw; }) || (pk && pk.due)) return false;
+          return !loadWorkouts().some(function(x) { return sessDateIso(x) === tdy; });
+        }
         var sched = WK_SCHED[nTrain]; if (!sched) return false;
         var dow = new Date().getDay(); if (sched.indexOf(dow) >= 0) return false;
         var today = todayIso(); return !loadWorkouts().some(function(x) { return sessDateIso(x) === today; });
@@ -10397,6 +10464,60 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Días de la semana en que se entrena (0 = domingo … 6 = sábado), según cuántos días de entreno tiene la rutina: el 1.º día de entreno cae en el 1.º día de la lista, etc.
     // Con 4 días: lunes, martes, jueves y viernes. Solo se usa cuando no hay un historial que permita saber cuál sigue.
     var WK_SCHED = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
+    // 29/11/2026 · El coach puede fijar el día de cada entreno (day.wd: 1 = lunes … 7 = domingo). Sin ninguno fijado, todo sigue automático.
+    var WD_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    function wdClean(v) { var n = Number(v); return (n >= 1 && n <= 7 && Math.floor(n) === n) ? n : 0; }
+    function wdParse(txt) {
+      var t = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      for (var i = 0; i < 7; i++) if (t.indexOf(WD_NAMES[i].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) === 0) return i + 1;
+      return 0;
+    }
+    function wkManual(days) { return (days || []).some(function(d) { return d && !d.rest && wdClean(d.wd); }); }
+    // Día de la semana (1–7) de cada día de entreno: los fijados mandan; los demás toman el automático, o el siguiente libre
+    function wkPlan(days) {
+      var train = [], out = {}, used = {};
+      (days || []).forEach(function(d, i) { if (d && !d.rest) train.push(i); });
+      train.forEach(function(i) { var w = wdClean(days[i].wd); if (w) { out[i] = w; used[w] = 1; } });
+      var sched = WK_SCHED[train.length] || [];
+      train.forEach(function(i, k) {
+        if (out[i]) return;
+        var w = sched[k] || 1;
+        for (var n = 0; n < 7 && used[w]; n++) w = (w % 7) + 1;
+        out[i] = w; used[w] = 1;
+      });
+      return out;
+    }
+    // Con días fijados: el de hoy; si no hay (o ya lo hizo), uno atrasado de esta semana; si no, el próximo. due = false cuando es uno próximo.
+    function wkPlanPick(days, sessions) {
+      var plan = wkPlan(days), today = ((new Date().getDay() + 6) % 7) + 1, wr = weekRange(0), done = {};
+      (sessions || []).forEach(function(x) { var d = sessDateIso(x); if (x && x.day && d && d >= wr.from && d <= wr.to) done[normName(x.day)] = 1; });
+      var list = Object.keys(plan).map(function(i) { return { i: +i, w: plan[i], done: !!done[normName(days[i].title)] }; })
+        .sort(function(a, b) { return a.w - b.w || a.i - b.i; });
+      if (!list.length) return null;
+      var left = list.filter(function(x) { return !x.done; });
+      var hoy = left.filter(function(x) { return x.w === today; })[0];
+      if (hoy) return { i: hoy.i, due: true, late: false };
+      var late = left.filter(function(x) { return x.w < today; })[0];
+      if (late) return { i: late.i, due: true, late: true };
+      var next = left.filter(function(x) { return x.w > today; })[0] || list[0];
+      return { i: next.i, due: false, late: false };
+    }
+    function wdRowHtml(di) {
+      var plan = wkPlan(routineDays), manual = wkManual(routineDays), cur = wdClean(routineDays[di].wd), eff = plan[di];
+      var auto = 'Automático' + (manual && eff && !cur ? ' (' + WD_NAMES[eff - 1].toLowerCase() + ')' : '');
+      var opts = '<option value="0">' + auto + '</option>' + WD_NAMES.map(function(n, k) { return '<option value="' + (k + 1) + '"' + (cur === k + 1 ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+      var rep = '';
+      if (cur) routineDays.forEach(function(d, k) { if (!rep && k !== di && !d.rest && wdClean(d.wd) === cur) rep = d.title || ('Día ' + (k + 1)); });
+      return '<div class="wd-row"><label for="wd_' + di + '">📅 Día de la semana</label>' +
+        '<select id="wd_' + di + '" onchange="wdSet(' + di + ', this.value)">' + opts + '</select>' +
+        (rep ? '<span class="wd-warn">⚠️ «' + escHtml(rep) + '» también cae ' + WD_NAMES[cur - 1].toLowerCase() + '</span>' : '') + '</div>';
+    }
+    function wdSet(di, v) {
+      var d = routineDays[di]; if (!d) return;
+      var w = wdClean(v); if (w) d.wd = w; else delete d.wd;
+      DAYS_OPEN.set(d, true); renderDays();
+      var el = document.getElementById('wd_' + di); if (el) el.focus({ preventScroll: true });
+    }
     function wkWeekdayIndex(trainIdx) {   // el día que toca hoy según el día de la semana; si hoy no se entrena, el próximo que toque
       if (!trainIdx.length) return -1;
       var sched = WK_SCHED[trainIdx.length], dow = new Date().getDay();
@@ -10408,6 +10529,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var days = (athleteActiveState && athleteActiveState.routineDays) || [], trainIdx = [], li = -1;
       days.forEach(function(d, i) { if (!d.rest) trainIdx.push(i); });
       if (!trainIdx.length) return -1;
+      if (wkManual(days)) { var p = wkPlanPick(days, loadWorkouts()); return p ? p.i : trainIdx[0]; }
       var sess = loadWorkouts().slice().sort(function(a, b) { return a.t < b.t ? -1 : 1; }), last = sess.length ? sess[sess.length - 1] : null;
       if (!last || !last.day) return wkWeekdayIndex(trainIdx);
       days.forEach(function(d, i) { if (normName(d.title) === normName(last.day)) li = i; });
@@ -10495,7 +10617,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function wkSuggestPaint() {
       var cards = document.querySelectorAll('#ath_capsuleGroup .cap-card[data-day]');
-      for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('day-sug'); cards[i].classList.remove('day-on'); }
+      for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('day-sug'); cards[i].classList.remove('day-on'); cards[i].classList.remove('day-late'); }
       try { startTodayPaint(); } catch (eSt) {}
       try {   // el día que está en proceso (cronómetro en marcha) se marca para que, si el cliente se sale, lo identifique al volver
         if (WK.start && WK.dayId) for (var k = 0; k < cards.length; k++) if (cards[k].getAttribute('data-day') === WK.dayId) cards[k].classList.add('day-on');
@@ -10506,7 +10628,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (idx < 0 || !days[idx]) return;
         var today = todayIso();
         if (loadWorkouts().some(function(s) { return sessDateIso(s) === today; })) return;   // hoy ya entrenó: no se le insiste
-        for (var j = 0; j < cards.length; j++) if (cards[j].getAttribute('data-day') === days[idx].id) cards[j].classList.add('day-sug');
+        var pk = wkManual(days) ? wkPlanPick(days, loadWorkouts()) : null;
+        if (pk && !pk.due) return;   // con días fijados, hoy no le toca ninguno
+        for (var j = 0; j < cards.length; j++) if (cards[j].getAttribute('data-day') === days[idx].id) { cards[j].classList.add('day-sug'); if (pk && pk.late) cards[j].classList.add('day-late'); }
       } catch (e) {}
     }
     // Al llegar sesiones nuevas desde la hoja, la pantalla principal (panel de la semana y día sugerido) se actualiza con los números correctos
@@ -14419,7 +14543,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               '<div><b>' + escHtml(r.cli || 'Cliente') + '</b> · 📝 Actualizó sus datos personales' + cntTag + '</div>' +
               '<div style="color:#ff9a93;">' + escHtml(r.mot || '') + '</div>' +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
-              '<div style="display:flex; gap:8px; margin-top:6px;">' + (r.rid ? '<button type="button" onclick="coachOpenDatos(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">📋 Ver datos</button>' : '') +
+              vrepRepliedTag(r) +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="coachOpenDatos(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">📋 Ver datos</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Listo</button></div></div>';
           }
           if (r.tipo === 'sentir') {   // modo guiado: respuesta a «¿Cómo te sentiste?» (solo llegan «regular» y «me costó»)
@@ -14427,7 +14552,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               '<div><b>' + escHtml(r.cli || 'Cliente') + '</b> · ' + escHtml(r.mot || '') + cntTag + '</div>' +
               (r.dia ? '<div style="color:#ff9a93;">' + escHtml(r.dia) + '</div>' : '') +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
-              '<div style="display:flex; gap:8px; margin-top:6px;">' + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
+              vrepRepliedTag(r) +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
           }
           if (r.tipo === 'pregunta') {   // pregunta del día: molestia, pedido de ayuda o cansancio repetido
@@ -14436,8 +14562,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               (r.dia ? '<div style="color:var(--muted);">' + escHtml(r.dia) + '</div>' : '') +
               '<div style="color:#ff9a93;">' + escHtml(r.mot || '') + '</div>' +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
-              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + (r.rid ? '<button type="button" onclick="pregCoachResponder(' + i + ')" style="background:#06d6a0; border:none; color:#04251c; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">💬 Responder</button>' +
-              '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
+              vrepRepliedTag(r) +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
           }
           if (r.tipo === 'aviso') {   // ítem 33: aviso libre del cliente (motivo + comentario, con día/ejercicio si lo dio)
@@ -14445,7 +14571,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               '<div><b>' + escHtml(r.cli || 'Cliente') + '</b> · 📣 Comentario a su coach' + (r.dia ? ' · ' + escHtml(r.dia) : '') + cntTag + '</div>' +
               '<div style="color:#ff9a93;">' + escHtml(r.mot || '') + '</div>' +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
-              '<div style="display:flex; gap:8px; margin-top:6px;">' + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
+              vrepRepliedTag(r) +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
           }
           return '<div style="border-top:1px solid #5a2a24; padding:8px 0; font-size:0.82rem; line-height:1.4;">' +
@@ -14453,7 +14580,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             '<div>Ejercicio: <b>' + escHtml(r.ej || '-') + '</b>' + (r.mot ? ' <span style="color:#ff9a93;">(' + escHtml(r.mot) + ')</span>' : '') + '</div>' +
             '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + (r.coach ? ' · ' + escHtml(r.coach) : '') + '</div>' +
             (ytIdStrict(r.url) ? '<div id="vrep_st_' + i + '" style="font-size:0.74rem; font-weight:700; margin-top:4px; color:' + vidStInfo(r._st || VID_CHK[ytIdStrict(r.url)], r.mot).c + ';">' + vidStInfo(r._st || VID_CHK[ytIdStrict(r.url)], r.mot).t + '</div>' : '') +
-            '<div style="display:flex; gap:8px; margin-top:6px;">' +
+            vrepRepliedTag(r) +
+            '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; align-items:center;">' + vrepReplyBtn(r, i) +
             (/^https?:\/\//i.test(String(r.url || '')) ? '<a href="' + escHtml(r.url) + '" target="_blank" rel="noopener" style="color:var(--primary); font-weight:800; font-size:0.78rem;">Ver video ↗</a>' : '') +
             (r.id ? '<button type="button" onclick="vrepOpenFix(' + i + ')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✏️ Reemplazar video</button>' : '') +
             '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Ya lo arreglé</button></div></div>';
@@ -14628,7 +14756,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function vrepHistAdd(r) {
       if (!r) return;
       var a = vrepHistLoad();
-      a.push({ t: r.t || '', cli: r.cli || '', tipo: r.tipo || '', dia: r.dia || '', ej: r.ej || '', mot: r.mot || '', resuelto: new Date().toISOString(), por: (COACH && COACH.name) || '' });
+      a.push({ t: r.t || '', cli: r.cli || '', tipo: r.tipo || '', dia: r.dia || '', ej: r.ej || '', mot: r.mot || '', resp: r._resp || '', resuelto: new Date().toISOString(), por: (COACH && COACH.name) || '' });
       vrepHistSave(a);
     }
     function vrepHistOpen() { vrepHistRender(); openModal('modal_vrep_hist'); }
@@ -14642,6 +14770,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         return '<div style="border-top:1px solid #2a2a2a; padding:7px 0; font-size:0.8rem; line-height:1.4;">' +
           '<div><b>' + escHtml(h.cli || 'Cliente') + '</b> · ' + tipoTxt + (h.dia ? ' · ' + escHtml(h.dia) : '') + (h.ej ? ' · ' + escHtml(h.ej) : '') + '</div>' +
           (h.mot ? '<div style="color:var(--muted);">' + escHtml(h.mot) + '</div>' : '') +
+          (h.resp ? '<div style="color:#06d6a0; white-space:pre-line;">💬 Le respondiste: ' + escHtml(h.resp) + '</div>' : '') +
           '<div style="color:var(--muted); font-size:0.7rem;">Resuelto ' + escHtml(when) + (h.por ? ' · ' + escHtml(h.por) : '') + '</div></div>';
       }).join('');
     }
@@ -14829,24 +14958,31 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       msgComposeOpen(x.id, x.name, msg);
     }
     // Escribirle a un cliente: por WhatsApp (como antes) o «directo», que queda en su rutina y le sale al abrir su app
-    function msgComposeOpen(id, name, text) {
+    function msgComposeOpen(id, name, text, opt) {
+      opt = opt || {};
+      var quote = String(opt.quote || '').replace(/\s+/g, ' ').trim(); if (quote.length > 160) quote = quote.slice(0, 159) + '…';
       var m = pendOverlay('msg_compose', '<div class="pend-ttl">💬 Escribirle a ' + escHtml(name || 'el cliente') + '</div>' +
+        (quote ? '<div class="msg-quote">' + escHtml(quote) + '</div><label class="msg-chk"><input type="checkbox" id="msg_compose_q" checked> Incluir esta cita en el mensaje</label>' : '') +
         '<textarea id="msg_compose_t" rows="5" style="width:100%;box-sizing:border-box;margin-top:8px;background:#11151d;color:#fff;border:1px solid #2a3142;border-radius:10px;padding:10px;font-size:.9rem;font-family:inherit;"></textarea>' +
+        (opt.sent ? '<label class="msg-chk"><input type="checkbox" id="msg_compose_c"' + (opt.close ? ' checked' : '') + '> Al enviar, marcar el aviso como visto</label>' : '') +
         '<button type="button" class="pend-btn pend-go" id="msg_compose_app" style="margin-top:10px;">📥 Directo en su app</button>' +
         '<button type="button" class="pend-btn" id="msg_compose_wa" style="margin-top:8px;background:#25d366;color:#04251c;font-weight:800;">📲 Por WhatsApp</button>' +
         '<button type="button" class="pend-btn pend-ok" id="msg_compose_x" style="margin-top:8px;">Cancelar</button>');
       var ta = document.getElementById('msg_compose_t'); ta.value = text || '';
+      var full = function() { var t = ta.value.trim(), q = document.getElementById('msg_compose_q'); return (t && quote && q && q.checked) ? '↪️ Sobre: «' + quote + '»\n\n' + t : t; };
+      var done = function(t, cerrar) { if (opt.sent) { try { opt.sent(t, cerrar); } catch (e) { console.error(e); } } };
+      var wantsClose = function() { var c = document.getElementById('msg_compose_c'); return !!(c && c.checked); };
       document.getElementById('msg_compose_x').onclick = function() { pendCloseOverlay('msg_compose'); };
       document.getElementById('msg_compose_wa').onclick = function() {
-        var t = ta.value.trim(); if (!t) return;
+        var t = full(), c = wantsClose(); if (!t) return;
         try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); } catch (e) {}
-        pendCloseOverlay('msg_compose');
+        pendCloseOverlay('msg_compose'); done(t, c);
       };
       document.getElementById('msg_compose_app').onclick = function() {
-        var t = ta.value.trim(); if (!t) return;
+        var t = full(), c = wantsClose(); if (!t) return;
         if (!id) { showToastTop('Este cliente no tiene rutina enlazada.'); return; }
         var b = this; b.disabled = true; b.textContent = 'Enviando…';
-        msgSendDirect(id, t).then(function() { pendCloseOverlay('msg_compose'); showToastTop('✅ Mensaje enviado: lo verá al abrir su app.'); })
+        msgSendDirect(id, t).then(function() { pendCloseOverlay('msg_compose'); showToastTop('✅ Mensaje enviado: lo verá al abrir su app.'); done(t, c); })
           .catch(function() { b.disabled = false; b.textContent = '📥 Directo en su app'; showToastTop('No se pudo enviar. Intenta de nuevo.'); });
       };
     }
@@ -18221,7 +18357,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_avisar_btn', t: 'Comentarle a mi Coach', x: 'Cuéntale una duda, una molestia, que no puedes asistir o lo que necesites. Le llega a tu coach.' },
       { sel: '#ath_note_btn', t: 'Nota del Coach', x: 'Un mensaje de tu coach para ti: objetivos, ajustes y recomendaciones.' },
       { sel: '#ath_preg', t: 'Pregunta del día', x: 'Cada día hay una pregunta corta sobre cómo estás o cómo vas. Sale en una ventana al entrar; si tocas «Ahora no», la respondes aquí. Tu coach ve tu respuesta y, si marcas una molestia o pides ayuda, le llega un aviso.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[data-day]', t: 'Tus días de entrenamiento', x: 'Cada tarjeta es un día de entrenamiento de tu rutina. Tócala para ver tus ejercicios. El día que estás haciendo dice «Entrenando hoy», para que si sales de la app lo encuentres fácil.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[data-day]', t: 'Tus días de entrenamiento', x: 'Cada tarjeta es un día de entrenamiento de tu rutina. Tócala para ver tus ejercicios. Si tu coach fijó los días, la tarjeta dice cuál es (por ejemplo «Lunes»), y si se te pasó uno aparece «Pendiente de esta semana». El día que estás haciendo dice «Entrenando hoy», para que si sales de la app lo encuentres fácil.' },
       { sel: '#ath_start_today .nutri-home-btn', t: 'Nutrición de hoy', x: 'Toca este botón para ver tu alimentación del día y anotar lo que llevas (calorías, agua, sueño y pasos), sin tener que abrir el entreno. Si ya entrenaste hoy, la app no te pregunta si vas a empezar.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openRestDays"]', t: 'Días de descanso', x: 'Una sola tarjeta para todos tus descansos: ahí encuentras tu nutrición y recomendaciones de recuperación. Si hoy toca descanso, te lo avisa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openClasesTab"]', t: 'Clases', x: 'La clase de hoy, las anteriores y los retos, con cronómetro guiado. Al terminar una clase, queda anotada en tu mes con sus calorías estimadas.' },
