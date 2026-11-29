@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-28-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -195,7 +195,12 @@
     .day-card.day-closed .day-sum { display: inline; }
     .day-header .day-title-input { flex: 1 1 auto; width: auto; min-width: 0; }
     .day-header .btn-danger { white-space: nowrap; flex: 0 0 auto; }
-    @media (max-width: 480px) { .day-sum, .day-header .del-t { display: none !important; } }
+    @media (max-width: 640px) {
+      .day-header { flex-wrap: wrap; }
+      .day-header .day-title-input { flex: 1 1 60%; }
+      .day-header .day-btns { margin-left: auto; }
+    }
+    @media (max-width: 480px) { .day-sum { display: none !important; } }
     .day-card.day-closed .day-header { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
     .day-title-input { font-size: 1rem; font-weight: 700; color: var(--primary); background: transparent; border: 1px dashed var(--border); width: 65%; padding: 6px 10px; }
     .habits-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; background: var(--card-inner); padding: 10px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #333; }
@@ -210,6 +215,67 @@
     .sub-box { background: rgba(0,0,0,0.3); border: 1px solid #353535; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
     .sub-box:last-child { margin-bottom: 0; }
     .sub-tag { font-size: 0.75rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    /* Constructor ordenado (29/11/2026) */
+    .mv-btns { display: flex; gap: 4px; flex: 0 0 auto; }
+    .mv-btn { width: 32px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: #121212; color: var(--primary); border: 1px solid var(--border); border-radius: 8px; font-size: .78rem; font-weight: 900; cursor: pointer; padding: 0; }
+    .mv-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .mv-btn:disabled { opacity: .28; cursor: default; }
+    .mv-btn.del { color: var(--danger); }
+    .mv-btn.del:hover { border-color: var(--danger); }
+    .mv-flash { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .bx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bx-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; }
+    .bx-bdg { font-size: 0.7rem; font-weight: 800; background: #333; padding: 2px 6px; border-radius: 4px; }
+    .bx-bdg.pos { background: rgba(0, 229, 255, 0.2); color: var(--primary); }
+    .bx-bdg.vig { background: rgba(255, 109, 0, 0.2); color: var(--accent); }
+    .bx-bdg.fase { background: transparent; border: 1px solid #555; color: #bbb; }
+    .exercise-item.same-pos { margin-top: -4px; margin-left: 18px; }
+    .sub-box.exr { display: flex; gap: 10px; align-items: flex-start; padding: 8px; }
+    .exr-media { flex: 0 0 128px; width: 128px; height: 72px; position: relative; border-radius: 8px; overflow: hidden; background: #0d0d0d; border: 1px solid #3a3a3a; padding: 0; cursor: pointer; color: #bbb; }
+    .exr-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .exr-media .exr-play { position: absolute; right: 5px; bottom: 5px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; width: 22px; height: 22px; font-size: .62rem; display: flex; align-items: center; justify-content: center; }
+    .exr-media .exr-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.1rem; line-height: 1.1; }
+    .exr-media .exr-ph small { font-size: .66rem; font-weight: 800; margin-top: 2px; }
+    .exr-media.empty { border: 2px dashed #ff5252; color: #ff8a80; }
+    .exr-media.bad { border: 2px solid #ff5252; }
+    .exr-body { flex: 1 1 auto; min-width: 0; }
+    .exr-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .exr-top .pick-name-row { flex: 1 1 auto; min-width: 0; align-items: center; }
+    .exr-top .pick-name-row input { min-width: 0; font-weight: 700; }
+    .exr-top .btn-pick-ex { margin-top: 0; }
+    .exr-letter { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 6px; background: rgba(255,109,0,.2); color: var(--accent); font-weight: 900; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+    .exr-fields { display: grid; grid-template-columns: 74px 110px minmax(0, 1fr); gap: 8px; }
+    .exr-fields.circ { grid-template-columns: 140px minmax(0, 1fr); }
+    .exr-fields .form-group { min-width: 0; }
+    .exr-fields input { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px 10px; }
+    .exr-more { margin-top: 6px; }
+    .exr-more > summary, .day-extra > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .76rem; font-weight: 800; color: var(--muted); }
+    .exr-more > summary::-webkit-details-marker, .day-extra > summary::-webkit-details-marker { display: none; }
+    .exr-more > summary > span:first-child::before, .day-extra > summary > span:first-child::before { content: '▶ '; font-size: .6rem; }
+    .exr-more[open] > summary > span:first-child::before, .day-extra[open] > summary > span:first-child::before { content: '▼ '; }
+    .exr-more[open] > summary { margin-bottom: 8px; color: var(--primary); }
+    .exr-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+    .exr-chip { font-size: .66rem; font-weight: 800; background: #2c2c2c; color: #ccc; border-radius: 999px; padding: 1px 8px; }
+    .exr-chip.bad { background: rgba(255,82,82,.18); color: #ff8a80; }
+    .exr-rest { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+    .exr-rest input { width: 150px; padding: 6px 10px; }
+    .exr-rest span { font-size: .68rem; color: var(--muted); }
+    .circ-flags { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .circ-flags .sub-tag { margin: 0; }
+    .circ-grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .circ-grid .form-group { min-width: 0; justify-content: flex-end; }
+    .circ-grid input { width: 100%; min-width: 0; box-sizing: border-box; }
+    .circ-box { margin-bottom: 8px; }
+    .day-extra { background: #181818; border: 1px solid #2a2a2a; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; }
+    .day-extra[open] > summary { margin-bottom: 10px; color: var(--primary); }
+    .dx-sum { font-weight: 600; color: #8a8a8a; }
+    .day-extra > div:last-child { margin-bottom: 0; }
+    .sec-head { cursor: pointer; user-select: none; flex-wrap: wrap; }
+    .sec-chev { font-size: .7rem; width: 14px; }
+    .sec-sum { flex: 1 1 200px; min-width: 0; text-transform: none; font-size: .8rem; color: #bbb; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-closed > .sec-body { display: none; }
+    .sec-closed > .sec-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+    .sec-fold.sec-closed { padding-top: 14px; padding-bottom: 14px; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; border-radius: 8px; cursor: pointer; padding: 9px 14px; border: none; font-size: 0.85rem; transition: all 0.2s; }
     .btn-secondary { background: var(--card-inner); border: 1px solid var(--border); color: #fff; }
@@ -551,6 +617,12 @@
     .pick-cat-count { font-size: 0.7rem; font-weight: 800; color: var(--muted); background: #111; padding: 2px 8px; border-radius: 999px; }
     .pick-ex-btn { background: var(--card); border: 1px solid var(--border); color: #eee; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; text-align: left; line-height: 1.3; }
     .pick-ex-btn:active { border-color: var(--primary); background: var(--card-inner); }
+    .pick-ex-btn.with-thumb { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; }
+    .pick-ex-btn.with-thumb > span:last-child { min-width: 0; }
+    .pick-thumb { flex: 0 0 64px; width: 64px; height: 40px; border-radius: 6px; overflow: hidden; background: #0d0d0d; border: 1px solid #333; }
+    .pick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pick-thumb:empty { display: flex; align-items: center; justify-content: center; }
+    .pick-thumb:empty::after { content: 'sin video'; font-size: .58rem; font-weight: 700; color: #6d6d6d; }
     .pick-empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 20px 0; }
 
     .tracker-inputs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; background: #141414; padding: 8px; border-radius: 8px; }
@@ -888,6 +960,28 @@
       .exercise-item .pick-name-row { flex-wrap: wrap; }
       .exercise-item .pick-name-row input { flex: 1 1 140px; }
       .exercise-item .flag-row { flex-wrap: wrap; }
+      .exercise-item.same-pos { margin-left: 8px; }
+      .bx-head { flex-wrap: wrap; }
+      .bx-head .mv-btns { margin-left: auto; }
+      .sub-box.exr { display: grid; grid-template-columns: 80px 58px minmax(0, 1fr); gap: 8px; align-items: end; }
+      .exr-body, .exr-fields { display: contents; }
+      .exr-top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
+      .exercise-item .exr-top .pick-name-row { flex-wrap: nowrap; }
+      .exercise-item .exr-top .pick-name-row input { flex: 1 1 0; width: 0; }
+      .exr-media { grid-column: 1; grid-row: 2; width: 80px; height: 45px; align-self: end; }
+      .exr-top .pk-t { display: none; }
+      .exr-fields input { padding: 7px 8px; }
+      .exr-fields .f-series { grid-column: 2; grid-row: 2; }
+      .exr-fields .f-reps { grid-column: 3; grid-row: 2; }
+      .exr-fields.circ .f-reps { grid-column: 2 / -1; }
+      .exr-fields .f-notes { grid-column: 1 / -1; }
+      .exr-more { grid-column: 1 / -1; margin-top: 0; min-width: 0; }
+      .sub-box.exr:has(> .exr-media[style*="none"]) { grid-template-columns: 66px minmax(0, 1fr); }
+      .sub-box.exr:has(> .exr-media[style*="none"]) .f-series { grid-column: 1; }
+      .sub-box.exr:has(> .exr-media[style*="none"]) .f-reps { grid-column: 2; }
+      .sub-box.exr:has(> .exr-media[style*="none"]) .exr-fields.circ .f-reps { grid-column: 1 / -1; }
+      .circ-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .circ-grid > .form-group:first-child { grid-column: 1 / -1; }
     }
     /* Vista de coach/prueba: las píldoras «Constructor» y «Reiniciar» no tapan los botones del temporizador ni «Cerrar» de la demostración */
     body:has(#tm_overlay:not(.tm-min)) #coach_mode_pill, body:has(#tm_overlay:not(.tm-min)) #coach_reset_pill, body:has(#demo_float) #coach_mode_pill, body:has(#demo_float) #coach_reset_pill, body:has(#tm_overlay:not(.tm-min)) #prev_back_pill, body:has(#demo_float) #prev_back_pill { display: none !important; }
@@ -962,12 +1056,13 @@
 
     <!-- TAB 1: PLANIFICADOR -->
     <div id="tab_builder" class="gen-view active">
-      <section class="section-box">
-        <div class="section-title">
-          🏃 Datos del Atleta
+      <section class="section-box sec-fold" id="sec_athlete">
+        <div class="section-title sec-head" role="button" tabindex="0" aria-expanded="true" onclick="secToggle('sec_athlete')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); secToggle('sec_athlete'); }">
+          <span class="sec-chev">▼</span> 🏃 Datos del Atleta
           <span class="badge">Cliente</span>
+          <span class="sec-sum"></span>
         </div>
-        <div class="form-grid">
+        <div class="form-grid sec-body">
           <div class="form-group">
             <label>Género del Saludo</label>
             <select id="clientGender">
@@ -983,9 +1078,9 @@
         </div>
       </section>
 
-      <section class="section-box">
-        <div class="section-title">💬 Mensaje del Coach <span class="badge">Nota Inicial</span></div>
-        <div class="form-grid">
+      <section class="section-box sec-fold" id="sec_msg">
+        <div class="section-title sec-head" role="button" tabindex="0" aria-expanded="true" onclick="secToggle('sec_msg')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); secToggle('sec_msg'); }"><span class="sec-chev">▼</span> 💬 Mensaje del Coach <span class="badge">Nota Inicial</span> <span class="sec-sum"></span></div>
+        <div class="form-grid sec-body">
           <div class="form-group full-width"><label>Título</label><input type="text" id="coachMsgTitle" placeholder="Ej: ¡Bienvenido a tu nuevo bloque de fuerza!"></div>
           <div class="form-group full-width"><label>Pautas y Enfoque</label><textarea id="coachMsgBody" placeholder="Pautas técnicas, descansos, sobrecarga progresiva y metas del bloque..."></textarea></div>
         </div>
@@ -2962,6 +3057,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try {
         var card = el && el.closest ? el.closest('.day-card') : null;
         if (card && card.classList.contains('day-closed')) { var b = card.querySelector('.day-toggle'); if (b) b.click(); }
+        for (var p = el; p && p.tagName; p = p.parentElement) { if (p.tagName === 'DETAILS' && !p.open) p.open = true; }
       } catch (e) {}
     }
     // Tiempo estimado de un día de rutina, en minutos. Reps sin tiempo se aproximan a ~3.5 s por repetición (misma referencia que guiadoToSecs).
@@ -3016,51 +3112,41 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         dayDiv.className = 'day-card';
 
         var itemsHtml = '';
+        var groups = blockGroups(day.items || []);
         (day.items || []).forEach(function(item, itemIndex) {
           var isNormal = item.type === 'normal';
           var badgeText = isNormal ? 'Serie Normal' : (item.type === 'biserie' ? 'Biserie (A + B)' : (item.type === 'circuito' ? 'Circuito' : 'Triserie (A + B + C)'));
           var vigDesde = item.vigenciaDesde || 1;
           var vigHasta = item.vigenciaHasta ? item.vigenciaHasta : 'Fin';
-          var slotNum = item.slot || (itemIndex + 1);
-
           var subsHtml = '';
           var subList = Array.isArray(item.sub) && item.sub.length > 0 ? item.sub : [{ name: item.name || '', series: item.series || '', reps: item.reps || '', notes: item.notes || '', video: item.video || '' }];
 
           (item.type === 'circuito' ? [] : subList).forEach(function(sub, subIndex) {
-            var letter = ['A', 'B', 'C'][subIndex];
-            subsHtml += '<div class="sub-box">' +
-              '<div class="sub-tag">' + (!isNormal ? 'Ejercicio ' + letter + ':' : 'Detalle del Ejercicio:') + '</div>' +
-              '<div class="form-grid">' +
-                '<div class="form-group" style="grid-column: span 2;">' +
-                  '<label>Nombre del Ejercicio</label>' +
-                  '<div class="pick-name-row">' +
-                    '<input type="text" value="' + escHtml(sub.name || '') + '" oninput="routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].name = this.value" onblur="suggestVideoFromLibrary(' + jsArg('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + ']') + ')" placeholder="Ej: Sentadilla Goblet">' +
-                    '<button type="button" class="btn-pick-ex" onclick="openPickExercise(' + jsArg('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].name') + ')">📋 Elegir</button>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="form-group"><label>Series</label><input type="text" value="' + escHtml(sub.series || '') + '" oninput="routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].series = this.value"></div>' +
-                '<div class="form-group"><label>Reps</label><input type="text" value="' + escHtml(sub.reps || '') + '" oninput="routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].reps = this.value"></div>' +
-                '<div class="form-group" style="grid-column: span 2;"><label>Notas Técnicas</label><input type="text" value="' + escHtml(sub.notes || '') + '" oninput="routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].notes = this.value"></div>' +
-                '<div class="form-group demo-field-box" style="grid-column: span 2; display:' + (showDemos ? 'block' : 'none') + ';">' + (!sharesVideoWithFirst(day.items, itemIndex, subIndex) ? '<label>Video YouTube (1 por ejercicio)</label><div class="pick-name-row"><input type="text" value="' + escHtml(sub.video || '') + '" oninput="routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].video = this.value" onblur="rememberVideoFromPath(' + jsArg('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + ']') + ')"><button type="button" class="btn-pick-ex" onclick="openPickVideo(' + jsArg('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].video') + ')">🎥 Elegir</button><button type="button" class="btn-pick-ex" onclick="testVideoLink(' + jsArg('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].video') + ')">▶ Probar</button><button type="button" class="btn-pick-ex" onclick="openYouTubeFor(' + jsArg('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + '].video') + ')" title="Buscar este ejercicio en YouTube">▶️ YouTube</button></div>' : '<label>Video YouTube</label><div style="font-size:0.72rem; color:var(--muted);">Mismo ejercicio que la primera versión de esta posición — comparte su video.</div>') + '</div>' +
-              flagsHtml('routineDays[' + dayIndex + '].items[' + itemIndex + '].sub[' + subIndex + ']', sub) +
-              '</div>' +
-            '</div>';
+            subsHtml += exRowHtml(dayIndex, itemIndex, subIndex, item, sub, showDemos);
           });
 
           if (item.type !== 'circuito') {
-            subsHtml += '<div class="sub-box"><div class="form-grid"><div class="form-group" style="grid-column: span 2;"><label>Descanso entre series (opcional)</label>' +
-              '<input type="text" data-rest-d="' + dayIndex + '" data-rest-i="' + itemIndex + '" value="' + escHtml(item.rest || '') + '" oninput="setItemRestSync(' + dayIndex + ',' + itemIndex + ',this.value)" placeholder="Ej: 90 s (pesados) o 30 s (accesorios). El cliente puede ajustarlo 30/60/90">' +
-              (isNormal ? '<div style="font-size:0.7rem; color:var(--muted); margin-top:3px;">Se aplica a todas las veces que este mismo ejercicio aparece en la rutina.</div>' : '') + '</div></div></div>';
+            subsHtml += '<div class="exr-rest"><label>⏱ Descanso entre series</label>' +
+              '<input type="text" data-rest-d="' + dayIndex + '" data-rest-i="' + itemIndex + '" value="' + escHtml(item.rest || '') + '" oninput="setItemRestSync(' + dayIndex + ',' + itemIndex + ',this.value)" placeholder="Ej: 60 s" title="Opcional. El cliente puede ajustarlo 30/60/90">' +
+              (isNormal ? '<span>Se aplica a todas las veces que este mismo ejercicio aparece en la rutina.</span>' : '') + '</div>';
           }
           if (item.type === 'circuito') subsHtml = circuitEditorHtml(dayIndex, itemIndex, item, showDemos);
-          itemsHtml += '<div class="exercise-item ' + (item.type || 'normal') + '">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
-              '<div style="display:flex; gap:6px; align-items:center;">' +
-                '<span style="font-size:0.72rem; font-weight:800; background:#333; padding:2px 6px; border-radius:4px;">' + badgeText + '</span>' +
-                '<span style="font-size:0.72rem; font-weight:800; background:rgba(0, 229, 255, 0.2); color:var(--primary); padding:2px 6px; border-radius:4px;">Posición #' + slotNum + '</span>' +
-                '<span style="font-size:0.72rem; font-weight:800; background:rgba(255, 109, 0, 0.2); color:var(--accent); padding:2px 6px; border-radius:4px;">Sem ' + vigDesde + '-' + vigHasta + '</span>' +
+          var gIdx = groupIndexOf(groups, itemIndex), grp = groups[gIdx] || [itemIndex], phaseN = grp.indexOf(itemIndex);
+          var moveTip = grp.length > 1 ? ' (con sus ' + grp.length + ' fases)' : '';
+          itemsHtml += '<div class="exercise-item ' + (item.type || 'normal') + (phaseN > 0 ? ' same-pos' : '') + '" data-di="' + dayIndex + '" data-ii="' + itemIndex + '">' +
+            '<div class="bx-head">' +
+              '<div class="bx-badges">' +
+                '<span class="bx-bdg">' + badgeText + '</span>' +
+                '<span class="bx-bdg pos">Posición #' + (gIdx + 1) + '</span>' +
+                '<span class="bx-bdg vig">Sem ' + vigDesde + '-' + vigHasta + '</span>' +
+                (grp.length > 1 ? '<span class="bx-bdg fase">Fase ' + (phaseN + 1) + ' de ' + grp.length + '</span>' : '') +
               '</div>' +
-              '<button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:0.72rem;" onclick="removeItem(' + dayIndex + ', ' + itemIndex + ')">Eliminar</button>' +
+              '<div class="mv-btns">' +
+                mvBtn('▲', 'Subir bloque' + moveTip, 'moveBlock(' + dayIndex + ',' + itemIndex + ',-1)', gIdx === 0) +
+                mvBtn('▼', 'Bajar bloque' + moveTip, 'moveBlock(' + dayIndex + ',' + itemIndex + ',1)', gIdx === groups.length - 1) +
+                mvBtn('⧉', 'Duplicar bloque' + moveTip, 'dupBlock(' + dayIndex + ',' + itemIndex + ')', false) +
+                '<button type="button" class="mv-btn del" onclick="removeItem(' + dayIndex + ', ' + itemIndex + ')" title="' + (grp.length > 1 ? 'Eliminar solo esta fase' : 'Eliminar bloque') + '" aria-label="Eliminar">🗑️</button>' +
+              '</div>' +
             '</div>' +
             (item.type !== 'normal' ? '<div class="tread-warn" id="tw_' + dayIndex + '_' + itemIndex + '"></div>' : '') +
             subsHtml +
@@ -3077,9 +3163,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<button type="button" class="day-toggle" onclick="dayCardToggle(this, ' + dayIndex + ')" aria-label="Abrir o cerrar el día"><span class="day-chev">' + (dayOpen ? '▼' : '▶') + '</span></button>' +
           '<input type="text" class="day-title-input" value="' + escHtml(day.title || 'Día') + '" oninput="routineDays[' + dayIndex + '].title = this.value">' +
           '<span class="day-sum">' + (day.rest ? '🌙 descanso' : nEx + (nEx === 1 ? ' bloque' : ' bloques')) + estHtml + '</span>' +
-          '<button type="button" class="btn btn-danger" style="font-size:0.75rem; padding:4px 8px;" onclick="removeDay(' + dayIndex + ')" title="Eliminar día">🗑️<span class="del-t"> Eliminar Día</span></button>' +
+          '<div class="mv-btns day-btns">' +
+            mvBtn('▲', 'Subir día', 'moveDay(' + dayIndex + ',-1)', dayIndex === 0) +
+            mvBtn('▼', 'Bajar día', 'moveDay(' + dayIndex + ',1)', dayIndex === routineDays.length - 1) +
+            mvBtn('⧉', 'Duplicar día', 'dupDay(' + dayIndex + ')', false) +
+            '<button type="button" class="mv-btn del" onclick="removeDay(' + dayIndex + ')" title="Eliminar día" aria-label="Eliminar día">🗑️</button>' +
+          '</div>' +
         '</div>' +
         '<div class="day-body">' +
+        '<details class="day-extra"' + ((DAYX_OPEN.has(day) ? DAYX_OPEN.get(day) : !!day.rest) ? ' open' : '') + ' ontoggle="dayExtraToggle(this, ' + dayIndex + ')">' +
+        '<summary><span>⚙️ Objetivo del día, hábitos y seguridad' + (showNutri ? ', nutrición' : '') + '</span><span class="dx-sum">' + escHtml(dayExtraSummary(day)) + '</span></summary>' +
         '<div class="goal-box"><label>💡 Objetivo del día (el cliente lo ve: para qué le sirve este entreno)</label><textarea rows="2" placeholder="' + (day.rest ? 'Opcional. Ej.: Hoy te recuperas para llegar con energía al próximo entreno.' : 'Si lo dejas vacío, la app pone uno automático según el nombre del día y sus ejercicios.') + '" oninput="routineDays[' + dayIndex + '].goal = this.value">' + escHtml(day.goal || '') + '</textarea></div>' +
         '<div class="habits-bar">' +
           '<div class="form-group"><label>🎯 Calorías</label><input type="text" value="' + escHtml(day.habits ? day.habits.kcal || '' : '') + '" oninput="routineDays[' + dayIndex + '].habits.kcal = this.value"></div>' +
@@ -3097,6 +3190,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             '<div class="form-group"><label>🐟 Cena</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.cena = this.value">' + (day.diet ? day.diet.cena || '' : '') + '</textarea></div>' +
           '</div>' +
         '</div>' +
+        '</details>' +
         '<div class="items-list">' + itemsHtml + '</div>' +
         '<div class="btn-row">' +
           '<button type="button" class="btn btn-secondary" onclick="addItem(' + dayIndex + ', \'normal\')">➕ Serie Normal</button>' +
@@ -3113,6 +3207,197 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         container.appendChild(dayDiv);
       });
       scanTreadmill();
+      exThumbSync();
+    }
+
+    // ---- Constructor ordenado (29/11/2026): fila compacta con miniatura, y subir / bajar / duplicar bloques y días ----
+    var EX_OPEN = new WeakMap(), DAYX_OPEN = new WeakMap();
+    function exMoreToggle(el, di, ii, k) { var sb = exSubAt(di, ii, k); if (sb) EX_OPEN.set(sb, el.open); }
+    function dayExtraToggle(el, di) { var d = routineDays[di]; if (d) DAYX_OPEN.set(d, el.open); }
+    function dayExtraSummary(day) {
+      var h = day.habits || {};
+      return [h.kcal ? h.kcal + ' kcal' : '', h.agua || '', h.sueno || '', String(day.goal || '').trim() ? 'objetivo ✓' : ''].filter(Boolean).join(' · ');
+    }
+    function exSubAt(di, ii, k) { var d = routineDays[di], it = d && d.items && d.items[ii]; return (it && it.sub && it.sub[k]) || null; }
+    function exRowHtml(di, ii, k, item, sub, showDemos) {
+      var isCirc = item.type === 'circuito', items = routineDays[di].items;
+      var path = 'routineDays[' + di + '].items[' + ii + '].sub[' + k + ']';
+      var letter = isCirc ? String(k + 1) : (item.type === 'normal' ? '' : ['A', 'B', 'C'][k]);
+      function inp(label, key, cls) { return '<div class="form-group ' + cls + '"><label>' + label + '</label><input type="text" value="' + escHtml(sub[key] || '') + '" oninput="' + path + '.' + key + ' = this.value"></div>'; }
+      var videoHtml = !sharesVideoWithFirst(items, ii, k)
+        ? '<label>Video YouTube (1 por ejercicio)</label><div class="pick-name-row"><input type="text" value="' + escHtml(sub.video || '') + '" oninput="' + path + '.video = this.value" onblur="rememberVideoFromPath(' + jsArg(path) + ')"><button type="button" class="btn-pick-ex" onclick="openPickVideo(' + jsArg(path + '.video') + ')">🎥 Elegir</button><button type="button" class="btn-pick-ex" onclick="testVideoLink(' + jsArg(path + '.video') + ')">▶ Probar</button><button type="button" class="btn-pick-ex" onclick="openYouTubeFor(' + jsArg(path + '.video') + ')" title="Buscar este ejercicio en YouTube">▶️ YouTube</button></div>'
+        : '<label>Video YouTube</label><div style="font-size:0.72rem; color:var(--muted);">Mismo ejercicio que la primera versión de esta posición: comparte su video.</div>';
+      return '<div class="sub-box exr">' +
+        '<button type="button" class="exr-media demo-field-box" data-di="' + di + '" data-ii="' + ii + '" data-k="' + k + '" style="display:' + (showDemos ? 'block' : 'none') + ';" onclick="exThumbClick(this)"></button>' +
+        '<div class="exr-body">' +
+          '<div class="exr-top">' + (letter ? '<span class="exr-letter">' + letter + '</span>' : '') +
+            '<div class="pick-name-row"><input type="text" aria-label="Nombre del ejercicio" value="' + escHtml(sub.name || '') + '" oninput="' + path + '.name = this.value" onblur="suggestVideoFromLibrary(' + jsArg(path) + ')" placeholder="Nombre del ejercicio (ej: Sentadilla goblet con mancuerna)">' +
+            '<button type="button" class="btn-pick-ex" onclick="openPickExercise(' + jsArg(path + '.name') + ')" title="Elegir de la lista" aria-label="Elegir de la lista">📋<span class="pk-t"> Elegir</span></button></div>' +
+            (isCirc ? '<button type="button" class="mv-btn del" onclick="removeStation(' + di + ', ' + ii + ', ' + k + ')" title="Quitar estación" aria-label="Quitar estación">✕</button>' : '') +
+          '</div>' +
+          '<div class="exr-fields' + (isCirc ? ' circ' : '') + '">' +
+            (isCirc ? inp('Reps o tiempo', 'reps', 'f-reps') : inp('Series', 'series', 'f-series') + inp('Reps', 'reps', 'f-reps')) +
+            inp(isCirc ? 'Notas' : 'Notas técnicas', 'notes', 'f-notes') +
+          '</div>' +
+          '<details class="exr-more"' + (EX_OPEN.get(sub) ? ' open' : '') + ' ontoggle="exMoreToggle(this, ' + di + ',' + ii + ',' + k + ')">' +
+            '<summary><span>⚙️ Video y opciones</span><span class="exr-chips"></span></summary>' +
+            '<div class="form-grid"><div class="form-group demo-field-box" style="grid-column: 1 / -1; display:' + (showDemos ? 'block' : 'none') + ';">' + videoHtml + '</div>' +
+            flagsHtml(path, sub) + '</div>' +
+          '</details>' +
+        '</div>' +
+      '</div>';
+    }
+    // Video que verá el cliente para ese ejercicio (el propio o el de la primera versión de la misma posición)
+    function exEffVideo(di, ii, k) {
+      var sb = exSubAt(di, ii, k); if (!sb) return '';
+      var v = String(sb.video || '').trim();
+      return v || slotVideo(routineDays[di].items, slotNumOf(routineDays[di].items, ii), k, sb.name);
+    }
+    function exThumbSync() {
+      var list = document.querySelectorAll('#daysList .exr-media');
+      if (!list.length) return;
+      var chk = (typeof VID_CHK === 'object' && VID_CHK) || {};
+      var demosEl = document.getElementById('featureDemos'), demos = !!(demosEl && demosEl.checked);
+      [].forEach.call(list, function(m) {
+        var di = +m.getAttribute('data-di'), ii = +m.getAttribute('data-ii'), k = +m.getAttribute('data-k');
+        var sb = exSubAt(di, ii, k); if (!sb) return;
+        var v = exEffVideo(di, ii, k), id = ytIdStrict(v), bad = !!(id && (chk[id] === 'noembed' || chk[id] === 'missing'));
+        var state = v + '|' + (bad ? 1 : 0);
+        if (m._st !== state) {
+          m._st = state;
+          m.classList.toggle('empty', !v); m.classList.toggle('bad', bad);
+          m.innerHTML = id ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" onerror="this.remove()"><span class="exr-play">' + (bad ? '❌' : '▶') + '</span>'
+            : (v ? '<span class="exr-ph">🔗<small>Ver video</small></span>' : '<span class="exr-ph">＋<small>Poner video</small></span>');
+          m.title = v ? 'Ver video' : 'Poner video'; m.setAttribute('aria-label', m.title);
+        }
+        var chipsEl = m.parentNode.querySelector('.exr-chips'); if (!chipsEl) return;
+        var chips = [];
+        if (demos && !v) chips.push(['bad', 'Falta video']);
+        if (demos && bad) chips.push(['bad', 'El video no sirve']);
+        if (sb.uni) chips.push(['', '↔ Unilateral']);
+        if (sb.peso === false) chips.push(['', 'Sin peso']);
+        if (String(sb.alt || '').trim()) chips.push(['', '🔁 ' + String(sb.alt).trim()]);
+        if (demos && String(sb.alt || '').trim() && !String(sb.altVideo || '').trim()) chips.push(['bad', 'Falta video de la alternativa']);
+        var html = chips.map(function(c) { return '<span class="exr-chip ' + c[0] + '">' + escHtml(c[1]) + '</span>'; }).join('');
+        if (chipsEl._h !== html) { chipsEl._h = html; chipsEl.innerHTML = html; }
+      });
+    }
+    function exThumbClick(btn) {
+      var di = +btn.getAttribute('data-di'), ii = +btn.getAttribute('data-ii'), k = +btn.getAttribute('data-k');
+      var sb = exSubAt(di, ii, k); if (!sb) return;
+      var v = exEffVideo(di, ii, k);
+      if (String(sb.video || '').trim()) { testVideoLink('routineDays[' + di + '].items[' + ii + '].sub[' + k + '].video'); return; }
+      if (v) { pickVideoTest(v, sb.name); return; }
+      var det = btn.parentNode.querySelector('.exr-more'); if (!det) return;
+      det.open = true;
+      var inp = det.querySelector('input[type="text"]'); if (inp) try { inp.focus(); } catch (e) {}
+    }
+
+    // ---- Mover y duplicar. Un «bloque» es una posición: sus versiones por fase (Vigencia) comparten número de slot y viajan juntas.
+    // El slot NO se renumera al mover: con él la app del cliente guarda los pesos anotados, así que siguen a su ejercicio.
+    function blockGroups(items) {
+      var groups = [], bySlot = {};
+      (items || []).forEach(function(it, i) {
+        var sl = slotNumOf(items, i);
+        if (bySlot[sl] === undefined) { bySlot[sl] = groups.length; groups.push([]); }
+        groups[bySlot[sl]].push(i);
+      });
+      return groups;
+    }
+    function groupIndexOf(groups, idx) { for (var g = 0; g < groups.length; g++) { if (groups[g].indexOf(idx) >= 0) return g; } return -1; }
+    function blockPos(items, idx) { return groupIndexOf(blockGroups(items), idx) + 1; }
+    function nextSlot(items) { return (items || []).reduce(function(m, it, i) { return Math.max(m, slotNumOf(items, i)); }, 0) + 1; }
+    function newDayId() {
+      var max = routineDays.reduce(function(m, d) { var x = String((d && d.id) || '').match(/^d(\d+)$/); return x ? Math.max(m, parseInt(x[1], 10)) : m; }, routineDays.length);
+      return 'd' + (max + 1);
+    }
+    function mvBtn(icon, title, call, disabled) {
+      return '<button type="button" class="mv-btn" onclick="' + call + '" title="' + title + '" aria-label="' + title + '"' + (disabled ? ' disabled' : '') + '>' + icon + '</button>';
+    }
+    function mvFlash(sel, oldTop) {   // deja el elemento movido bajo el mismo botón y lo resalta un momento
+      var el = document.querySelector(sel); if (!el) return;
+      try {
+        if (oldTop != null) window.scrollBy(0, el.getBoundingClientRect().top - oldTop);
+        else el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) {}
+      el.classList.add('mv-flash'); setTimeout(function() { el.classList.remove('mv-flash'); }, 1400);
+    }
+    function itemSel(di, ii) { return '#daysList .exercise-item[data-di="' + di + '"][data-ii="' + ii + '"]'; }
+    function moveBlock(di, ii, dir) {
+      var day = routineDays[di]; if (!day || !day.items[ii]) return;
+      var items = day.items, groups = blockGroups(items), g = groupIndexOf(groups, ii), to = g + dir;
+      if (to < 0 || to >= groups.length) return;
+      var oldEl = document.querySelector(itemSel(di, ii)), oldTop = oldEl ? oldEl.getBoundingClientRect().top : null, moved = items[ii];
+      items.forEach(function(it, i) { it.slot = slotNumOf(items, i); });
+      var blocks = groups.map(function(ix) { return ix.map(function(i) { return items[i]; }); });
+      var tmp = blocks[g]; blocks[g] = blocks[to]; blocks[to] = tmp;
+      day.items = [].concat.apply([], blocks);
+      renderDays();
+      mvFlash(itemSel(di, day.items.indexOf(moved)), oldTop);
+    }
+    function dupBlock(di, ii) {
+      var day = routineDays[di]; if (!day || !day.items[ii]) return;
+      var items = day.items, groups = blockGroups(items), g = groupIndexOf(groups, ii);
+      items.forEach(function(it, i) { it.slot = slotNumOf(items, i); });
+      var slot = nextSlot(items);
+      var copies = groups[g].map(function(i) { var c = JSON.parse(JSON.stringify(items[i])); c.slot = slot; return c; });
+      var blocks = groups.map(function(ix) { return ix.map(function(i) { return items[i]; }); });
+      blocks.splice(g + 1, 0, copies);
+      day.items = [].concat.apply([], blocks);
+      renderDays();
+      mvFlash(itemSel(di, day.items.indexOf(copies[0])), null);
+      showToastTop('⧉ Bloque duplicado. Cambia el ejercicio para que no quede repetido.', 3500);
+    }
+    // Si los días iban numerados en orden («Día 1…», «Día 2…»), el número se acomoda a la nueva posición
+    function dayTitlesInOrder() {
+      return routineDays.every(function(d, i) { var m = String(d.title || '').match(/^\s*d[ií]a\s+(\d+)/i); return !m || parseInt(m[1], 10) === i + 1; });
+    }
+    function renumberDayTitles() {
+      routineDays.forEach(function(d, i) { d.title = String(d.title || '').replace(/^(\s*d[ií]a\s+)\d+/i, '$1' + (i + 1)); });
+    }
+    function daySel(di) { return '#daysList .day-card:nth-child(' + (di + 1) + ')'; }
+    function moveDay(di, dir) {
+      var to = di + dir; if (!routineDays[di] || to < 0 || to >= routineDays.length) return;
+      var oldEl = document.querySelector(daySel(di)), oldTop = oldEl ? oldEl.getBoundingClientRect().top : null, ordered = dayTitlesInOrder();
+      var tmp = routineDays[di]; routineDays[di] = routineDays[to]; routineDays[to] = tmp;
+      if (ordered) renumberDayTitles();
+      renderDays();
+      mvFlash(daySel(to), oldTop);
+    }
+    function dupDay(di) {
+      var day = routineDays[di]; if (!day) return;
+      var ordered = dayTitlesInOrder(), copy = JSON.parse(JSON.stringify(day));
+      copy.id = newDayId();   // identificador propio: el historial del cliente no se mezcla con el del día original
+      copy.title = String(day.title || 'Día') + ' (copia)';
+      routineDays.splice(di + 1, 0, copy);
+      if (ordered) renumberDayTitles();
+      DAYS_OPEN.set(copy, true);
+      renderDays();
+      mvFlash(daySel(di + 1), null);
+    }
+
+    // ---- Secciones plegables del constructor (datos del atleta y mensaje del coach) ----
+    function secSummary(id) {
+      function v(x) { var el = document.getElementById(x); return el ? String(el.value || '').trim() : ''; }
+      if (id === 'sec_athlete') {
+        var f = v('startDate').split('-');
+        return [v('clientName') || 'Sin nombre', f.length === 3 ? 'inicia ' + f[2] + '/' + f[1] + '/' + f[0] : '', v('durationWeeks') ? v('durationWeeks') + ' semanas' : '', v('sessionMin') ? v('sessionMin') + ' min' : ''].filter(Boolean).join(' · ');
+      }
+      return [v('coachMsgTitle'), v('coachMsgBody')].filter(Boolean).join(': ') || 'Sin mensaje';
+    }
+    function secSet(id, closed) {
+      var s = document.getElementById(id); if (!s) return;
+      s.classList.toggle('sec-closed', !!closed);
+      var c = s.querySelector('.sec-chev'); if (c) c.innerText = closed ? '▶' : '▼';
+      var h = s.querySelector('.sec-head'); if (h) h.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      var sm = s.querySelector('.sec-sum'); if (sm) sm.innerText = closed ? secSummary(id) : '';
+    }
+    function secToggle(id) { var s = document.getElementById(id); if (s) secSet(id, !s.classList.contains('sec-closed')); }
+    // Al cargar o importar una rutina: lo que ya viene lleno se pliega para ir directo a los días; lo vacío queda abierto
+    function secAuto() {
+      function v(x) { var el = document.getElementById(x); return el ? String(el.value || '').trim() : ''; }
+      secSet('sec_athlete', !!(v('clientName') && v('startDate')));
+      secSet('sec_msg', !!v('coachMsgBody'));
     }
 
     // ---- Etapa 1 (07/10/2026): Unilateral, Usa peso y aviso de caminadora ----
@@ -3496,7 +3781,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         DAYS_OPEN.set(d, true); renderDays();
         var el = document.querySelector('input[oninput^="routineDays[' + f.di + '].items[' + f.ii + '].sub[' + f.k + '].' + (f.alt ? 'altVideo' : 'video') + '"]');
         if (!el) { showToastTop('No encontré ese video en la rutina; búscalo en ' + (d.title || 'su día') + '.'); return; }
-        clearVideoMissingMarks(); el.classList.add('video-missing');
+        clearVideoMissingMarks(); el.classList.add('video-missing'); dayEnsureOpen(el);
         setTimeout(function() { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); } catch (e) {} }, 150);
         showToastTop('🎥 ' + (d.title || 'Día') + ': cambia el video aquí', 3500);
       } catch (e) {}
@@ -3613,12 +3898,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             if (String(sb.video || '').trim()) return;
             if (slotVideo(d.items, slotNumOf(d.items, ii), k, sb.name)) return;
             var pos = it.type === 'normal' ? '' : (it.type === 'circuito' ? ' · estación ' + (k + 1) : ' · ejercicio ' + 'ABC'.charAt(k));
-            out.push({ di: di, ii: ii, k: k, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + slotNumOf(d.items, ii) + pos + (sb.name ? ' — ' + sb.name : ' — (sin nombre)') });
+            out.push({ di: di, ii: ii, k: k, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + blockPos(d.items, ii) + pos + (sb.name ? ' — ' + sb.name : ' — (sin nombre)') });
           });
           (it.sub || []).forEach(function(sb, k) {   // alternativa «¿Máquina ocupada?»: si tiene ejercicio, también exige su video
             if (!sb || !String(sb.alt || '').trim() || String(sb.altVideo || '').trim()) return;
             var pos2 = it.type === 'normal' ? '' : (it.type === 'circuito' ? ' · estación ' + (k + 1) : ' · ejercicio ' + 'ABC'.charAt(k));
-            out.push({ di: di, ii: ii, k: k, alt: true, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + slotNumOf(d.items, ii) + pos2 + ' — 🔁 alternativa: ' + sb.alt });
+            out.push({ di: di, ii: ii, k: k, alt: true, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + blockPos(d.items, ii) + pos2 + ' — 🔁 alternativa: ' + sb.alt });
           });
         });
       });
@@ -3638,7 +3923,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
                 var st = (typeof VID_CHK !== 'undefined') ? VID_CHK[id] : '';
                 if (st !== 'noembed' && st !== 'missing') return;
                 var pos = it.type === 'normal' ? '' : (it.type === 'circuito' ? ' · estación ' + (k + 1) : ' · ejercicio ' + 'ABC'.charAt(k));
-                out.push({ di: di, ii: ii, k: k, alt: f[3], broken: true, label: '❌ ' + (st === 'missing' ? 'no existe o es privado' : 'no permite incrustar') + ' — ' + (d.title || ('Día ' + (di + 1))) + ' · posición ' + slotNumOf(d.items, ii) + pos + ' — ' + (f[3] ? '🔁 alternativa: ' : '') + (f[2] || '') });
+                out.push({ di: di, ii: ii, k: k, alt: f[3], broken: true, label: '❌ ' + (st === 'missing' ? 'no existe o es privado' : 'no permite incrustar') + ' — ' + (d.title || ('Día ' + (di + 1))) + ' · posición ' + blockPos(d.items, ii) + pos + ' — ' + (f[3] ? '🔁 alternativa: ' : '') + (f[2] || '') });
               });
             });
           });
@@ -3873,7 +4158,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             if (!st) { if (!VID_TRY[id]) unknown[id] = 1; return; }   // sin resultado y ya intentado (sin conexión): no bloquea
             if (st === 'noembed' || st === 'missing') {
               var pos = it.type === 'normal' ? '' : (it.type === 'circuito' ? ' · estación ' + (k + 1) : ' · ejercicio ' + 'ABC'.charAt(k));
-              bad.push({ st: st, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + slotNumOf(d.items, ii) + pos + (sb.name ? ' — ' + sb.name : '') });
+              bad.push({ st: st, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + blockPos(d.items, ii) + pos + (sb.name ? ' — ' + sb.name : '') });
               markSel.push('input[oninput^="routineDays[' + di + '].items[' + ii + '].sub[' + k + '].video"]');
             }
           });
@@ -3925,7 +4210,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function addNewDay() {
       var nextNum = routineDays.length + 1;
       routineDays.push({
-        id: 'd' + nextNum, title: 'Día ' + nextNum + ': Entrenamiento',
+        id: newDayId(), title: 'Día ' + nextNum + ': Entrenamiento',
         habits: { kcal: '2200', agua: '3L', sueno: '8h', pasos: '10000', entreno: 'Sesión programada' },
         security: 'Calentamiento dinámico articular | Uso de seguros | Control excéntrico de 2s | Hidratación entre series',
         diet: { desayuno: '', snack: '', almuerzo: '', cena: '' },
@@ -3960,7 +4245,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function addItem(dayIndex, type) {
       if (type === 'hiit') {
         var tt = HIIT_TEMPLATES.caminadora;
-        routineDays[dayIndex].items.push({ type: 'circuito', slot: routineDays[dayIndex].items.length + 1, vigenciaDesde: 1, vigenciaHasta: null,
+        routineDays[dayIndex].items.push({ type: 'circuito', slot: nextSlot(routineDays[dayIndex].items), vigenciaDesde: 1, vigenciaHasta: null,
           circ: { nombre: tt.nombre, rondas: tt.rondas, trabajo: tt.trabajo, descanso: tt.descanso, notas: '', tipo: 'hiit', finisher: true, etqT: tt.etqT, etqD: tt.etqD, rpeT: tt.rpeT, rpeD: tt.rpeD, ajuste: tt.ajuste },
           sub: tt.est.map(function(n) { return { name: n, series: '', reps: '', notes: '', video: '' }; }) });
         renderDays(); return;
@@ -3968,7 +4253,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var count = type === 'normal' ? 1 : (type === 'biserie' ? 2 : 3);   // triserie y circuito (3 estaciones por defecto)
       var sub = [];
       for (var i = 0; i < count; i++) sub.push({ name: '', series: '', reps: '', notes: '', video: '' });
-      var newItem = { type: type, slot: routineDays[dayIndex].items.length + 1, vigenciaDesde: 1, vigenciaHasta: null, sub: sub };
+      var newItem = { type: type, slot: nextSlot(routineDays[dayIndex].items), vigenciaDesde: 1, vigenciaHasta: null, sub: sub };
       if (type === 'circuito') newItem.circ = { nombre: '', rondas: '4', trabajo: '30 s', descanso: '30 s', notas: '' };
       routineDays[dayIndex].items.push(newItem);
       renderDays();
@@ -4016,7 +4301,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function addRestDay() {
       var nextNum = routineDays.length + 1;
       routineDays.push({
-        id: 'd' + nextNum, title: 'Día ' + nextNum + ': Descanso', rest: true,
+        id: newDayId(), title: 'Día ' + nextNum + ': Descanso', rest: true,
         habits: { kcal: '', agua: '3L', sueno: '8h', pasos: '8000', entreno: 'Descanso' },
         security: 'Movilidad suave | Hidratación | Sueño de calidad',
         diet: { desayuno: '', snack: '', almuerzo: '', cena: '' },
@@ -4039,35 +4324,23 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var c = item.circ || (item.circ = { nombre: '', rondas: '', trabajo: '', descanso: '', notas: '' });
       var base = 'routineDays[' + di + '].items[' + ii + ']';
       var isH = c.tipo === 'hiit', cbSty = 'style="text-transform:none; font-size:0.82rem; margin-right:14px;"';
-      var h = '<div class="sub-box"><div class="sub-tag">' + (isH ? 'HIIT:' : 'Circuito:') + '</div><div class="form-grid">' +
-        '<div class="form-group" style="grid-column: span 2;"><label ' + cbSty + '><input type="checkbox"' + (isH ? ' checked' : '') + ' onchange="setCircFlag(' + di + ',' + ii + ',\'tipo\',this.checked)"> HIIT</label>' +
+      var h = '<div class="sub-box circ-box"><div class="circ-flags"><span class="sub-tag">' + (isH ? 'HIIT' : 'Circuito') + '</span>' +
+        '<label ' + cbSty + '><input type="checkbox"' + (isH ? ' checked' : '') + ' onchange="setCircFlag(' + di + ',' + ii + ',\'tipo\',this.checked)"> HIIT</label>' +
         '<label ' + cbSty + '><input type="checkbox"' + (c.finisher ? ' checked' : '') + ' onchange="setCircFlag(' + di + ',' + ii + ',\'finisher\',this.checked)"> Finisher (va al final del día)</label></div>' +
-        (isH ? '<div class="form-group" style="grid-column: span 2;"><label>Plantilla (puntos de partida; ajústalos a tu criterio)</label><select onchange="applyHiitTemplate(' + di + ',' + ii + ',this.value)"><option value="">— elegir —</option>' +
+        (isH ? '<div class="form-group" style="margin-bottom:8px;"><label>Plantilla (puntos de partida; ajústalos a tu criterio)</label><select onchange="applyHiitTemplate(' + di + ',' + ii + ',this.value)"><option value="">— elegir —</option>' +
           '<option value="caminadora">Caminadora · 10 min · 30 s rápido / 30 s despacio</option><option value="bicicleta">Bicicleta · 8 min · 30 s máxima / 30 s despacio</option><option value="alterno">Alterno · 8 min · 40 s trabajo / 20 s descanso</option></select></div>' : '') +
-        fld('Nombre del circuito', base + '.circ.nombre', c.nombre, true) +
+        '<div class="circ-grid">' +
+        fld('Nombre del circuito', base + '.circ.nombre', c.nombre) +
         fld('Rondas', base + '.circ.rondas', c.rondas) +
         fld('Trabajo (por estación)', base + '.circ.trabajo', c.trabajo) +
         fld('Descanso', base + '.circ.descanso', c.descanso) +
-        (isH ? fld('Etiqueta del trabajo (ej. Rápido)', base + '.circ.etqT', c.etqT) + fld('Etiqueta del descanso (ej. Despacio)', base + '.circ.etqD', c.etqD) +
+        '</div>' +
+        (isH ? '<div class="form-grid" style="margin-top:8px;">' + fld('Etiqueta del trabajo (ej. Rápido)', base + '.circ.etqT', c.etqT) + fld('Etiqueta del descanso (ej. Despacio)', base + '.circ.etqD', c.etqD) +
                fld('Esfuerzo percibido del trabajo (1-10)', base + '.circ.rpeT', c.rpeT) + fld('Esfuerzo percibido del descanso (1-10)', base + '.circ.rpeD', c.rpeD) +
-               fld('Ajuste del equipo (ej. Elevación 6)', base + '.circ.ajuste', c.ajuste, true) : '') +
-        fld('Notas del circuito', base + '.circ.notas', c.notas, true) +
-      '</div></div>';
-      (item.sub || []).forEach(function(sb, k) {
-        var sp = base + '.sub[' + k + ']';
-        var shares = sharesVideoWithFirst(routineDays[di].items, ii, k);
-        h += '<div class="sub-box"><div class="sub-tag">Estación ' + (k + 1) + ':</div><div class="form-grid">' +
-          fld('Nombre', sp + '.name', sb.name, true, true) +
-          fld('Reps o Tiempo', sp + '.reps', sb.reps) +
-          fld('Notas', sp + '.notes', sb.notes) +
-          '<div class="form-group demo-field-box" style="grid-column: span 2; display:' + (showDemos ? 'block' : 'none') + ';">' +
-            (!shares ? '<label>Video YouTube (1 por ejercicio)</label><div class="pick-name-row"><input type="text" value="' + escHtml(sb.video || '') + '" oninput="' + sp + '.video = this.value" onblur="rememberVideoFromPath(' + jsArg(sp) + ')"><button type="button" class="btn-pick-ex" onclick="openPickVideo(' + jsArg(sp + '.video') + ')">🎥 Elegir</button><button type="button" class="btn-pick-ex" onclick="testVideoLink(' + jsArg(sp + '.video') + ')">▶ Probar</button><button type="button" class="btn-pick-ex" onclick="openYouTubeFor(' + jsArg(sp + '.video') + ')" title="Buscar este ejercicio en YouTube">▶️ YouTube</button></div>'
-                   : '<label>Video YouTube</label><div style="font-size:0.72rem; color:var(--muted);">Mismo ejercicio que la primera versión de esta posición — comparte su video.</div>') +
-          '</div>' +
-          flagsHtml(sp, sb) +
-          '<div class="form-group" style="grid-column: span 2;"><button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:0.72rem;" onclick="removeStation(' + di + ', ' + ii + ', ' + k + ')">Quitar estación</button></div>' +
-        '</div></div>';
-      });
+               fld('Ajuste del equipo (ej. Elevación 6)', base + '.circ.ajuste', c.ajuste, true) + '</div>' : '') +
+        '<div style="margin-top:8px;">' + fld('Notas del circuito', base + '.circ.notas', c.notas) + '</div>' +
+      '</div>';
+      (item.sub || []).forEach(function(sb, k) { h += exRowHtml(di, ii, k, item, sb, showDemos); });
       h += '<button type="button" class="btn btn-secondary" style="margin-top:6px;" onclick="addStation(' + di + ', ' + ii + ')">➕ Estación</button>';
       if (isH) h += '<div style="font-size:0.72rem; color:var(--muted); margin-top:6px;">HIIT: máximo 3 ejercicios, de preferencia peso corporal o peso libre. Con cardio de caminadora o bicicleta, un solo ejercicio.</div>';
       return h;
@@ -4348,6 +4621,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         renderDays();
         updateModulesVisibility();
       }
+      secAuto();
     }
 
     // ================= GUARDADO DE BORRADORES (localStorage + archivo) =================
@@ -4605,6 +4879,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }];
       renderDays();
       updateModulesVisibility();
+      secAuto();
       switchGenTab('tab_builder', document.querySelectorAll('.gen-tab-btn')[0]);
       window.scrollTo(0, 0);
       setDraftStatus('✅ Guardado. Constructor reiniciado, listo para el siguiente cliente.');
@@ -4981,6 +5256,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (importNote && nMeas) { var nd = isIsoDate(importMeasDate) ? importMeasDate : (isIsoDate(document.getElementById('startDate').value) ? document.getElementById('startDate').value : todayIso()); FICHA.notes[nd] = importNote; }
         if (nHist || nMeas || importPerfil) { try { fichaSuggest(); } catch (e) {} fichaTouch(); }   // si hay ficha vinculada, lo importado se escribe en la hoja
         switchGenTab('tab_builder', document.querySelectorAll('.gen-tab-btn')[0]);
+        secAuto();
         appAlert('¡Importación exitosa! Se cargaron ' + parsedDays.length + ' días' + (nMeas ? ' y ' + nMeas + ' medidas (revísalas en "👤 Datos Atleta & Medidas").' : '.') + (nHist ? '\nTambién se cargaron ' + nHist + ' medición(es) anterior(es) en el historial.' : ''));
         vigAfterImport();
       } else {
@@ -6732,7 +7008,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }
         var html = '<div class="pick-ex-list">';
         list.forEach(function(ex) {
-          html += '<button type="button" class="pick-ex-btn" onclick="pickExChoose(' + jsArg(ex) + ')">' + escHtml(ex) + '</button>';
+          html += '<button type="button" class="pick-ex-btn with-thumb" onclick="pickExChoose(' + jsArg(ex) + ')">' + pickThumb(findVideoInLibrary(ex)) + '<span>' + escHtml(ex) + '</span></button>';
         });
         html += '</div>';
         body.innerHTML = html;
@@ -6861,9 +7137,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
 
     // Una fila de la lista "Elegir video": el nombre (al tocarlo se elige ese link) más "Probar" y "Eliminar", para revisar o limpiar antes de elegir
+    function pickThumb(link) {
+      var id = ytIdStrict(link);
+      return '<span class="pick-thumb">' + (id ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/default.jpg" onerror="this.remove()">' : '') + '</span>';
+    }
     function pickVideoRow(name, link, star) {
       return '<div style="display:flex; gap:6px; align-items:stretch;">' +
-        '<button type="button" class="pick-ex-btn" style="flex:1; min-width:0;' + (star ? ' border-color:var(--accent);' : '') + '" onclick="pickVideoChoose(' + jsArg(link) + ')" title="' + escHtml(link) + '">' + escHtml(name) + '</button>' +
+        '<button type="button" class="pick-ex-btn with-thumb" style="flex:1; min-width:0;' + (star ? ' border-color:var(--accent);' : '') + '" onclick="pickVideoChoose(' + jsArg(link) + ')" title="' + escHtml(link) + '">' + pickThumb(link) + '<span>' + escHtml(name) + '</span></button>' +
         '<button type="button" class="btn-pick-ex" style="margin-top:0;" onclick="pickVideoTest(' + jsArg(link) + ',' + jsArg(name) + ')" title="Abrir este video para verificarlo">▶ Probar</button>' +
         '<button type="button" class="btn-pick-ex" style="margin-top:0; border-color:var(--danger); color:var(--danger);" onclick="pickVideoDelete(' + jsArg(name) + ',' + jsArg(link) + ')" title="Eliminar este video">🗑️ Eliminar</button>' +
       '</div>';
@@ -8054,6 +8334,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
       renderDays();
       switchGenTab('tab_builder', document.querySelectorAll('.gen-tab-btn')[0]);
+      secAuto();
       await appAlert('¡Ejemplo cargado con éxito!');
     }
 
@@ -17745,6 +18026,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Marca los campos de video: rojo parpadeante si falta el link, verde si ya está
     function isVideoInput(t) { var oi = t.getAttribute('oninput') || ''; return /_video$/.test(t.id || '') || /^clsV_/.test(t.id || '') || /\.(video|altVideo)\s*=/.test(oi); }
     function refreshVideoMarks() {
+      try { exThumbSync(); } catch (e) {}
       document.querySelectorAll('.pick-name-row input[type="text"]').forEach(function(t) {
         if (!isVideoInput(t)) return;
         var empty = !t.value.trim();
