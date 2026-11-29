@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -610,6 +610,28 @@
     .ex-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
     .ex-actions .btn-yt-demo, .ex-actions .set-open-btn { margin-top: 0; }
     .ex-name { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .anim-row { display: flex; gap: 10px; align-items: flex-start; }
+    .anim-thumb { position: relative; flex: 0 0 96px; width: 96px; height: 96px; padding: 0; overflow: hidden; background: #fff; border: 1px solid #333; border-radius: 10px; cursor: pointer; }
+    .anim-v { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .anim-zi { position: absolute; right: 3px; bottom: 3px; background: rgba(0,0,0,.6); color: #fff; border-radius: 5px; font-size: .7rem; line-height: 1; padding: 3px 4px; }
+    .anim-txt { flex: 1; min-width: 0; }
+    .anim-txt .ex-head .ex-target { margin-left: 0; width: 100%; text-align: left; }
+    .anim-big { width: 100%; max-width: 380px; aspect-ratio: 1 / 1; margin: 0 auto; background: #fff; border-radius: 12px; overflow: hidden; }
+    .exr-media.anim { background: #fff; height: 128px; }
+    .exr-media.anim .anim-v { position: absolute; inset: 0; pointer-events: none; }
+    .exr-media.anim .exr-play { top: auto; left: auto; right: 3px; bottom: 3px; transform: none; font-size: .6rem; width: auto; height: auto; padding: 3px 5px; background: rgba(0,0,0,.65); border-radius: 5px; }
+    .exr-anim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; }
+    .anim-lbl { font-size: .72rem; color: var(--muted); }
+    .anim-lbl.warn { color: #ffd166; }
+    .anim-b { background: #1c1c1c; color: #fff; border: 1px solid #555; border-radius: 7px; padding: 5px 10px; font-size: .72rem; font-weight: 800; cursor: pointer; }
+    .anim-b.ok { border-color: #06d6a0; color: #06d6a0; }
+    #anim_bar { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border: 1px solid #2c2c2c; border-radius: 10px; background: #141414; font-size: .78rem; color: #ddd; }
+    .anim-rv { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #2c2c2c; text-align: left; }
+    .anim-rv.done { opacity: .55; }
+    .anim-rv-v { flex: 0 0 120px; width: 120px; height: 120px; background: #fff; border-radius: 10px; overflow: hidden; }
+    .anim-rv-t { flex: 1; min-width: 0; font-size: .85rem; color: #fff; }
+    .anim-rv-t small { display: block; color: var(--muted); margin: 3px 0 8px; }
+    .anim-rv-t .anim-b { margin-right: 6px; }
     .ex-target { font-size: 0.85rem; color: var(--primary); margin-top: 2px; }
     .ex-notes { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .btn-yt-demo { display: inline-block; background: #121212; border: 1px solid #e50914; color: #fff; text-decoration: none; font-size: 0.75rem; font-weight: 800; padding: 5px 12px; border-radius: 6px; margin-top: 4px; }
@@ -996,6 +1018,8 @@
       .exr-fields.circ .f-reps { grid-column: 2 / -1; }
       .exr-fields .f-notes { grid-column: 1 / -1; }
       .exr-more { grid-column: 1 / -1; margin-top: 0; min-width: 0; }
+      .exr-media.anim { height: 80px; }
+      .exr-anim { grid-column: 1 / -1; margin: 0; }
       .sub-box.exr:has(> .exr-media[style*="none"]) { grid-template-columns: 66px minmax(0, 1fr); }
       .sub-box.exr:has(> .exr-media[style*="none"]) .f-series { grid-column: 1; }
       .sub-box.exr:has(> .exr-media[style*="none"]) .f-reps { grid-column: 2; }
@@ -3263,6 +3287,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             (isCirc ? inp('Reps o tiempo', 'reps', 'f-reps') : inp('Series', 'series', 'f-series') + inp('Reps', 'reps', 'f-reps')) +
             inp(isCirc ? 'Notas' : 'Notas técnicas', 'notes', 'f-notes') +
           '</div>' +
+          '<div class="exr-anim" style="display:none;"></div>' +
           '<details class="exr-more"' + (EX_OPEN.get(sub) ? ' open' : '') + ' ontoggle="exMoreToggle(this, ' + di + ',' + ii + ',' + k + ')">' +
             '<summary><span>⚙️ Video y opciones</span><span class="exr-chips"></span></summary>' +
             '<div class="form-grid"><div class="form-group demo-field-box" style="grid-column: 1 / -1; display:' + (showDemos ? 'block' : 'none') + ';">' + videoHtml + '</div>' +
@@ -3277,21 +3302,284 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var v = String(sb.video || '').trim();
       return v || slotVideo(routineDays[di].items, slotNumOf(routineDays[di].items, ii), k, sb.name);
     }
+    // ================= 🎞 Animaciones de ejercicios (29/11/2026) =================
+    // Los archivos viven en una carpeta privada de Drive; la hoja de Google los entrega solo con el PIN del coach o con el código
+    // de una rutina. Aquí nunca hay animaciones: se piden por nombre de ejercicio y quedan guardadas en cada dispositivo.
+    var ANIM_MAP_KEY = 'benessere_anim_map', ANIM_TTL_COACH = 15 * 60000, ANIM_TTL_CLI = 6 * 3600000;
+    var ANIM = { map: null, q: {}, qt: 0, busy: false, wait: 0, badPin: '', url: {}, net: [], nt: 0, netBusy: false, io: null, db: null, saving: 0 };
+    function animMap() {
+      if (!ANIM.map) { try { ANIM.map = JSON.parse(localStorage.getItem(ANIM_MAP_KEY) || '{}') || {}; } catch (e) { ANIM.map = {}; } }
+      return ANIM.map;
+    }
+    function animMapSave() {
+      var m = animMap();
+      try {
+        var keys = Object.keys(m);
+        if (keys.length > 1500) keys.sort(function(a, b) { return m[a].t - m[b].t; }).slice(0, keys.length - 1200).forEach(function(k) { delete m[k]; });
+        localStorage.setItem(ANIM_MAP_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
+    function animPin() { var p = ''; try { p = vrepPin(); } catch (e) {} return (p && p !== ANIM.badPin) ? p : ''; }
+    function animAuth() { var p = animPin(); if (p) return { pin: p }; return athleteRoutineId ? { id: athleteRoutineId } : null; }
+    // Lo que se sabe de un ejercicio: { i: animación, e: 'ok' | 'pend' | 'no', c: nombre en el catálogo }. Si falta o está viejo, se pide.
+    function animEntry(name) {
+      var k = normKey(name); if (!k || k.length < 3) return null;
+      var c = animMap()[k], coach = !!animPin();
+      var fresh = c && Date.now() - c.t < (coach ? ANIM_TTL_COACH : ANIM_TTL_CLI) && (!coach || c.r);
+      if (!fresh) animQueue(k, String(name).trim());
+      return c || null;
+    }
+    function animQueue(k, name) {
+      if (ANIM.q[k]) return;
+      ANIM.q[k] = name;
+      clearTimeout(ANIM.qt); ANIM.qt = setTimeout(animFetchMap, 900);
+    }
+    function animFail(j, auth) {
+      var err = j && j.error;
+      if (err === 'pin' && auth.pin) {   // no se insiste con un PIN malo (bloquearía a todos los coaches) y se olvida, como en el resto de la app
+        ANIM.badPin = auth.pin;
+        try { if (localStorage.getItem(COACH_PIN_KEY) === auth.pin) localStorage.removeItem(COACH_PIN_KEY); } catch (e) {}
+      }
+      else if (err === 'bloqueado') ANIM.wait = Date.now() + 15 * 60000;
+      else ANIM.wait = Date.now() + (err === 'clave' || err === 'permiso' ? 10 * 60000 : 60000);
+    }
+    function animFetchMap() {
+      if (ANIM.busy) return;
+      var auth = animAuth(), keys = Object.keys(ANIM.q).slice(0, 150);
+      if (!auth || !keys.length || Date.now() < ANIM.wait) { ANIM.q = {}; return; }
+      ANIM.busy = true;
+      var desde = Date.now();
+      var names = keys.map(function(k) { return ANIM.q[k]; }), body = { a: 'anim_mapa', n: names };
+      for (var a in auth) body[a] = auth[a];
+      postJson(body).then(function(j) {
+        if (!j || !j.ok || !j.m) { animFail(j, auth); return; }
+        var m = animMap(), now = Date.now();
+        keys.forEach(function(k, i) {
+          var r = j.m[names[i]], x = { i: r ? String(r.i) : '', e: r ? r.e : '', t: now };
+          if (r && r.c) x.c = r.c;
+          if (auth.pin) x.r = 1;
+          if (!(m[k] && m[k].t > desde)) m[k] = x;   // lo que el coach acaba de aprobar o quitar no se pisa
+        });
+        animMapSave();
+      }).catch(function() { ANIM.wait = Date.now() + 60000; }).then(function() {
+        keys.forEach(function(k) { delete ANIM.q[k]; });
+        ANIM.busy = false;
+        animRefresh();
+        if (Object.keys(ANIM.q).length) { clearTimeout(ANIM.qt); ANIM.qt = setTimeout(animFetchMap, 300); }
+      });
+    }
+    // ----- Archivos: memoria → guardados en el dispositivo (IndexedDB) → hoja de Google -----
+    function animDb() {
+      if (!ANIM.db) ANIM.db = new Promise(function(resolve) {
+        try {
+          var r = indexedDB.open('benessere_anim', 1);
+          r.onupgradeneeded = function() { r.result.createObjectStore('f'); };
+          r.onsuccess = function() { resolve(r.result); };
+          r.onerror = r.onblocked = function() { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+      return ANIM.db;
+    }
+    function animDbGet(id) {
+      return animDb().then(function(db) {
+        if (!db) return null;
+        return new Promise(function(resolve) {
+          try { var q = db.transaction('f').objectStore('f').get(id); q.onsuccess = function() { resolve(q.result || null); }; q.onerror = function() { resolve(null); }; }
+          catch (e) { resolve(null); }
+        });
+      });
+    }
+    function animDbPut(id, blob) { animDb().then(function(db) { if (db) { try { db.transaction('f', 'readwrite').objectStore('f').put(blob, id); } catch (e) {} } }); }
+    function animUrl(id) {
+      if (!ANIM.url[id]) ANIM.url[id] = animDbGet(id).then(function(b) {
+        if (b) return URL.createObjectURL(b);
+        return new Promise(function(resolve) {
+          ANIM.net.push({ id: id, done: resolve });
+          clearTimeout(ANIM.nt); ANIM.nt = setTimeout(animNet, 150);
+        });
+      }).then(function(u) { if (!u) setTimeout(function() { delete ANIM.url[id]; }, 20000); return u; });   // si falló, se reintenta más tarde
+      return ANIM.url[id];
+    }
+    function animNet() {
+      if (ANIM.netBusy || !ANIM.net.length) return;
+      var auth = animAuth(), lote = ANIM.net.splice(0, 6);
+      if (!auth || Date.now() < ANIM.wait) { lote.concat(ANIM.net.splice(0)).forEach(function(x) { x.done(''); }); return; }
+      ANIM.netBusy = true;
+      var body = { a: 'anim_archivos', i: lote.map(function(x) { return x.id; }) };
+      for (var a in auth) body[a] = auth[a];
+      postJson(body, 60000).then(function(j) {
+        if (!j || !j.ok || !j.f) animFail(j, auth);
+        lote.forEach(function(x) {
+          var url = '', b64 = j && j.ok && j.f && j.f[x.id];
+          if (b64) {
+            try {
+              var bin = atob(b64), u8 = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              var blob = new Blob([u8], { type: 'video/mp4' });
+              animDbPut(x.id, blob); url = URL.createObjectURL(blob);
+            } catch (e) {}
+          }
+          x.done(url);
+        });
+      }).catch(function() { lote.forEach(function(x) { x.done(''); }); }).then(function() { ANIM.netBusy = false; animNet(); });
+    }
+    function animVideoHtml(id) { return '<video class="anim-v" data-anim="' + escHtml(id) + '" muted loop playsinline preload="auto" disableremoteplayback aria-hidden="true"></video>'; }
+    function animPlay(v) { try { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function() {}); } catch (e) {} }
+    function animLoad(v) {
+      var id = v.getAttribute('data-anim');
+      if (v.getAttribute('src')) { animPlay(v); return; }
+      animUrl(id).then(function(u) { if (u && !v.getAttribute('src') && v.getAttribute('data-anim') === id) { v.src = u; animPlay(v); v.parentNode.classList.add('anim-ready'); } });
+    }
+    // Solo se cargan y se mueven las que están a la vista
+    function animWatch(v) {
+      if (!window.IntersectionObserver) { animLoad(v); return; }
+      if (!ANIM.io) ANIM.io = new IntersectionObserver(function(list) {
+        list.forEach(function(en) { var el = en.target; el._vis = en.isIntersecting; if (en.isIntersecting) animLoad(el); else { try { el.pause(); } catch (e) {} } });
+      }, { rootMargin: '120px' });
+      ANIM.io.observe(v);
+    }
+    function animRetry() {   // las visibles que se quedaron sin archivo (sin internet) vuelven a intentarlo
+      document.querySelectorAll('video.anim-v:not([src])').forEach(function(v) { if (v._vis) animLoad(v); });
+    }
+    setInterval(animRetry, 25000);
+    setInterval(function() { try { animDecorate(); } catch (e) {} }, 1500);
+    function animZoom(id, name) {
+      var m = document.getElementById('anim_zoom'); if (m) m.remove();
+      m = document.createElement('div'); m.id = 'anim_zoom'; m.className = 'modal-overlay active'; m.style.zIndex = '100060';
+      m.innerHTML = '<div class="modal-inner" style="text-align:center; max-width:440px;">' +
+        '<div style="font-size:1rem; font-weight:900; color:var(--primary); margin-bottom:8px;">' + escHtml(name) + '</div>' +
+        '<div class="anim-big">' + animVideoHtml(id) + '</div>' +
+        '<button type="button" class="btn-action-primary" style="margin-top:12px;">Cerrar</button></div>';
+      m.onclick = function(ev) { if (ev.target === m || ev.target.tagName === 'BUTTON') m.remove(); };
+      document.body.appendChild(m);
+      animLoad(m.querySelector('video'));
+    }
+    // ----- Vista del cliente: miniatura junto al nombre del ejercicio -----
+    function animDecorate() {
+      var st = athleteActiveState;
+      if (!st || !st.configFeatures || st.configFeatures.demos !== true) return;
+      var av = document.getElementById('athlete_client_view'); if (!av || av.style.display === 'none') return;
+      document.querySelectorAll('.exercise-item-box[data-ex]').forEach(function(box) {
+        var name = box.getAttribute('data-ex'), e = animEntry(name), id = (e && e.e === 'ok') ? e.i : '';
+        var row = box.querySelector('.anim-row');
+        if ((row ? row.getAttribute('data-id') : '') === id) return;
+        if (row) {   // cambió o se quitó: se vuelve al armado normal
+          var txt = row.querySelector('.anim-txt');
+          while (txt.firstChild) row.parentNode.insertBefore(txt.firstChild, row);
+          row.remove();
+        }
+        var head = box.querySelector('.ex-head'); if (!id || !head) return;
+        var notes = box.querySelector('.ex-notes');
+        row = document.createElement('div'); row.className = 'anim-row'; row.setAttribute('data-id', id);
+        row.innerHTML = '<button type="button" class="anim-thumb" title="Ver en grande" aria-label="Ver la animación en grande">' + animVideoHtml(id) + '<span class="anim-zi">⤢</span></button><div class="anim-txt"></div>';
+        head.parentNode.insertBefore(row, head);
+        row.lastChild.appendChild(head); if (notes) row.lastChild.appendChild(notes);
+        row.firstChild.onclick = function(ev) { ev.stopPropagation(); animZoom(id, name); };
+        animWatch(row.querySelector('video'));
+      });
+    }
+    // ----- Constructor: animación en el espacio de la miniatura, con «Usar» / «Quitar» -----
+    function animCtlHtml(e) {
+      var b = function(v, txt, cls) { return '<button type="button" class="anim-b ' + cls + '" onclick="animCtlClick(this, \'' + v + '\')">' + txt + '</button>'; };
+      if (e.e === 'pend') return '<span class="anim-lbl warn">🎞 Animación por revisar: <b>' + escHtml(e.c || '') + '</b></span>' + b('si', '✓ Usar', 'ok') + b('no', '✕ No es', '');
+      if (e.e === 'ok') return '<span class="anim-lbl">🎞 Con animación</span>' + b('no', '✕ Quitar', '');
+      return '<span class="anim-lbl">🎞 Animación quitada</span>' + b('si', '↩ Restaurar', '');
+    }
+    function animCtlClick(btn, v) {
+      var box = btn.closest('.exr'), m = box && box.querySelector('.exr-media'); if (!m) return;
+      var sb = exSubAt(+m.getAttribute('data-di'), +m.getAttribute('data-ii'), +m.getAttribute('data-k')); if (sb) animMark([sb.name], v);
+    }
+    async function animMark(names, v) {
+      var pin = animPin(), m = animMap(), antes = {}, x = [];
+      if (!pin) { await appAlert('Entra a «Clientes» con tu PIN para revisar las animaciones.'); return; }
+      names.forEach(function(n) {
+        var k = normKey(n), c = m[k]; if (!c || !c.i) return;
+        antes[k] = c;
+        m[k] = { i: c.i, e: v === 'si' ? 'ok' : 'no', c: c.c, r: 1, t: Date.now() };
+        x.push({ n: String(n).trim(), v: v, i: c.i });
+      });
+      if (!x.length) return;
+      ANIM.saving++; animMapSave(); animRefresh();
+      var undo = function() {
+        Object.keys(antes).forEach(function(k) { m[k] = antes[k]; }); animMapSave(); animRefresh();
+        showToastTop('⚠️ No se pudo guardar la revisión de la animación. Revisa tu internet e inténtalo otra vez.', 6000);
+      };
+      postJson({ a: 'anim_marcar', pin: pin, x: x }).then(function(j) { if (!j || !j.ok) undo(); }).catch(undo).then(function() { ANIM.saving--; });
+    }
+    // Ejercicios de la rutina abierta en el constructor cuya animación espera revisión
+    function animPending() {
+      var seen = {}, out = [];
+      (routineDays || []).forEach(function(d) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) {
+        if (!sb) return;
+        var k = normKey(sb.name), c = animMap()[k];
+        if (c && c.e === 'pend' && !seen[k]) { seen[k] = 1; out.push({ n: String(sb.name).trim(), i: c.i, c: c.c || '' }); }
+      }); }); });
+      return out;
+    }
+    function animBarSync(demos) {
+      var list = document.getElementById('daysList'); if (!list) return;
+      var bar = document.getElementById('anim_bar');
+      if (!bar) { bar = document.createElement('div'); bar.id = 'anim_bar'; list.parentNode.insertBefore(bar, list); }
+      var hay = demos && !!list.querySelector('.exr-media'), n = hay ? animPending().length : 0;
+      var html = (hay && !animPin()) ? '<span>🎞 Para ver las animaciones, entra a «Clientes» con tu PIN y marca «Recordarme».</span>'
+        : (n ? '<span>🎞 ' + n + (n === 1 ? ' animación por revisar' : ' animaciones por revisar') + ' en esta rutina. El cliente solo ve las aprobadas.</span><button type="button" class="anim-b ok" onclick="animReviewOpen()">Revisar</button>' : '');
+      if (bar._h !== html) { bar._h = html; bar.innerHTML = html; bar.style.display = html ? 'flex' : 'none'; }
+    }
+    function animReviewOpen() {
+      var l = animPending(), m = document.getElementById('anim_review');
+      if (!m) { m = document.createElement('div'); m.id = 'anim_review'; m.className = 'modal-overlay'; m.style.zIndex = '100055'; document.body.appendChild(m); }
+      m._l = l;
+      m.innerHTML = '<div class="modal-inner" style="max-width:520px; max-height:86vh; overflow-y:auto;">' +
+        '<div style="font-size:1.05rem; font-weight:900; color:var(--primary);">🎞 Revisar animaciones</div>' +
+        '<div style="font-size:.76rem; color:var(--muted); margin:2px 0 8px;">Lo que apruebes o quites vale para todas las rutinas.</div>' +
+        l.map(function(x, i) {
+          return '<div class="anim-rv" id="anim_rv_' + i + '"><div class="anim-rv-v">' + animVideoHtml(x.i) + '</div><div class="anim-rv-t"><b>' + escHtml(x.n) + '</b><small>Animación: ' + escHtml(x.c) + '</small>' +
+            '<div><button type="button" class="anim-b ok" onclick="animReviewPick(' + i + ', \'si\')">✓ Usar</button><button type="button" class="anim-b" onclick="animReviewPick(' + i + ', \'no\')">✕ No es</button></div></div></div>';
+        }).join('') +
+        (l.length > 1 ? '<button type="button" class="btn-action-primary" style="margin-top:10px;" onclick="animReviewAll()">✓ Usar todas las que quedan</button>' : '') +
+        '<button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal(\'anim_review\')">Cerrar</button></div>';
+      openModal('anim_review');
+      m.querySelectorAll('video.anim-v').forEach(animWatch);
+    }
+    function animReviewDone(i, txt) {
+      var r = document.getElementById('anim_rv_' + i); if (!r) return;
+      r.classList.add('done'); r.querySelector('.anim-rv-t div').innerHTML = '<span class="anim-lbl">' + txt + '</span>';
+    }
+    function animReviewPick(i, v) {
+      var m = document.getElementById('anim_review'), x = m && m._l[i]; if (!x || !animPin()) return;
+      animReviewDone(i, v === 'si' ? '✓ Aprobada' : '✕ Quitada'); animMark([x.n], v);
+    }
+    function animReviewAll() {
+      var m = document.getElementById('anim_review'); if (!m || !animPin()) return;
+      var quedan = [];
+      m._l.forEach(function(x, i) { var r = document.getElementById('anim_rv_' + i); if (r && !r.classList.contains('done')) { quedan.push(x.n); animReviewDone(i, '✓ Aprobada'); } });
+      animMark(quedan, 'si');
+    }
+    function animRefresh() { try { exThumbSync(); } catch (e) {} try { animDecorate(); } catch (e2) {} }
+
     function exThumbSync() {
       var list = document.querySelectorAll('#daysList .exr-media');
-      if (!list.length) return;
+      if (!list.length) { try { animBarSync(false); } catch (e0) {} return; }
       var chk = (typeof VID_CHK === 'object' && VID_CHK) || {};
       var demosEl = document.getElementById('featureDemos'), demos = !!(demosEl && demosEl.checked);
       [].forEach.call(list, function(m) {
         var di = +m.getAttribute('data-di'), ii = +m.getAttribute('data-ii'), k = +m.getAttribute('data-k');
         var sb = exSubAt(di, ii, k); if (!sb) return;
         var v = exEffVideo(di, ii, k), id = ytIdStrict(v), bad = !!(id && (chk[id] === 'noembed' || chk[id] === 'missing'));
-        var state = v + '|' + (bad ? 1 : 0);
+        var an = demos && animPin() ? animEntry(sb.name) : null; if (an && !an.i) an = null;
+        var anId = (an && an.e !== 'no') ? an.i : '';
+        var state = v + '|' + (bad ? 1 : 0) + '|' + anId + '|' + (an ? an.e : '');
         if (m._st !== state) {
           m._st = state;
           m.classList.toggle('empty', !v); m.classList.toggle('bad', bad);
           m.innerHTML = id ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" onerror="this.remove()"><span class="exr-play">' + (bad ? '❌' : '▶') + '</span>'
             : (v ? '<span class="exr-ph">🔗<small>Ver video</small></span>' : '<span class="exr-ph">＋<small>Poner video</small></span>');
+          m.classList.toggle('anim', !!anId);
+          if (anId) {   // con animación: ocupa la miniatura; al tocarla se sigue abriendo (o poniendo) el video
+            m.innerHTML = animVideoHtml(anId) + '<span class="exr-play">' + (bad ? '❌' : (v ? '▶' : '＋')) + '</span>';
+            animWatch(m.querySelector('video'));
+          }
+          var ctl = m.parentNode.querySelector('.exr-anim'); if (ctl) { ctl.innerHTML = an ? animCtlHtml(an) : ''; ctl.style.display = an ? 'flex' : 'none'; }
           m.title = v ? 'Ver video' : 'Poner video'; m.setAttribute('aria-label', m.title);
         }
         var chipsEl = m.parentNode.querySelector('.exr-chips'); if (!chipsEl) return;
@@ -3305,6 +3593,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var html = chips.map(function(c) { return '<span class="exr-chip ' + c[0] + '">' + escHtml(c[1]) + '</span>'; }).join('');
         if (chipsEl._h !== html) { chipsEl._h = html; chipsEl.innerHTML = html; }
       });
+      try { animBarSync(demos); } catch (e1) {}
     }
     function exThumbClick(btn) {
       var di = +btn.getAttribute('data-di'), ii = +btn.getAttribute('data-ii'), k = +btn.getAttribute('data-k');
@@ -6179,7 +6468,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function fetchJson(url, opts, ms) {
       if (PRUEBA.on && opts && String(opts.method || '').toUpperCase() === 'POST') {   // modo prueba: nada se envía al servidor (solo se permite pedir la lista de clientes)
         var pb = {}; try { pb = JSON.parse(opts.body) || {}; } catch (e) {}
-        if (pb.a !== 'listar') return Promise.resolve(pb.k ? { ok: false, error: 'prueba' } : { ok: true, prueba: true });
+        if (pb.a !== 'listar' && pb.a !== 'anim_mapa' && pb.a !== 'anim_archivos') return Promise.resolve(pb.k ? { ok: false, error: 'prueba' } : { ok: true, prueba: true });
       }
       return new Promise(function(resolve, reject) {
         var finished = false;
@@ -6559,7 +6848,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
                   '<button type="button" class="btn-load-prev" id="btn_restore_' + key + '" onclick="restoreSingleLoad(\'' + key + '\')" style="display:none;">⤴️ Montar</button>' +
                 '</div>' + (isHiit ? '</div>' : '');
             }
-            var mainBox = '<div class="exercise-item-box' + (altOn ? ' alt-off' : '') + '" id="exb_' + fieldId + '"' + (altOn ? ' style="display:none;"' : '') + '>' +
+            var mainBox = '<div class="exercise-item-box' + (altOn ? ' alt-off' : '') + '" data-ex="' + escHtml(sub.name || '') + '" id="exb_' + fieldId + '"' + (altOn ? ' style="display:none;"' : '') + '>' +
               '<div class="ex-head"><div class="ex-name">' + exNameHtml + escHtml(sub.name || 'Ejercicio') + '</div>' + targetHtml + '</div>' +
               (sub.notes ? '<div class="ex-notes">📌 ' + escHtml(sub.notes) + '</div>' : '') +
               '<div class="ex-actions">' + demoAnchor + mkRows(fieldId) + '</div>' + demoReport +
@@ -6571,7 +6860,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               var altV = String(sub.altVideo || '').trim(), altLink = (altV && /^https?:\/\/[^\s"'<>]+$/i.test(altV)) ? altV : 'https://www.youtube.com';
               var altDemoAnchor = isDemos ? '<a href="' + altLink + '" target="_blank" rel="noopener noreferrer" class="btn-yt-demo">Ver demostración ↗</a>' : '', altDemoReport = (isDemos && altV) ? vrepMini(altLink, sub.alt, d.id) : '';
               var altTimerVid = (isDemos && altV && /^https?:\/\/[^\s"'<>]+$/i.test(altV)) ? altV : '';
-              var altBox = '<div class="exercise-item-box alt-box' + (altOn ? '' : ' alt-off') + '" id="exb_' + altKey + '"' + (altOn ? '' : ' style="display:none;"') + '>' +
+              var altBox = '<div class="exercise-item-box alt-box' + (altOn ? '' : ' alt-off') + '" data-ex="' + escHtml(altName) + '" id="exb_' + altKey + '"' + (altOn ? '' : ' style="display:none;"') + '>' +
                 '<div class="alt-tag">🔁 Alternativa (máquina ocupada)</div>' +
                 '<div class="ex-head"><div class="ex-name">' + exNameHtml + escHtml(altName) + '</div>' + targetHtml + '</div>' +
                 '<div class="ex-actions">' + altDemoAnchor + mkRows(altKey) + '</div>' + altDemoReport +
@@ -7330,6 +7619,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-11-29-animaciones', title: '🎞 Mira cómo se mueve cada ejercicio', text: 'Muchos ejercicios ahora tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande. «Ver demostración» sigue igual, con el video.' },
       { id: '2026-11-28-pregunta-ventana', title: '💭 La pregunta del día te recibe al entrar', text: 'Ahora la pregunta del día sale en una ventana cuando abres la app. Respóndela con un toque, o toca «Ahora no» y contéstala más tarde desde el inicio.' },
       { id: '2026-11-28-objetivo', title: '💡 Para qué sirve cada entreno', text: 'Al abrir un día de entreno ves su objetivo: qué vas a trabajar hoy y para qué te sirve.' },
       { id: '2026-11-28-reps', title: '🔢 Repeticiones en grande', text: 'Cuando arranca el temporizador, las repeticiones saltan en grande un momento para que las veas bien, y vuelven a su lugar.' },
@@ -7455,6 +7745,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function tourNewGen() { return Math.floor(Date.now() / 60000); }   // «edición» del recorrido: crece con el tiempo; si es mayor que la del celular, el recorrido vuelve a empezar
     var TIPS = {
+      'blk-anim':   { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.anim-thumb'); }, title: '🎞 Animación', text: 'Muestra cómo se mueve el ejercicio. Tócala para verla en grande.' },
       'blk-demo':   { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.btn-yt-demo'); }, title: '🎥 Ver demostración', text: 'Mira aquí cómo se hace el ejercicio antes de empezar. Es el botón resaltado.' },
       'blk-marcas': { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.set-open-btn'); }, title: '📝 Marcas anteriores', text: 'Aquí anotas el peso y las repeticiones de cada serie y ves lo que hiciste la última vez para superarlo.' },
       'blk-timer':  { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.gd-start') || r.querySelector('.sr-btn'); }, title: '⏱ Temporizador', text: 'Toca este botón para empezar. Te dice cuándo trabajar y cuándo descansar, con voz y sonido.' },
@@ -13613,7 +13904,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     (function() {   // se aplica cada vez que se pinta la app del cliente
       var _rAA = renderAthleteApp;
-      renderAthleteApp = function() { var r = _rAA.apply(this, arguments); try { gmApply(); } catch (e) {} return r; };
+      renderAthleteApp = function() { var r = _rAA.apply(this, arguments); try { gmApply(); } catch (e) {} setTimeout(animRefresh, 60); return r; };
     })();
     function gmDayInfo(dayId) {
       var d = ((athleteActiveState && athleteActiveState.routineDays) || []).filter(function(x) { return x.id === dayId; })[0];
@@ -17944,6 +18235,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro. Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
       { t: 'Dentro de un día: registrar tus series', x: 'Cada ejercicio dice cuántas series y repeticiones hacer y qué tan pesado ir, por ejemplo «3 series × 14 reps · peso moderado». En cada ejercicio toca el botoncito «📝 Marcas anteriores»: se abre una ventana para anotar el peso y las repeticiones de cada serie. Arriba de esa ventana ves tu «Marca anterior» con su fecha y el botón «⤴️ Montar marca anterior» para llenarla con un toque. La app guarda lo que anotas para el próximo entreno. En el temporizador, bajo el ejercicio, ves tu «Marca anterior» de esa serie (por ejemplo «30 lbs × 8 reps»); si al anotar la superas, aparece una celebración corta 🏆.' },
       { t: 'Dentro de un día: «Ver demostración»', x: 'Cada ejercicio tiene su video. Si el video no se ve, toca «¿El video no se ve? Avisar al coach», debajo del ejercicio o en la ventana del video, y se le avisa automáticamente.' },
+      { t: 'Dentro de un día: la animación', x: 'Muchos ejercicios tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande y toca «Cerrar» para volver. Si un ejercicio no la tiene, usa «Ver demostración».' },
       { t: 'Dentro de un día: «¿Máquina ocupada?»', x: 'Si la máquina está ocupada, toca este botón para ver el ejercicio alternativo, con su propio video.' },
       { t: 'Tus repeticiones en grande', x: 'Al arrancar el temporizador y al empezar cada serie, las repeticiones saltan en grande un momento y vuelven a su lugar.' },
       { t: 'Circuitos con temporizador', x: 'En los circuitos, el temporizador te guía con sonido, vibración y voz: avisa cuando faltan 20 y 10 segundos del trabajo, y 20 segundos para iniciar tras el descanso.' },
