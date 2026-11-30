@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -624,6 +624,47 @@
     .ex-edit-modal summary { cursor: pointer; font-weight: 800; font-size: 0.8rem; color: var(--accent); }
     .upd-pill { position: fixed; top: 10px; left: 12px; right: 12px; max-width: 520px; margin: 0 auto; z-index: 100003; background: #12203a; border: 2px solid #2f69ff; color: #fff; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 18px rgba(0,0,0,0.6); font-size: 0.82rem; font-weight: 700; }
     .upd-pill button { border-radius: 8px; padding: 7px 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    /* Tanda C: ficha de salud, notas internas, «Entrenando ahora» y ranking */
+    .pend-box.tc-box { max-width: 460px; position: relative; text-align: left; padding: 18px 16px; }
+    .tc-box > .pend-ttl { text-align: center; padding: 0 26px; }
+    .tc-x { position: absolute; top: 8px; right: 10px; background: transparent; border: none; color: #8a93a6; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+    .tc-name { text-align: center; font-weight: 700; color: #cfd6e6; font-size: .86rem; margin: -4px 0 8px; }
+    .tc-body .med-in { font-family: inherit; box-sizing: border-box; }
+    .tc-muted { font-size: .74rem; color: #8e99b0; line-height: 1.45; }
+    .tc-center { text-align: center; }
+    .tc-sec { font-weight: 900; font-size: .84rem; margin: 14px 0 2px; color: #fff; }
+    .tc-warn { background: #2a2208; border: 1px solid #ffb703; color: #f1dca0; border-radius: 10px; padding: 10px 12px; font-size: .82rem; line-height: 1.45; margin-bottom: 10px; }
+    .tc-sos { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #2a1012; border: 1px solid #ff5a66; border-radius: 10px; padding: 10px 12px; font-size: .82rem; line-height: 1.45; margin-bottom: 10px; }
+    .tc-call { background: #06d6a0; color: #04251c; font-weight: 900; border-radius: 8px; padding: 9px 12px; text-decoration: none; white-space: nowrap; }
+    .tc-apto { border: 1px solid #3a4258; border-radius: 10px; padding: 10px 12px; font-size: .84rem; line-height: 1.45; margin-bottom: 6px; }
+    .tc-apto.tc-ok { border-color: #06d6a0; background: #08211b; }
+    .tc-apto.tc-mid { border-color: #ffb703; background: #2a2208; }
+    .tc-apto.tc-bad { border-color: #ff5a66; background: #2a1012; }
+    .tc-note { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .86rem; line-height: 1.5; margin-top: 3px; }
+    .tc-det { margin: 4px 0 6px; }
+    .tc-det summary { cursor: pointer; color: var(--primary); font-size: .8rem; font-weight: 800; padding: 6px 0; }
+    .tc-item { background: #11151d; border-radius: 10px; padding: 9px 12px; margin-top: 8px; }
+    .tc-acts { display: flex; gap: 14px; justify-content: flex-end; }
+    .tc-link { background: transparent; border: none; color: var(--primary); font-size: .76rem; font-weight: 800; cursor: pointer; padding: 6px 0 0; }
+    .tc-link.tc-del { color: #ff8a8a; }
+    .tc-live { background: #0b1f19; border: 1.5px solid #06d6a0; border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; font-size: .86rem; color: #fff; }
+    .tc-live summary { cursor: pointer; font-weight: 800; }
+    .tc-live-off { background: transparent; border: 1px solid #2c2c2c; color: var(--muted); font-size: .76rem; }
+    .tc-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #06d6a0; margin-right: 4px; animation: tcPulse 1.6s ease-in-out infinite; }
+    @keyframes tcPulse { 50% { opacity: .3; } }
+    .tc-live-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid #17382e; padding: 8px 0 2px; margin-top: 6px; }
+    .tc-live-n { font-weight: 800; font-size: .86rem; }
+    .tc-mini { background: #111; border: 1px solid var(--primary); color: var(--primary); border-radius: 8px; padding: 7px 10px; font-weight: 800; font-size: .78rem; cursor: pointer; }
+    .tc-tabs { display: flex; gap: 8px; }
+    .tc-tabs button { flex: 1; background: #11151d; border: 1px solid #3a4258; color: #aab4cc; border-radius: 10px; padding: 9px; font-weight: 800; font-size: .8rem; cursor: pointer; }
+    .tc-tabs button.on { background: var(--primary); border-color: var(--primary); color: #000; }
+    .tc-rank { display: flex; align-items: center; gap: 10px; background: #11151d; border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; margin-top: 6px; font-size: .88rem; }
+    .tc-rank.yo { border-color: #ffd166; background: #241d08; }
+    .tc-pos { width: 28px; text-align: center; font-weight: 900; flex: none; }
+    .tc-rn { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+    .tc-rd { font-weight: 900; color: #ffd166; white-space: nowrap; }
+    .tc-check { display: flex; gap: 9px; align-items: center; margin-top: 12px; font-size: .84rem; font-weight: 600; text-transform: none; letter-spacing: normal; color: #dfe5f2; cursor: pointer; }
+    .tc-check input { width: 18px; height: 18px; flex: none; }
     /* Rutina en espera: avisos y ventanas */
     .pend-card { background: #12203a; border: 2px solid #2f69ff; border-radius: 14px; padding: 12px 14px; margin: 12px auto 0; max-width: 520px; text-align: center; }
     .pend-card .pend-ttl { font-weight: 900; font-size: 0.95rem; color: #fff; }
@@ -1656,6 +1697,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         </span>
       </div>
       <div id="cl_reports"></div>
+      <div id="cl_live"></div>
       <input type="search" id="cl_search" oninput="renderClientList()" placeholder="Buscar cliente…" style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--border); background:#111; color:#fff; font-size:0.95rem; margin-bottom:6px;">
       <div id="cl_status" style="font-size:0.72rem; color:var(--muted); margin-bottom:10px;"></div>
       <div id="cl_list"></div>
@@ -6594,6 +6636,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
       var isShort = link.indexOf('#i=') !== -1;
       if (isShort) { try { espDone(state.clientName); } catch (eE) {} }
+      if (isShort) { try { tcActivarEnlace(link.split('#i=')[1]); } catch (eA) {} }
       var title, note;
       if (isShort && modo === 'espera') {
         title = '⏳ Rutina nueva en espera';
@@ -6822,6 +6865,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (isCoachView()) capsuleHtml += capCard('#b388ff', '⚙️', 'Qué usa: ' + (usoCli === 'c' ? 'Clases' : (usoCli === 'rc' ? 'Rutina y clases' : 'Rutina')), 'Solo lo ve el coach', 'coachUsoOpen()');
       if (isCoachView()) capsuleHtml += capCard('#ffb703', '📊', 'Resumen del cliente', 'Solo lo ve el coach', 'openCoachSummary()');
       capsuleHtml += capCard('#8d99ae', '📏', 'Datos y asistencia', isCoachView() ? 'Medidas, asistencia y contacto' : 'Cómo va tu mes, medidas y asistencia', 'openDatosTab()');
+      if (athleteRoutineId) {   // solo con enlace corto (es lo que identifica al cliente en el servicio)
+        capsuleHtml += capCard('#ffd166', '🏆', 'Ranking del mes', isCoachView() ? 'Asistencia de todos y puesto de este cliente' : 'Quién ha entrenado más este mes', 'tcRankOpen()');
+        capsuleHtml += capCard('#ff6b9a', '🩺', 'Ficha de salud', isCoachView() ? 'Alergias, emergencia y apto para entrenar' : 'Alergias, medicamentos y emergencia', 'tcSaludOpen()');
+        if (isCoachView()) capsuleHtml += capCard('#b388ff', '🔒', 'Notas internas', 'Solo lo ven los coaches', 'tcNotasOpen()');
+      }
       document.getElementById('ath_capsuleGroup').innerHTML = capsuleHtml;
       wkSuggestPaint();
       if (usoCli === 'c' && !isCoachView()) setTimeout(function() { openClasesTab(true); }, 400);   // solo clases: entra directo a la portada de clases
@@ -7679,6 +7727,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-11-29-salud', title: '🩺 Ficha de salud y 🏆 Ranking del mes', text: 'En el inicio tienes «Ficha de salud» para anotar tus alergias, medicamentos y a quién llamar en una emergencia. En «Ranking del mes» ves quién ha entrenado más (si prefieres, ocultas tu nombre). Y mientras tengas el cronómetro en marcha, tu coach ve que estás entrenando.' },
       { id: '2026-11-29-logros', title: '🏅 Logros, calendario y tu cuerpo', text: 'En «Datos y asistencia» ahora ves un calendario con los días que entrenaste, tus insignias con el «Próximo logro» y una silueta con tus medidas y cuánto cambiaron.' },
       { id: '2026-11-29-dias', title: '📅 Tus entrenos con día fijo', text: 'Si tu coach le puso día a cada entreno, la tarjeta lo dice («Lunes · Entreno 1») y la app te marca el de hoy. Si se te pasó uno, te lo recuerda como «Pendiente de esta semana».' },
       { id: '2026-11-29-animaciones', title: '🎞 Mira cómo se mueve cada ejercicio', text: 'Muchos ejercicios ahora tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande. «Ver demostración» sigue igual, con el video.' },
@@ -7813,6 +7862,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       'blk-timer':  { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.gd-start') || r.querySelector('.sr-btn'); }, title: '⏱ Temporizador', text: 'Toca este botón para empezar. Te dice cuándo trabajar y cuándo descansar, con voz y sonido.' },
       'win-marcas': { ctx: 'marcas',  v: 1, sel: function(r) { return r.querySelector('.sf-go') || r.querySelector('.sf-prev'); }, title: '⤴️ Montar marca anterior', text: 'Con este botón copias tu marca anterior a las series de hoy. Luego solo ajustas lo que cambie.' },
       'win-desglose': { ctx: 'desglose', v: 1, sel: function(r) { return r.querySelector('.bd-in'); }, title: '📝 Anota tus cargas', text: 'Escribe aquí el peso y las repeticiones que hiciste. Es opcional: si lo dejas vacío no pasa nada.' },
+      'win-salud':  { ctx: 'salud',   v: 1, sel: function(r) { return r.querySelector('#tc_al'); }, title: '🩺 Tu ficha de salud', text: 'Anota alergias, medicamentos y a quién llamar en una emergencia. Al final toca «Guardar». Solo la ven tú y los coaches.' },
+      'win-rank':   { ctx: 'rank',    v: 1, sel: function(r) { return r.querySelector('.tc-check'); }, title: '🙈 Puedes ocultar tu nombre', text: 'Si no quieres salir en el ranking, marca esta casilla. Tú sigues viendo tu puesto.' },
       'tm-serie':   { ctx: 'timer',   v: 2, sel: function(r) { return r.querySelector('#tm_round'); }, title: '🔵 Dónde vas', text: 'Este botón azul, arriba a la derecha, te dice en qué serie o ronda estás. Tócalo si necesitas cambiar de lugar.' },
       'tm-marca':   { ctx: 'timer',   v: 1, sel: function(r) { return r.querySelector('#tm_prev'); }, title: '🏆 Marca anterior', text: 'Es lo que hiciste la última vez en este ejercicio. Intenta superarla; si lo logras, ¡verás una celebración!' },
       'tm-descanso': { ctx: 'timer',  v: 1, sel: function(r) { return r.querySelector('#tm_radj'); }, title: '⏳ Ajustar el descanso', text: 'Con −15 y +15 acortas o alargas el descanso en segundos.' },
@@ -9184,7 +9235,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { wkSuggestPaint(); wkToast('Entreno cancelado. No se registró nada.'); } catch (e) {}
     }
     function wkDiscard(dayId) {
-      WK.start = 0; WK.dayId = '';
+      WK.start = 0; WK.dayId = ''; vivoPing(false, dayId);
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
       try { localStorage.removeItem(tk(WK_KEY)); localStorage.removeItem(tk('wkdur_' + dayId)); localStorage.removeItem(tk('wklast_' + dayId)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
       try { wkPaint(dayId); } catch (e) {}
@@ -9221,8 +9272,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (WK.tick) clearInterval(WK.tick);
       WK.tick = setInterval(wkTick, 1000);
       tmrWakeOn();
+      vivoPing(true, dayId);
     }
-    function wkTick() { if (WK.start && Date.now() - WK.start > WK_MAX) { wkAutoClose(WK.dayId, WK.start); return; } if (WK.start) { var t = document.getElementById('wk_time_' + WK.dayId); if (t) t.innerText = wkFmt((Date.now() - WK.start) / 1000); try { dcPaint(WK.dayId); wkBtnPaint(WK.dayId); } catch (e) {} } }
+    function wkTick() { if (WK.start && Date.now() - WK.start > WK_MAX) { wkAutoClose(WK.dayId, WK.start); return; } if (WK.start) { vivoBeat(); var t = document.getElementById('wk_time_' + WK.dayId); if (t) t.innerText = wkFmt((Date.now() - WK.start) / 1000); try { dcPaint(WK.dayId); wkBtnPaint(WK.dayId); } catch (e) {} } }
     function wkPaint(dayId) {
       var t = document.getElementById('wk_time_' + dayId), b = document.getElementById('wk_btn_' + dayId), l = document.getElementById('wk_lbl_' + dayId);
       if (!t || !b) return;
@@ -10029,7 +10081,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var WK_MAX = 3 * 3600 * 1000;
     function wkAutoClose(dayId, startTs) {
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
-      WK.start = 0; WK.dayId = '';
+      WK.start = 0; WK.dayId = ''; vivoPing(false, dayId);
       try { localStorage.removeItem(tk(WK_KEY)); } catch (e) {}
       try { wkPaint(dayId); if (!CT.active && !RT.active) tmrWakeOff(); } catch (e) {}
       var st = athleteActiveState; if (!st) return;
@@ -10132,7 +10184,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function wkEnd(dayId, silent, noSess) {
       if (!WK.start) return;
       var secs = Math.round((Date.now() - WK.start) / 1000);
-      WK.start = 0; WK.dayId = '';
+      WK.start = 0; WK.dayId = ''; vivoPing(false, dayId);
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
       try { localStorage.removeItem(tk(WK_KEY)); localStorage.setItem(tk('wkdur_' + dayId), String(secs)); localStorage.setItem(tk('wklast_' + dayId), String(secs)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
       wkPaint(dayId);
@@ -15586,6 +15638,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         { label: '📜 Reportes resueltos', desc: 'Historial de avisos ya atendidos en este dispositivo', fn: function() { vrepHistOpen(); } },
         { label: '🚪 Asistencia', fn: function() { openAttendance(); } },
         { label: '📈 Esta semana', fn: function() { openCoachWeek(); } },
+        { label: '🏆 Ranking del mes', desc: 'Quién ha entrenado más (con nombres completos)', fn: function() { tcRankOpen(true); }, color: '#ffd166' },
         { label: '📁 Expedientes: probar con 3', desc: 'Crea en Drive el expediente de 3 clientes para que Gemini los lea (solo administrador)', fn: function() { expdRun(null, 3); }, color: '#4dd0e1', hide: !(COACH && COACH.todos) },
         { label: '📁 Expedientes: todos', desc: 'Crea o actualiza en Drive el expediente de cada cliente activo para Gemini (solo administrador)', fn: function() { expdRun(); }, color: '#4dd0e1', hide: !(COACH && COACH.todos) },
         { label: '🔄 Actualizar lista', fn: function() { refreshClientList(); }, color: '#8d99ae' },
@@ -15597,6 +15650,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       optMenuShow('⚙️ Opciones', c.name, [
         { label: '🔎 Visor', desc: 'Link del cliente, todas sus rutinas, semana por semana e historial (solo ver)', fn: function() { cvOpen(c.key); } },
         { label: '📋 Datos y asistencia', desc: 'Ficha, medidas, asistencia y datos de contacto', fn: function() { coachOpenDatos(c.id); }, color: '#cfd6e0' },
+        { label: '🩺 Ficha de salud', desc: 'Alergias, medicamentos, emergencia y apto para entrenar', fn: function() { tcSaludOpen(c.id, c.name); }, color: '#ff6b9a' },
+        { label: '🔒 Notas internas', desc: 'Solo las ven los coaches', fn: function() { tcNotasOpen(c.id, c.name); }, color: '#b388ff' },
         { label: '📤 Exportar a texto plano', desc: 'Todo lo guardado como texto para corregirlo y volver a subirlo', fn: function() { clientExportText(c.id, c.name); }, color: '#4dd0e1' },
         { label: '📁 Actualizar su expediente', desc: 'Crea o actualiza en Drive el expediente de este cliente para que Gemini lo lea (solo administrador)', fn: function() { expdRun([c.name]); }, color: '#4dd0e1', hide: !(COACH && COACH.todos) },
         { label: '🧭 Habilitar recorrido', desc: 'Le vuelve a mostrar las ventanitas que explican cada botón', fn: function() { coachHabilitarRecorrido(c.name); }, color: '#ffd60a' },
@@ -15632,7 +15687,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var nuevo = prompt('Nombre correcto para ' + name + ' (se cambia en sus ' + ids.length + ' enlace' + (ids.length > 1 ? 's' : '') + '):', name);
       if (nuevo == null) return; nuevo = nuevo.trim().replace(/\s+/g, ' ');
       if (!nuevo || nuevo === name) return;
-      clientBatch(ids, function(id) { return { a: 'rutina_editar', pin: COACH.pin, id: id, atleta: nuevo }; }, 'Nombre cambiado a ' + nuevo);
+      clientBatch(ids, function(id) { return { a: 'rutina_editar', pin: COACH.pin, id: id, atleta: nuevo }; }, 'Nombre cambiado a ' + nuevo, function(ok) {
+        if (ok && COACH) postJson({ a: 'salud_mover', pin: COACH.pin, id: ids[0], de: name }, 30000).catch(function() {});   // su ficha de salud y sus notas pasan al nombre nuevo
+      });
     }
     async function coachDeleteClient(name) {
       if (!COACH || !COACH.todos) return;
@@ -15771,6 +15828,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!(isCoachView() || pruebaAsClient()) || !COACH_SNAP || COACH_SNAP.id !== athleteRoutineId) { showToastTop('No hay nada que reiniciar.'); return; }
       if (!(await appConfirm('↺ Reiniciar rutina\n\nLa rutina vuelve a como estaba cuando la abriste: se borran las marcas, los bloques completados y el cronómetro de esta sesión.\n\n(Lo que ya se haya enviado a la hoja del cliente no se borra desde aquí; para ensayar sin enviar nada usa 🧪 Probar en el perfil del cliente.)\n\n¿Reiniciar?'))) return;
       try { if (typeof rtClose === 'function') rtClose(); if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
+      if (WK.start) vivoPing(false, WK.dayId);
       try { if (WK.tick) clearInterval(WK.tick); WK.start = 0; WK.dayId = ''; WK.tick = null; tmrWakeOff(); } catch (e) {}
       try {
         coachSnapKeys(COACH_SNAP.state).forEach(function(k) { if (!(k in COACH_SNAP.data)) localStorage.removeItem(k); });
@@ -15794,6 +15852,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Deja la pantalla como el primer día de un ciclo nuevo: sin cronómetro ni bloques completados; las marcas (pesos y reps) se conservan para precargarlas
     function coachCycleApply(id, np) {
       try { if (typeof rtClose === 'function') rtClose(); if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
+      if (WK.start) vivoPing(false, WK.dayId);
       try { if (WK.tick) clearInterval(WK.tick); WK.start = 0; WK.dayId = ''; WK.tick = null; tmrWakeOff(); } catch (e) {}
       try {
         var pre = ['wkdur_', 'wknm_', 'wkwatch_', 'wksc_pend', 'wklast_', 'gdst_', 'gdleft_', 'nsets_'].map(function(x) { return tk(x); }), kill = [];
@@ -17126,6 +17185,288 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }
         else if (tries > 60) { clearInterval(iv); showToastTop('No se pudo abrir ese cliente. Revisa la conexión e inténtalo otra vez.'); }
       }, 500);
+    }
+
+    // ================= FICHA DE SALUD, NOTAS INTERNAS, «ENTRENANDO AHORA» Y RANKING DEL MES (29/11/2026) =================
+    // Todo se guarda y se protege en el servicio: la ficha de salud solo se abre desde un enlace activado o con PIN de coach,
+    // y las notas internas siempre piden PIN (nunca viajan en la rutina ni en el enlace del cliente).
+    function tcPost(body) {
+      return postJson(body, 30000).catch(function() { throw new Error('red'); }).then(function(j) {
+        if (j && j.prueba) throw new Error('prueba');
+        if (!j || !j.ok) throw new Error((j && j.error) || 'servidor');
+        return j;
+      });
+    }
+    function tcErrText(e) {
+      var c = (e && e.message) || '';
+      if (c === 'pin') return 'El PIN de coach no es correcto. Vuelve a entrar en «Mis clientes».';
+      if (c === 'bloqueado') return 'Demasiados intentos con el PIN. Espera 15 minutos.';
+      if (c === 'no-permiso') return COACH ? 'Ese cliente es de otro coach.' : 'No tienes permiso para esto.';
+      if (c === 'no-existe') return 'Eso ya no existe. Cierra y vuelve a abrir.';
+      if (c === 'clave' || c === 'datos' || c === 'accion') return 'Esta función todavía no está disponible. Inténtalo más tarde.';
+      if (c === 'prueba') return 'Estás en modo prueba: aquí no se consulta ni se guarda nada.';
+      return 'No hubo conexión. Revisa tu internet e inténtalo de nuevo.';
+    }
+    function tcFecha(iso) { var d = new Date(String(iso || '').slice(0, 10) + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('es-CR', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    function tcOpen(id, title, name) {
+      var m = pendOverlay(id, '<button type="button" class="tc-x" aria-label="Cerrar" onclick="tcClose(\'' + id + '\')">✕</button>' +
+        '<div class="pend-ttl">' + title + '</div>' + (name ? '<div class="tc-name">' + escHtml(name) + '</div>' : '') + '<div id="' + id + '_body" class="tc-body"></div>');
+      m.querySelector('.pend-box').classList.add('tc-box');
+      return document.getElementById(id + '_body');
+    }
+    function tcBody(id) { return document.getElementById(id + '_body'); }
+    function tcClose(id) {   // si estaba abierta su ventanita del recorrido, se va con la ventana
+      pendCloseOverlay(id);
+      if (TIP_CUR === 'win-salud' || TIP_CUR === 'win-rank') { var c = document.getElementById('tip_card'); if (c) c.remove(); tipArrowStop(); TIP_CUR = ''; setTimeout(tipNext, 250); }
+    }
+    function tcLoading(el) { if (el) el.innerHTML = '<div class="tc-muted tc-center">⏳ Cargando…</div>'; }
+    function tcFail(el, e, retry) {
+      if (!el) return;
+      el.innerHTML = '<div class="tc-warn">' + escHtml(tcErrText(e)) + '</div>' + (retry && !(e && e.message === 'prueba') ? '<button type="button" class="pend-btn pend-go tc-retry">Reintentar</button>' : '');
+      var b = el.querySelector('.tc-retry'); if (b) b.onclick = retry;
+    }
+    // Quién está mirando: el coach (desde «Mis clientes» o dentro del perfil del cliente) o el cliente en su celular
+    function tcWho(listId, listName) {
+      if (listId) return { id: listId, name: listName || '', coach: true };
+      return { id: athleteRoutineId, name: (athleteActiveState && athleteActiveState.clientName) || '', coach: isCoachView() };
+    }
+    function tcReq(w, body) { body.id = w.id; if (w.coach) body.pin = COACH ? COACH.pin : ''; return tcPost(body); }
+
+    // ----- Ficha de salud -----
+    var TC_SAL = null;
+    var TC_APTO = { si: { c: 'ok', t: '✅ Apto para entrenar' }, con: { c: 'mid', t: '⚠️ Apto, con cuidados' }, no: { c: 'bad', t: '⛔ Por ahora no apto para entrenar' } };
+    function tcSaludOpen(listId, listName) {
+      var w = tcWho(listId, listName); if (!w.id || (w.coach && !COACH)) return;
+      TC_SAL = { w: w, d: {}, act: true };
+      tcOpen('tc_salud', '🩺 Ficha de salud', w.coach ? w.name : '');
+      tcSaludLoad();
+    }
+    function tcSaludLoad() {
+      var S = TC_SAL, el = tcBody('tc_salud'); if (!S || !el) return;
+      tcLoading(el);
+      tcReq(S.w, { a: 'salud_ver' }).then(function(j) {
+        if (TC_SAL !== S) return;
+        S.d = j.d || {}; S.act = j.act !== false; tcSaludPaint();
+      }).catch(function(e) {
+        if (TC_SAL !== S) return;
+        var el2 = tcBody('tc_salud'); if (!el2) return;
+        if (e.message === 'sin-activar') {
+          el2.innerHTML = '<div class="tc-warn">Tu coach todavía tiene que activar tu ficha de salud en este celular.</div><button type="button" class="pend-btn pend-go" id="tc_pedir">🙋 Pedirle que la active</button>';
+          document.getElementById('tc_pedir').onclick = function() { try { remQueue('datos', '🩺 Pide activar su ficha de salud.'); } catch (x) {} pendCloseOverlay('tc_salud'); showToastTop('✅ Le avisamos a tu coach.'); };
+          return;
+        }
+        tcFail(el2, e, tcSaludLoad);
+      });
+    }
+    function tcField(id, label, val, max, ph, area) {
+      return '<label class="med-lbl" for="' + id + '">' + label + '</label>' + (area
+        ? '<textarea class="med-in" id="' + id + '" rows="2" maxlength="' + max + '" placeholder="' + ph + '">' + escHtml(val || '') + '</textarea>'
+        : '<input class="med-in" id="' + id + '" maxlength="' + max + '" placeholder="' + ph + '" value="' + edxAttr(val || '') + '"' + (id === 'tc_et' ? ' type="tel" inputmode="tel"' : '') + '>');
+    }
+    function tcAptoHtml(ap) {
+      if (!ap || !TC_APTO[ap.s]) return '<div class="tc-apto"><b>Apto para entrenar:</b> sin revisar todavía.</div>';
+      var a = TC_APTO[ap.s];
+      return '<div class="tc-apto tc-' + a.c + '"><b>' + a.t + '</b><div class="tc-muted">Revisado el ' + escHtml(tcFecha(ap.f)) + (ap.c ? ' por ' + escHtml(displayCoach(ap.c)) : '') + '</div>' + (ap.n ? '<div class="tc-note">' + escHtml(ap.n) + '</div>' : '') + '</div>';
+    }
+    function tcSaludPaint() {
+      var S = TC_SAL, el = tcBody('tc_salud'); if (!S || !el) return;
+      var d = S.d, coach = S.w.coach, h = '';
+      if (coach && !S.act) h += '<div class="tc-warn">Este enlace todavía no está activado: el cliente no puede ver ni llenar su ficha desde él.<button type="button" class="pend-btn pend-go" id="tc_activar" style="margin:8px 0 0;">✅ Activar en el celular del cliente</button></div>';
+      var tel = String(d.et || '').replace(/[^0-9+]/g, '');
+      if (coach && (d.en || tel)) h += '<div class="tc-sos"><div><b>🚨 En caso de emergencia</b><div>' + escHtml(d.en || 'Contacto') + (d.ep ? ' (' + escHtml(d.ep) + ')' : '') + (d.et ? ' · ' + escHtml(d.et) : '') + '</div></div>' + (tel ? '<a href="tel:' + tel + '" class="tc-call">📞 Llamar</a>' : '') + '</div>';
+      h += tcAptoHtml(d.ap);
+      if (coach) {
+        var s = (d.ap && d.ap.s) || '';
+        h += '<details class="tc-det"><summary>✏️ Cambiar «apto para entrenar»</summary>' +
+          '<label class="med-lbl" for="tc_ap_s">Estado</label><select class="med-in" id="tc_ap_s">' + [['', 'Sin revisar'], ['si', 'Apto'], ['con', 'Apto, con cuidados'], ['no', 'No apto por ahora']].map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === s ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+          '<label class="med-lbl" for="tc_ap_f">Fecha de la revisión</label><input type="date" class="med-in" id="tc_ap_f" max="' + todayIso() + '" value="' + todayIso() + '">' +
+          '<label class="med-lbl" for="tc_ap_n">Cuidados o comentario</label><input class="med-in" id="tc_ap_n" maxlength="200" placeholder="Ej.: evitar impacto" value="' + edxAttr((d.ap && d.ap.n) || '') + '"></details>';
+      }
+      h += tcField('tc_al', 'Alergias', d.al, 400, 'Ej.: penicilina, maní. Si no tienes, escribe «Ninguna».', true) +
+        tcField('tc_me', 'Medicamentos que tomas', d.me, 400, 'Ej.: losartán en la mañana. Si no tomas, escribe «Ninguno».', true) +
+        '<div class="tc-sec">Contacto de emergencia</div>' +
+        tcField('tc_en', 'Nombre', d.en, 80, 'A quién llamamos') + tcField('tc_et', 'Teléfono', d.et, 30, 'Ej.: 8888 8888') + tcField('tc_ep', 'Qué es de ti', d.ep, 40, 'Ej.: mamá, pareja, hermano');
+      if (coach) h = h.replace('Medicamentos que tomas', 'Medicamentos que toma').replace('Si no tienes, escribe', 'Si no tiene, escriba').replace('Si no tomas, escribe', 'Si no toma, escriba').replace('Qué es de ti', 'Parentesco');
+      h += '<button type="button" class="pend-btn pend-ok" id="tc_sal_save" style="margin-top:12px;">💾 Guardar</button>' +
+        '<div class="tc-muted tc-center">' + (d.u ? 'Datos actualizados el ' + escHtml(tcFecha(d.u)) + (d.por === 'cliente' ? (coach ? ' por el cliente' : ' por ti') : (d.por ? ' por ' + escHtml(displayCoach(d.por)) : '')) + '. ' : '') + (coach ? 'La ven los coaches y el cliente.' : '🔒 Solo la ven tú y los coaches de Benessere.') + '</div>';
+      el.innerHTML = h;
+      if (!coach) setTimeout(function() { tourTry('salud', document.getElementById('tc_salud')); }, 350);
+      var a = document.getElementById('tc_activar');
+      if (a) a.onclick = function() {
+        a.disabled = true; a.innerText = '⏳ Activando…';
+        tcReq(S.w, { a: 'acceso_dar' }).then(function() { S.act = true; if (TC_SAL === S) tcSaludPaint(); showToastTop('✅ Ficha activada en su celular.'); })
+          .catch(function(e) { a.disabled = false; a.innerText = '✅ Activar en el celular del cliente'; showToastTop(tcErrText(e)); });
+      };
+      document.getElementById('tc_sal_save').onclick = tcSaludSave;
+    }
+    function tcSaludSave() {
+      var S = TC_SAL; if (!S) return;
+      var val = function(i) { var x = document.getElementById(i); return x ? x.value.trim() : ''; };
+      var d = { al: val('tc_al'), me: val('tc_me'), en: val('tc_en'), et: val('tc_et'), ep: val('tc_ep') };
+      var changed = Object.keys(d).some(function(k) { return d[k] !== String(S.d[k] || ''); });
+      var body = { a: 'salud_guardar' };
+      if (changed) body.d = d;
+      if (S.w.coach) {
+        var old = S.d.ap || {}, s = val('tc_ap_s'), n = val('tc_ap_n'), f = val('tc_ap_f');
+        if (s !== (old.s || '') || (s && (n !== (old.n || '') || (f !== todayIso() && f !== old.f)))) body.ap = { s: s, n: n, f: f };
+      }
+      if (!body.d && !body.ap) { showToastTop('No hay cambios que guardar.'); return; }
+      var btn = document.getElementById('tc_sal_save'); btn.disabled = true; btn.innerText = '⏳ Guardando…';
+      tcReq(S.w, body).then(function(j) {
+        S.d = j.d || S.d; if (TC_SAL === S) tcSaludPaint();
+        if (!S.w.coach) { try { remQueue('datos', '🩺 Actualizó su ficha de salud.'); } catch (e) {} showToastTop('✅ Guardado. Tu coach ya puede verla.'); }
+        else showToastTop('✅ Ficha de salud guardada.');
+      }).catch(function(e) { btn.disabled = false; btn.innerText = '💾 Guardar'; showToastTop(tcErrText(e)); });
+    }
+    // Al crear o actualizar un enlace con PIN, la ficha de salud queda activada en él
+    function tcActivarEnlace(id) { var pin = vrepPin(); if (!id || !pin || PRUEBA.on) return; postJson({ a: 'acceso_dar', pin: pin, id: id }, 25000).catch(function() {}); }
+
+    // ----- Notas internas (solo coaches) -----
+    var TC_NOTA = null;
+    function tcNotasOpen(listId, listName) {
+      var w = tcWho(listId, listName); if (!w.id || !w.coach || !COACH) return;
+      TC_NOTA = { w: w, notas: null, nid: '', draft: '' };
+      tcOpen('tc_notas', '🔒 Notas internas', w.name);
+      tcNotasLoad();
+    }
+    function tcNotasLoad() {
+      var N = TC_NOTA, el = tcBody('tc_notas'); if (!N || !el) return;
+      tcLoading(el);
+      tcReq(N.w, { a: 'nota_lista' }).then(function(j) { if (TC_NOTA !== N) return; N.notas = j.notas || []; tcNotasPaint(); })
+        .catch(function(e) { if (TC_NOTA === N) tcFail(tcBody('tc_notas'), e, tcNotasLoad); });
+    }
+    function tcNotasPaint() {
+      var N = TC_NOTA, el = tcBody('tc_notas'); if (!N || !el) return;
+      var h = '<div class="tc-muted">Solo las ven los coaches. El cliente nunca las ve.</div>' +
+        '<textarea class="med-in" id="tc_nota_t" rows="3" maxlength="1000" placeholder="Escribe una nota sobre este cliente…" style="margin-top:8px;">' + escHtml(N.draft) + '</textarea>' +
+        '<button type="button" class="pend-btn pend-ok" id="tc_nota_save" style="margin:8px 0 4px;">' + (N.nid ? '💾 Guardar cambios' : '➕ Agregar nota') + '</button>' +
+        (N.nid ? '<button type="button" class="tc-link" id="tc_nota_cancel">Cancelar la edición</button>' : '');
+      if (!N.notas.length) h += '<div class="tc-muted tc-center" style="padding:10px 0;">Todavía no hay notas.</div>';
+      else h += N.notas.map(function(n, i) {
+        return '<div class="tc-item"><div class="tc-muted">' + escHtml(displayCoach(n.c)) + ' · ' + escHtml(tcFecha(n.f)) + (n.e ? ' · editada' : '') + '</div><div class="tc-note">' + escHtml(n.t) + '</div>' +
+          (n.mia ? '<div class="tc-acts"><button type="button" class="tc-link" data-ed="' + i + '">✏️ Editar</button><button type="button" class="tc-link tc-del" data-del="' + i + '">🗑 Borrar</button></div>' : '') + '</div>';
+      }).join('');
+      el.innerHTML = h;
+      var ta = document.getElementById('tc_nota_t'); ta.oninput = function() { N.draft = ta.value; };
+      var sv = document.getElementById('tc_nota_save');
+      sv.onclick = function() {
+        var t = ta.value.trim(); if (!t) { showToastTop('Escribe la nota primero.'); return; }
+        sv.disabled = true; sv.innerText = '⏳ Guardando…';
+        tcReq(N.w, { a: 'nota_guardar', texto: t, nid: N.nid || undefined }).then(function(j) { N.notas = j.notas || []; N.nid = ''; N.draft = ''; if (TC_NOTA === N) tcNotasPaint(); showToastTop('✅ Nota guardada.'); })
+          .catch(function(e) { sv.disabled = false; sv.innerText = N.nid ? '💾 Guardar cambios' : '➕ Agregar nota'; showToastTop(tcErrText(e)); });
+      };
+      var cc = document.getElementById('tc_nota_cancel'); if (cc) cc.onclick = function() { N.nid = ''; N.draft = ''; tcNotasPaint(); };
+      el.querySelectorAll('[data-ed]').forEach(function(b) { b.onclick = function() { var n = N.notas[+b.getAttribute('data-ed')]; N.nid = n.n; N.draft = n.t; tcNotasPaint(); var x = document.getElementById('tc_nota_t'); x.focus(); x.scrollIntoView({ block: 'center' }); }; });
+      el.querySelectorAll('[data-del]').forEach(function(b) { b.onclick = async function() {
+        var n = N.notas[+b.getAttribute('data-del')];
+        if (!(await appConfirm('¿Borrar esta nota? No se puede deshacer.', { danger: true, okText: 'Borrar' }))) return;
+        tcReq(N.w, { a: 'nota_borrar', nid: n.n }).then(function(j) { N.notas = j.notas || []; if (N.nid === n.n) { N.nid = ''; N.draft = ''; } if (TC_NOTA === N) tcNotasPaint(); showToastTop('🗑 Nota borrada.'); })
+          .catch(function(e) { showToastTop(tcErrText(e)); });
+      }; });
+    }
+
+    // ----- «Entrenando ahora» -----
+    var VIVO_LAST = 0, VIVO_KEY = '', VIVO_CHAIN = Promise.resolve();
+    // El celular avisa al empezar, cada 10 minutos y al terminar (sin internet no pasa nada)
+    function vivoPing(on, dayId) {
+      try {
+        if (!athleteRoutineId || PRUEBA.on) return;
+        var day = ((athleteActiveState && athleteActiveState.routineDays) || []).filter(function(x) { return x.id === dayId; })[0];
+        var body = { a: 'vivo_ping', id: athleteRoutineId, e: on ? 1 : 0, dia: day ? (dayNameOf(day) || day.title || '') : '', ini: on ? WK.start : 0 };
+        VIVO_LAST = on ? Date.now() : 0; VIVO_KEY = on ? athleteRoutineId + '|' + WK.start : '';
+        VIVO_CHAIN = VIVO_CHAIN.then(function() { return postJson(body, 15000); }).catch(function() {});   // en orden: «terminó» nunca llega antes que «empezó»
+      } catch (e) {}
+    }
+    function vivoBeat() {
+      if (!WK.start || (VIVO_KEY === athleteRoutineId + '|' + WK.start && Date.now() - VIVO_LAST <= 600000)) return;
+      var a = null; try { a = JSON.parse(localStorage.getItem(tk(WK_KEY)) || 'null'); } catch (e) {}
+      if (a && a.s === WK.start && a.d === WK.dayId) vivoPing(true, WK.dayId);   // solo si el cronómetro es de la rutina que está abierta (el coach cambia de cliente)
+    }
+    var TC_VIVO = null, TC_VIVO_AT = 0, TC_VIVO_OPEN = false;
+    function tcVivoLoad() {
+      if (!COACH || PRUEBA.on) return;
+      TC_VIVO_AT = Date.now();
+      tcPost({ a: 'vivo_lista', pin: COACH.pin }).then(function(j) { TC_VIVO = { l: j.ahora || [], hora: j.hora || Date.now(), got: Date.now() }; tcVivoPaint(); })
+        .catch(function() { if (TC_VIVO && Date.now() - TC_VIVO.got > 300000) { TC_VIVO = null; tcVivoPaint(); } });
+    }
+    function tcVivoPaint() {
+      var el = document.getElementById('cl_live'); if (!el) return;
+      if (!COACH || !TC_VIVO) { el.innerHTML = ''; return; }
+      var l = TC_VIVO.l.filter(function(x) { return !coachIsOff(x.n); }), extra = Date.now() - TC_VIVO.got;
+      if (!l.length) { el.innerHTML = '<div class="tc-live tc-live-off">⚪ Nadie está entrenando ahora con la app.</div>'; return; }
+      el.innerHTML = '<details class="tc-live"' + (TC_VIVO_OPEN ? ' open' : '') + ' ontoggle="TC_VIVO_OPEN = this.open"><summary><span class="tc-dot"></span> Entrenando ahora: <b>' + l.length + '</b></summary>' +
+        l.map(function(x) {
+          var min = Math.max(0, Math.round((TC_VIVO.hora - x.ini + extra) / 60000)), sin = Math.round((TC_VIVO.hora - x.t + extra) / 60000);
+          return '<div class="tc-live-row"><div style="flex:1; min-width:0;"><div class="tc-live-n">' + escHtml(x.n) + '</div><div class="tc-muted">' + (x.d ? escHtml(x.d) + ' · ' : '') + 'hace ' + min + ' min' + (sin >= 13 ? ' · sin señal hace ' + sin + ' min' : '') + '</div></div>' +
+            '<button type="button" class="tc-mini" aria-label="Ficha de salud" onclick="tcSaludOpen(' + jsArg(x.id) + ', ' + jsArg(x.n) + ')">🩺</button>' +
+            '<button type="button" class="tc-mini" onclick="openClientRoutine(' + jsArg(x.id) + ')">Abrir</button></div>';
+        }).join('') + '</details>';
+    }
+    setInterval(function() {
+      var m = document.getElementById('modal_clients'); if (!m || !m.classList.contains('active') || document.hidden) return;
+      if (!COACH) { TC_VIVO = null; tcVivoPaint(); return; }
+      if (Date.now() - TC_VIVO_AT > 60000) tcVivoLoad();
+    }, 2000);
+    document.addEventListener('visibilitychange', function() { if (!document.hidden) { try { vivoBeat(); } catch (e) {} } });
+
+    // ----- Ranking del mes por asistencia -----
+    var TC_RANK = null;
+    function tcRankOpen(global) {
+      var w = global ? { id: '', name: '', coach: true } : tcWho();
+      if ((!global && !w.id) || (w.coach && !COACH)) return;
+      TC_RANK = { w: w, mes: '', j: null };
+      tcOpen('tc_rank', '🏆 Ranking del mes', '');
+      tcRankLoad();
+    }
+    function tcRankLoad() {
+      var R = TC_RANK, el = tcBody('tc_rank'); if (!R || !el) return;
+      tcLoading(el);
+      var mes = R.mes;
+      var body = { a: 'rank_ver', mes: mes }; if (R.w.id) body.id = R.w.id; if (R.w.coach) body.pin = COACH.pin;
+      tcPost(body).then(function(j) { if (TC_RANK !== R || R.mes !== mes) return; R.j = j; tcRankPaint(); }).catch(function(e) {
+        if (TC_RANK !== R || R.mes !== mes) return;
+        var el2 = tcBody('tc_rank');
+        if (e.message === 'sin-activar') { el2.innerHTML = '<div class="tc-warn">Tu coach todavía tiene que activar tu perfil en este celular para ver el ranking.</div><button type="button" class="pend-btn pend-go" id="tc_pedir_r">🙋 Pedirle que lo active</button>';
+          document.getElementById('tc_pedir_r').onclick = function() { try { remQueue('datos', '🩺 Pide activar su ficha de salud (para ver el ranking).'); } catch (x) {} pendCloseOverlay('tc_rank'); showToastTop('✅ Le avisamos a tu coach.'); }; return; }
+        tcFail(el2, e, tcRankLoad);
+      });
+    }
+    function tcRankRow(x, coach) {
+      var med = ['🥇', '🥈', '🥉'][x.p - 1] || x.p + '.';
+      return '<div class="tc-rank' + (x.yo ? ' yo' : '') + '"><span class="tc-pos">' + med + '</span><span class="tc-rn">' + escHtml(x.n) + (x.yo && !coach ? ' (tú)' : '') + (x.oc ? ' <span title="Oculto para los demás">🙈</span>' : '') + '</span><span class="tc-rd">' + x.d + (x.d === 1 ? ' día' : ' días') + '</span></div>';
+    }
+    function tcRankPaint() {
+      var R = TC_RANK, el = tcBody('tc_rank'); if (!R || !el || !R.j) return;
+      var j = R.j, coach = R.w.coach;
+      if (j.activo === false && !coach) { el.innerHTML = '<div class="tc-muted tc-center" style="padding:12px 0;">El ranking está en pausa por ahora.</div>'; return; }
+      var nm = j.mes ? ATT_MESES[+j.mes.slice(5, 7) - 1] : '';
+      var h = '<div class="tc-tabs"><button type="button" data-mes="" class="' + (R.mes ? '' : 'on') + '">Este mes</button><button type="button" data-mes="ant" class="' + (R.mes ? 'on' : '') + '">Mes pasado</button></div>';
+      if (coach && j.activo === false) h += '<div class="tc-warn">El ranking está apagado: los clientes no lo ven.</div>';
+      h += '<div class="tc-sec">' + escHtml(nm.charAt(0).toUpperCase() + nm.slice(1)) + '</div>';
+      var l = j.lista || [];
+      if (!l.length) h += '<div class="tc-muted tc-center" style="padding:10px 0;">' + (R.mes ? 'No hay entrenos anotados ese mes.' : 'Todavía no hay entrenos anotados este mes.') + '</div>';
+      else h += l.map(function(x) { return tcRankRow(x, coach); }).join('');
+      if (R.w.id) {
+        if (j.yo && !l.some(function(x) { return x.yo; })) h += '<div class="tc-muted tc-center">···</div>' + tcRankRow(j.yo, coach);
+        else if (!j.yo && !R.mes) h += '<div class="tc-muted tc-center" style="padding:6px 0;">' + (coach ? 'Este cliente aún no tiene entrenos este mes.' : 'Aún no tienes entrenos este mes. ¡El primero te mete en la tabla! 💪') + '</div>';
+        h += '<label class="tc-check"><input type="checkbox" id="tc_rank_oc"' + (j.oculto ? ' checked' : '') + '> <span>' + (coach ? 'Ocultar a este cliente del ranking' : 'Ocultar mi nombre (solo yo veo mi puesto)') + '</span></label>';
+      }
+      h += '<div class="tc-muted" style="margin-top:8px;">Cuenta los días distintos de entreno: entrada al gym o entreno anotado en la app.' + (j.al ? ' Entradas al gym registradas hasta el ' + escHtml(tcFecha(j.al)) + '.' : '') + '</div>';
+      if (coach && j.admin && !R.w.id) h += '<button type="button" class="pend-btn ' + (j.activo === false ? 'pend-ok' : 'pend-go') + '" id="tc_rank_onoff" style="margin-top:12px;">' + (j.activo === false ? '▶ Encender el ranking para los clientes' : '⏸ Apagar el ranking para los clientes') + '</button>';
+      el.innerHTML = h;
+      if (!coach) setTimeout(function() { tourTry('rank', document.getElementById('tc_rank')); }, 350);
+      el.querySelectorAll('[data-mes]').forEach(function(b) { b.onclick = function() { var m = b.getAttribute('data-mes'); if (m === R.mes) return; R.mes = m; tcRankLoad(); }; });
+      var oc = document.getElementById('tc_rank_oc');
+      if (oc) oc.onchange = function() {
+        var v = oc.checked; oc.disabled = true;
+        tcReq(R.w, { a: 'rank_ocultar', v: v ? 1 : 0 }).then(function() { showToastTop(v ? '🙈 Listo: los demás ya no ven este nombre.' : '👀 Listo: vuelve a salir en el ranking.'); if (TC_RANK === R) tcRankLoad(); })
+          .catch(function(e) { oc.checked = !v; oc.disabled = false; showToastTop(tcErrText(e)); });
+      };
+      var of = document.getElementById('tc_rank_onoff');
+      if (of) of.onclick = function() {
+        of.disabled = true;
+        tcPost({ a: 'rank_activar', pin: COACH.pin, v: j.activo === false ? 1 : 0 }).then(function() { if (TC_RANK === R) tcRankLoad(); }).catch(function(e) { of.disabled = false; showToastTop(tcErrText(e)); });
+      };
     }
 
     function asistCapsule() {
@@ -18555,12 +18896,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openClasesTab"]', t: 'Clases', x: 'La clase de hoy, las anteriores y los retos, con cronómetro guiado. Al terminar una clase, queda anotada en tu mes con sus calorías estimadas.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openHistorialModal"]', t: 'Historial de Cargas', x: 'Los pesos y marcas de tus entrenos anteriores, para que sepas cuánto levantaste la última vez y puedas superarlo.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcRankOpen"]', t: 'Ranking del mes', x: 'Quién ha entrenado más este mes y en qué puesto vas. Cuenta los días distintos de entreno: tu entrada al gym o un entreno anotado en la app. Con «Mes pasado» ves cómo terminó el anterior. Si no quieres que tu nombre salga, marca «Ocultar mi nombre»: tú sigues viendo tu puesto.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, los medicamentos que tomas y a quién llamar en una emergencia, y toca «Guardar». Arriba ves si tu coach ya te marcó como apto para entrenar y en qué fecha. Solo la ven tú y los coaches de Benessere.' },
       { sel: '#ath_upd_btn', t: 'Actualizar', x: 'Si tu coach cambió algo y no lo ves, toca aquí para traer lo más nuevo.' },
       { sel: '#ath_install_btn', t: 'Instalar la app', x: 'Deja el ícono de Benessere en tu pantalla de inicio para abrirla con un toque, como cualquier app.' },
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra tu sesión en este dispositivo.' },
       { t: 'Dentro de un día: el objetivo', x: 'Lo primero que ves es «💡 Objetivo de este entreno»: qué vas a trabajar hoy y para qué te sirve.' },
       { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día.' },
-      { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro. Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
+      { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
       { t: 'Dentro de un día: registrar tus series', x: 'Cada ejercicio dice cuántas series y repeticiones hacer y qué tan pesado ir, por ejemplo «3 series × 14 reps · peso moderado». En cada ejercicio toca el botoncito «📝 Marcas anteriores»: se abre una ventana para anotar el peso y las repeticiones de cada serie. Arriba de esa ventana ves tu «Marca anterior» con su fecha y el botón «⤴️ Montar marca anterior» para llenarla con un toque. La app guarda lo que anotas para el próximo entreno. En el temporizador, bajo el ejercicio, ves tu «Marca anterior» de esa serie (por ejemplo «30 lbs × 8 reps»); si al anotar la superas, aparece una celebración corta 🏆.' },
       { t: 'Dentro de un día: «Ver demostración»', x: 'Cada ejercicio tiene su video. Si el video no se ve, toca «¿El video no se ve? Avisar al coach», debajo del ejercicio o en la ventana del video, y se le avisa automáticamente.' },
       { t: 'Dentro de un día: la animación', x: 'Muchos ejercicios tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande y toca «Cerrar» para volver. Si un ejercicio no la tiene, usa «Ver demostración».' },
@@ -18573,11 +18916,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var MANUAL_GM = [   // modo guiado: el recorrido es corto, porque la app lleva sola el entreno
       { sel: '#gm_home_btn', t: 'Empieza aquí', x: 'Toca este botón verde cada vez que vengas a entrenar. La app abre el entreno que te toca hoy.' },
       { sel: '#ath_preg', t: 'Pregunta del día', x: 'Sale al entrar: toca una respuesta. Tu coach la ve.' },
-      { t: 'Sigue la pantalla', x: 'Después de tocar «Empezar», la pantalla te dice qué ejercicio hacer, te muestra el video, cuenta el tiempo y te avisa cuándo descansar. No tienes que tocar nada más.' },
+      { t: 'Sigue la pantalla', x: 'Después de tocar «Empezar», la pantalla te dice qué ejercicio hacer, te muestra el video, cuenta el tiempo y te avisa cuándo descansar. No tienes que tocar nada más. Mientras tanto, tu coach ve que estás entrenando.' },
       { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales, al volver tocas «Continuar» y sigues donde ibas.' },
       { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
       { t: 'Al terminar', x: 'Tu entreno se guarda solo. Solo te preguntamos cómo te sentiste, para que tu coach lo sepa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, tu calendario de asistencia y tu próximo logro.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcRankOpen"]', t: 'Ranking del mes', x: 'Quién ha entrenado más este mes. Si quieres, puedes ocultar tu nombre.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, medicamentos y a quién llamar en una emergencia.' },
       { t: '¡Listo!', x: 'Puedes volver a ver esta explicación cuando quieras con «📖 Cómo usar la app».' }
     ];
     var MAN = { i: 0, list: [] };
