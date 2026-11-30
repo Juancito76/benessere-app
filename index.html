@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-i';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-j';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -668,8 +668,6 @@
     .tc-rank.yo { border-color: #ffd166; background: #241d08; }
     .tc-pos { min-width: 34px; height: 28px; line-height: 28px; border-radius: 20px; text-align: center; font-weight: 900; flex: none; }
     .tc-pos.rut { background: #00e5ff; color: #00161a; }
-    .tc-leg { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-    .tc-leg .tc-pos { min-width: 24px; height: 24px; line-height: 24px; font-size: .75rem; }
     .tc-rn { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
     .tc-rd { font-weight: 900; color: #ffd166; white-space: nowrap; }
     .tc-check { display: flex; gap: 9px; align-items: center; margin-top: 12px; font-size: .84rem; font-weight: 600; text-transform: none; letter-spacing: normal; color: #dfe5f2; cursor: pointer; }
@@ -7745,7 +7743,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
-      { id: '2026-11-29-ranking', title: '🏆 Ranking con los socios del gym', text: 'En «Ranking del mes» ahora aparecen los socios del gym que han venido en el último mes, con su nombre y la inicial del apellido. El número en turquesa es de quienes tienen rutina del gym. Si prefieres no salir, marca «Ocultar mi nombre».' },
+      { id: '2026-11-29-ranking', title: '🏆 Ranking con los socios del gym', text: 'En «Ranking del mes» ahora aparecen los socios del gym que han venido en el último mes, con su nombre y la inicial del apellido. Si prefieres no salir, marca «Ocultar mi nombre».' },
       { id: '2026-11-29-avisos', title: '🔔 Notificaciones en tu celular', text: 'En el inicio toca «Notificaciones» y actívalas: te avisamos cuando tu coach te escriba, cuando cambie tu rutina, el día que te toca entrenar y cuando toque pesarte. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { id: '2026-11-29-salud', title: '🩺 Ficha de salud y 🏆 Ranking del mes', text: 'En el inicio tienes «Ficha de salud» para anotar tus alergias, medicamentos y a quién llamar en una emergencia. En «Ranking del mes» ves quién ha entrenado más (si prefieres, ocultas tu nombre). Y mientras tengas el cronómetro en marcha, tu coach ve que estás entrenando.' },
       { id: '2026-11-29-logros', title: '🏅 Logros, calendario y tu cuerpo', text: 'En «Datos y asistencia» ahora ves un calendario con los días que entrenaste, tus insignias con el «Próximo logro» y una silueta con tus medidas y cuánto cambiaron.' },
@@ -17715,7 +17713,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (j.solo) h += '<div class="tc-warn">Por ahora solo se ven los entrenos anotados en la app. Vuelve a abrirlo más tarde.</div>';
       h += '<div class="tc-sec">' + escHtml(nm.charAt(0).toUpperCase() + nm.slice(1)) + (j.total ? ' · ' + j.total + (j.total === 1 ? ' persona' : ' personas') : '') + '</div>';
       var l = j.lista || [];
-      if (l.some(function(x) { return x.r; }) || (j.yo && j.yo.r)) h += '<div class="tc-muted tc-leg"><span class="tc-pos rut">1</span> Número en turquesa: tiene rutina del gym</div>';
       if (!l.length) h += '<div class="tc-muted tc-center" style="padding:10px 0;">' + (R.mes ? 'No hay entrenos anotados ese mes.' : 'Todavía no hay entrenos anotados este mes.') + '</div>';
       else h += l.map(function(x) { return tcRankRow(x, coach); }).join('');
       if (R.w.id) {
@@ -19168,7 +19165,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openClasesTab"]', t: 'Clases', x: 'La clase de hoy, las anteriores y los retos, con cronómetro guiado. Al terminar una clase, queda anotada en tu mes con sus calorías estimadas.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openHistorialModal"]', t: 'Historial de Cargas', x: 'Los pesos y marcas de tus entrenos anteriores, para que sepas cuánto levantaste la última vez y puedas superarlo.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcRankOpen"]', t: 'Ranking del mes', x: 'Quién ha entrenado más este mes entre los socios que han venido en el último mes (se ve el nombre y la inicial del apellido) y en qué puesto vas; el número en turquesa es de quienes tienen rutina del gym. Cuenta los días distintos de entreno: tu entrada al gym o un entreno anotado en la app. Con «Mes pasado» ves cómo terminó el anterior. Si no quieres que tu nombre salga, marca «Ocultar mi nombre»: tú sigues viendo tu puesto.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcRankOpen"]', t: 'Ranking del mes', x: 'Quién ha entrenado más este mes entre los socios que han venido en el último mes (se ve el nombre y la inicial del apellido) y en qué puesto vas. Cuenta los días distintos de entreno: tu entrada al gym o un entreno anotado en la app. Con «Mes pasado» ves cómo terminó el anterior. Si no quieres que tu nombre salga, marca «Ocultar mi nombre»: tú sigues viendo tu puesto.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, los medicamentos que tomas y a quién llamar en una emergencia, y toca «Guardar». Arriba ves si tu coach ya te marcó como apto para entrenar y en qué fecha. Solo la ven tú y los coaches de Benessere.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Actívalas para que tu celular te avise, aunque la app esté cerrada: mensajes de tu coach, rutina nueva o cambiada, tu día de entreno (a las 7 a. m.) y el pesaje. Toca la tarjeta, «Activar notificaciones» y «Permitir». Ahí mismo las puedes probar o desactivar. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { sel: '#ath_upd_btn', t: 'Actualizar', x: 'Si tu coach cambió algo y no lo ves, toca aquí para traer lo más nuevo.' },
