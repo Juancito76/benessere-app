@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-30-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-30-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -760,12 +760,14 @@
     .rec-best-row { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
     .rec-best-row.top { border-color: #06d6a0; }
     .rec-best-pos { width: 30px; flex-shrink: 0; text-align: center; font-weight: 900; font-size: 0.9rem; color: var(--primary); }
-    .rec-best-row.top .rec-best-pos { font-size: 1.35rem; }
     .rec-best-txt { flex: 1; min-width: 0; }
     .rec-best-name { font-weight: 800; color: #fff; font-size: 0.88rem; }
     .rec-best-sub { font-size: 0.74rem; color: var(--muted); margin-top: 1px; }
-    .rec-best-out { flex-shrink: 0; width: 32px; height: 32px; background: transparent; border: 1px solid #555; color: #999; border-radius: 8px; cursor: pointer; }
-    .rec-best-in { background: transparent; border: 1px solid #555; color: #bbb; border-radius: 999px; padding: 6px 10px; font-size: 0.72rem; cursor: pointer; }
+    .rec-best-medal { flex-shrink: 0; font-size: 1.5rem; line-height: 1; }
+    .rec-best-staff { flex-shrink: 0; border: 1px solid #5aa9ff; color: #8cc4ff; border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; font-weight: 800; }
+    .rec-best-mark { flex-shrink: 0; background: transparent; border: 1px dashed #666; color: #bbb; border-radius: 999px; padding: 7px 10px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .rec-best-mark.on { border: 1px solid #5aa9ff; background: #5aa9ff; color: #000; }
+    .rec-best-edit { width: 100%; margin-top: 8px; background: transparent; border: 1px solid #555; color: #bbb; border-radius: 10px; padding: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .lib-check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: #06d6a0; color: #000; font-size: .78rem; font-weight: 900; vertical-align: -4px; }
     .anim-b.rv.on { background: #06d6a0; border-color: #06d6a0; color: #000; }
     .lib-empty { font-size: .85rem; color: var(--muted); text-align: center; padding: 20px 6px; line-height: 1.5; }
@@ -11611,7 +11613,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { var o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (o) { REC.people = o.people || {}; Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; q.d = recDays((q.d || []).join(',')); q.x = recDays((q.x || []).join(',')); }); REC.contacts = o.contacts || {}; REC.tpls = o.tpls || []; REC.sent = o.sent || {}; REC.sentLog = o.sentLog || {}; REC.meta = o.meta || {}; REC.nuevos = o.nuevos || []; } } catch (e) {}
       recEnsureTpls();
     }
-    var REC_STAFF_ID = '_nocompite', REC_STAFF_OPS_KEY = 'bn_rec_nocompite';   // «no compiten» en Los mejores del año (equipo del gym)
+    var REC_STAFF_ID = '_nocompite', REC_STAFF_OPS_KEY = 'bn_rec_nocompite';   // quién es Staff en Los mejores del año (sin medalla)
     function recTplsOf(tipo) { return REC.tpls.filter(function(t) { return t.tipo === tipo && t.id !== REC_STAFF_ID; }); }
     function recEnsureTpls() {   // siempre debe haber al menos un mensaje de cada tipo básico
       if (!REC.tpls || !REC.tpls.length) REC.tpls = [];
@@ -12151,7 +12153,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recStaffWrite(set) {
       var texto = ['nocompite'].concat(Object.keys(set).sort()).join('|');
       REC.tpls = REC.tpls.filter(function(x) { return x.id !== REC_STAFF_ID; });
-      REC.tpls.push({ id: REC_STAFF_ID, tipo: 'otro', titulo: '⚙️ No compiten (no borrar)', texto: texto });
+      REC.tpls.push({ id: REC_STAFF_ID, tipo: 'otro', titulo: '⚙️ Staff (no borrar)', texto: texto });
       recSaveLocal();
     }
     var recStaffChain = Promise.resolve();
@@ -12170,15 +12172,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }).catch(function() { showToastTop('No se pudo compartir el cambio: queda en este dispositivo y se reintenta luego.'); });
       });
     }
-    async function recBestOut(i) {
+    function recStaffToggle(i) {
       var o = REC_BEST.list[i]; if (!o) return;
-      if (!(await appConfirm('¿Sacar a ' + o.name + ' de la competencia? Úsalo para el equipo del gym. Puedes volver a incluirlo abajo.'))) return;
-      var ops = recStaffOps(); ops[o.k] = true; recStaffOpsSave(ops); recRender(); recStaffSync();
+      var ops = recStaffOps(); ops[o.k] = !o.staff; recStaffOpsSave(ops); recRender(); recStaffSync();
     }
-    function recBestIn(i) {
-      var o = REC_BEST.outs[i]; if (!o) return;
-      var ops = recStaffOps(); ops[o.k] = false; recStaffOpsSave(ops); recRender(); recStaffSync();
-    }
+    function recStaffEdit() { REC.staffEdit = !REC.staffEdit; recRender(); }
     function recNiceName(n) { return String(n || '').trim().toLowerCase().split(/\s+/).map(function(w, i) { return (i && /^(de|del|la|las|los|y)$/.test(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
     function recDM(iso) { return (+iso.slice(8)) + ' ' + REC_MES[+iso.slice(5, 7) - 1]; }
     function recIsoAdd(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOfDate(d); }
@@ -12202,19 +12200,20 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (!cov[c]) { if (g) g.to = c; else g = { from: c, to: c }; } else { if (g && g.to > g.from) gaps.push(g); g = null; }
       }
       if (g && g.to > g.from) gaps.push(g);
-      var out = recStaffList(), never = [], little = [], outs = [];
-      Object.keys(out).forEach(function(k) { var p = REC.people[k] || REC.contacts[k]; outs.push({ k: k, name: recNiceName((p && p.n) || k) }); });
+      var staff = recStaffList(), never = [], little = [];
       Object.keys(mine).forEach(function(k) {
-        if (out[k] || !weeks.length) return;
+        if (!weeks.length) return;
         var m = mine[k], miss = 0;
         weeks.forEach(function(w) { if (!w.some(function(d) { return m.set[d]; })) miss++; });
         if (miss > REC_BEST_POCO || miss >= weeks.length) return;
-        (miss ? little : never).push({ k: k, name: recNiceName(REC.people[k].n), days: m.days, miss: miss });
+        (miss ? little : never).push({ k: k, name: recNiceName(REC.people[k].n), days: m.days, miss: miss, staff: !!staff[k] });
       });
       var byName = function(a, b) { return a.name.localeCompare(b.name, 'es'); };
       never.sort(function(a, b) { return (b.days - a.days) || byName(a, b); });
       little.sort(function(a, b) { return (a.miss - b.miss) || (b.days - a.days) || byName(a, b); });
-      return { ref: end, weeks: weeks.length, gaps: gaps, never: never, little: little, outs: outs };
+      // medallas: los tres primeros que nunca faltaron sin contar al Staff (el Staff conserva su lugar)
+      never.filter(function(o) { return !o.staff; }).slice(0, 3).forEach(function(o, i) { o.medal = ['🥇', '🥈', '🥉'][i]; });
+      return { ref: end, weeks: weeks.length, gaps: gaps, never: never, little: little };
     }
     function recBestYears() {
       var set = {}; Object.keys(REC.people).forEach(function(k) { var p = REC.people[k]; (p.d || []).concat(p.x || []).forEach(function(d) { set[d.slice(0, 4)] = 1; }); });
@@ -12222,10 +12221,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function recBestRow(o, pos) {
       var i = REC_BEST.list.push(o) - 1;
-      return '<div class="rec-best-row' + (!o.miss && pos <= 3 ? ' top' : '') + '"><div class="rec-best-pos">' + (!o.miss && pos <= 3 ? ['🥇', '🥈', '🥉'][pos - 1] : pos) + '</div>' +
+      var side = REC.staffEdit ? '<button type="button" class="rec-best-mark' + (o.staff ? ' on' : '') + '" aria-pressed="' + o.staff + '" onclick="recStaffToggle(' + i + ')">' + (o.staff ? '✓ Staff' : '+ Staff') + '</button>' :
+        o.staff ? '<span class="rec-best-staff">Staff</span>' : o.medal ? '<span class="rec-best-medal">' + o.medal + '</span>' : '';
+      return '<div class="rec-best-row' + (o.medal ? ' top' : '') + '"><div class="rec-best-pos">' + pos + '</div>' +
         '<div class="rec-best-txt"><div class="rec-best-name">' + escHtml(o.name) + '</div><div class="rec-best-sub"><b>' + o.days + '</b> día' + (o.days === 1 ? '' : 's') + ' en el gym · ' +
-        (o.miss ? 'faltó <b style="color:#ffd166;">' + o.miss + '</b> semana' + (o.miss === 1 ? '' : 's') : '<b style="color:#06d6a0;">ninguna semana sin venir</b>') + '</div></div>' +
-        '<button type="button" class="rec-best-out" title="Es del equipo: no compite" aria-label="Sacar de la competencia a ' + escHtml(o.name) + '" onclick="recBestOut(' + i + ')">✕</button></div>';
+        (o.miss ? 'faltó <b style="color:#ffd166;">' + o.miss + '</b> semana' + (o.miss === 1 ? '' : 's') : '<b style="color:#06d6a0;">ninguna semana sin venir</b>') + '</div></div>' + side + '</div>';
     }
     function recBestHtml() {
       var years = recBestYears();
@@ -12233,20 +12233,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!years.length) return '<div style="font-size:0.85rem; color:var(--muted); padding:10px 2px; line-height:1.5;">Carga el Excel de accesos para ver a los mejores del año.</div>' + load;
       var year = years.indexOf(REC.year) >= 0 ? REC.year : years[0], B = recBestData(year);
       if (years.indexOf(REC.year) < 0 && B.weeks < 4 && years[1]) { year = years[1]; B = recBestData(year); }   // a inicios de enero se muestra el año que acaba de terminar
-      REC_BEST = { list: [], outs: B.outs };
+      REC_BEST = { list: [] };
       var h = '';
       if (years.length > 1) h += '<div class="rec-tabs">' + years.map(function(y) { return '<button type="button" class="rec-tab' + (y === year ? ' on' : '') + '" onclick="recSetYear(\'' + y + '\')">' + y + '</button>'; }).join('') + '</div>';
       h += '<div class="rec-best-info ' + (B.gaps.length ? 'warn' : 'ok') + '"><div><b>' + year + ' · ' + B.weeks + ' semana' + (B.weeks === 1 ? '' : 's') + ' completa' + (B.weeks === 1 ? '' : 's') + '</b> con datos, hasta el ' + recDM(B.ref) + '.</div>';
       if (B.gaps.length) h += '<div style="margin-top:5px;">⚠️ <b style="color:#ffd166;">Resultado parcial.</b> Faltan por cargar: ' + B.gaps.map(function(g) { return (g.from.slice(5, 7) === g.to.slice(5, 7) ? (+g.from.slice(8)) : recDM(g.from)) + ' al ' + recDM(g.to); }).join(' · ') + '.</div>' +
         '<div style="margin-top:4px; color:var(--muted); font-size:0.72rem;">El app de ingreso corta cada reporte en 5.000 filas: baja uno cada 15 días y elígelos todos juntos.</div>' + load;
-      h += '</div><div class="rec-best-rule">Cuenta el día que la persona entró (también con acceso denegado). Dentro de cada grupo va primero quien vino más días. Con ✕ sacas de la competencia al equipo del gym.</div>';
+      h += '</div><div class="rec-best-rule">Cuenta el día que la persona entró (también con acceso denegado). Dentro de cada grupo va primero quien vino más días. El Staff conserva su lugar y no lleva medalla.</div>';
       if (!B.weeks) return h + '<div style="font-size:0.85rem; color:var(--muted); padding:10px 2px;">Todavía no hay una semana completa de ' + year + '.</div>';
       h += '<div class="rec-best-h" style="color:#06d6a0;">🏆 Nunca faltaron (' + B.never.length + ')</div>';
       h += B.never.length ? B.never.map(function(o, i) { return recBestRow(o, i + 1); }).join('') : '<div class="rec-best-rule">Nadie vino todas las semanas.</div>';
       h += '<div class="rec-best-h" style="color:#ffd166;">👏 Faltaron poco: 1 a ' + REC_BEST_POCO + ' semanas (' + B.little.length + ')</div>';
       h += B.little.length ? B.little.map(function(o, i) { return recBestRow(o, B.never.length + i + 1); }).join('') : '<div class="rec-best-rule">Nadie en este grupo.</div>';
-      if (B.outs.length) h += '<div class="rec-best-h" style="color:#9aa4b2;">No compiten (' + B.outs.length + ')</div><div style="display:flex; flex-wrap:wrap; gap:6px;">' +
-        B.outs.map(function(o, i) { return '<button type="button" class="rec-best-in" onclick="recBestIn(' + i + ')">' + escHtml(o.name) + ' · volver a incluir</button>'; }).join('') + '</div>';
+      h += '<button type="button" class="rec-best-edit" onclick="recStaffEdit()">' + (REC.staffEdit ? '✓ Listo' : '⚙️ Marcar quién es del Staff') + '</button>';
       return h;
     }
 
