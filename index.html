@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -468,6 +468,43 @@
     .capsule-btn.cap-card.day-sug .cap-s { color: #ffd60a; font-weight: 800; }
     .capsule-btn.cap-card.day-sug .cap-s::before { content: '👉 Te toca hoy · '; }
     .capsule-btn.cap-card.day-sug.day-late .cap-s::before { content: '👉 Pendiente de esta semana · '; }
+    .dx-card { background: #101010; border: 1px solid #2c2c2c; border-radius: 12px; padding: 12px; margin-top: 14px; }
+    .dx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .dx-ttl { font-weight: 900; color: var(--primary); }
+    .dx-sub { font-size: .78rem; font-weight: 800; color: #e8ecf2; }
+    .dx-note { font-size: .74rem; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+    .lg-next { display: flex; gap: 12px; align-items: center; background: #151b27; border: 1px solid #2f3d59; border-radius: 12px; padding: 12px; }
+    .lg-next-ic { font-size: 2rem; line-height: 1; }
+    .lg-next-k { font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .lg-next-t { font-weight: 900; color: #fff; font-size: 1rem; }
+    .lg-bar { height: 10px; background: #262626; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
+    .lg-bar div { height: 100%; background: #ffd166; border-radius: 6px; }
+    .lg-next-x { font-size: .76rem; color: #cfd6e6; }
+    .lg-all { text-align: center; font-weight: 900; color: #06d6a0; padding: 8px 0; }
+    .lg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .lg-badge { text-align: center; background: #161616; border: 1px solid #2c2c2c; border-radius: 10px; padding: 8px 3px; }
+    .lg-badge .lg-ic { font-size: 1.6rem; filter: grayscale(1); opacity: .35; }
+    .lg-badge .lg-t { font-size: .68rem; font-weight: 800; color: #9aa1ad; line-height: 1.25; margin-top: 3px; }
+    .lg-badge .lg-s { font-size: .62rem; color: #7c828d; margin-top: 2px; }
+    .lg-badge.on { background: #13241e; border-color: #06d6a0; }
+    .lg-badge.on .lg-ic { filter: none; opacity: 1; }
+    .lg-badge.on .lg-t { color: #fff; }
+    .lg-badge.on .lg-s { color: #06d6a0; font-weight: 800; }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #fff; font-size: .9rem; }
+    .cal-nav button { width: 40px; height: 34px; border-radius: 8px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
+    .cal-nav button:disabled { opacity: .3; cursor: default; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; justify-items: center; align-items: center; max-width: 380px; margin: 0 auto; }
+    .cal-h { font-size: .66rem; font-weight: 800; color: var(--muted); }
+    .cal-grid .cal-d { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid transparent; background: transparent; color: #cfd3da; font-family: inherit; font-size: .8rem; padding: 0; margin: 0; }
+    .cal-grid button.cal-d { cursor: pointer; font-weight: 900; }
+    .cal-grid .cal-d.app { background: #06d6a0; color: #04251c; }
+    .cal-grid .cal-d.gym { border-color: #06d6a0; color: #06d6a0; }
+    .cal-grid .cal-d.hoy { box-shadow: 0 0 0 2px #fff; }
+    .cal-grid .cal-d.fut { color: #565b64; }
+    .cal-leg { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: .72rem; color: #cfd3da; }
+    .cal-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #06d6a0; vertical-align: -2px; }
+    .cal-leg i.app { background: #06d6a0; }
+    .sil-panel { margin-bottom: 8px; }
     .wd-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .wd-row label { margin: 0; font-size: .78rem; font-weight: 800; color: var(--muted); text-transform: none; }
     .wd-row select { width: auto; min-width: 170px; margin: 0; padding: 7px 10px; font-size: .85rem; }
@@ -1534,6 +1571,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         <div style="width:50px;"></div>
       </div>
       <div id="ath_month_box"></div>
+      <div id="ath_logros_box"></div>
+      <div id="ath_cal_box"></div>
       <div class="metrics-grid" id="ath_metricsGrid"></div>
       <div id="ath_medBody"></div>
       <div id="ath_asist_box"></div>
@@ -2420,7 +2459,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           (prev ? '<div class="med-delta">' + deltaText(cur.n - prev.n, f.unit) + ' <span>vs ' + fmtDateShort(prev.d) + '</span></div>' : '') +
           (cur.d !== lastDate ? '<div class="med-delta"><span>medido el ' + fmtDateShort(cur.d) + '</span></div>' : '') + '</div>';
       }).join('');
-      body.innerHTML = '<div class="med-h">Última medición · ' + fmtDate(lastDate) + '</div><div class="metrics-grid">' + cards + '</div>' +
+      body.innerHTML = silHtml(entries) + '<div class="med-h">Última medición · ' + fmtDate(lastDate) + '</div><div class="metrics-grid">' + cards + '</div>' +
         last3Html(entries, keys) + '<div class="med-h">Evolución</div><div id="med_chart_box">' + medChartBlock(entries, athMedKey, 'selectMedMetric') + '</div>' +
         '<div class="med-h">Historial de mediciones</div>' + medTableHtml(entries, coachMeasureOn() ? 'cv' : 'athlete') +
         '<div class="med-sum">● = medición del coach &nbsp; 👤 = medición que anotó ' + (isCoachView() ? 'el cliente' : 'tú') + '</div>';
@@ -7640,6 +7679,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-11-29-logros', title: '🏅 Logros, calendario y tu cuerpo', text: 'En «Datos y asistencia» ahora ves un calendario con los días que entrenaste, tus insignias con el «Próximo logro» y una silueta con tus medidas y cuánto cambiaron.' },
       { id: '2026-11-29-dias', title: '📅 Tus entrenos con día fijo', text: 'Si tu coach le puso día a cada entreno, la tarjeta lo dice («Lunes · Entreno 1») y la app te marca el de hoy. Si se te pasó uno, te lo recuerda como «Pendiente de esta semana».' },
       { id: '2026-11-29-animaciones', title: '🎞 Mira cómo se mueve cada ejercicio', text: 'Muchos ejercicios ahora tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande. «Ver demostración» sigue igual, con el video.' },
       { id: '2026-11-28-pregunta-ventana', title: '💭 La pregunta del día te recibe al entrar', text: 'Ahora la pregunta del día sale en una ventana cuando abres la app. Respóndela con un toque, o toca «Ahora no» y contéstala más tarde desde el inicio.' },
@@ -10636,6 +10676,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Al llegar sesiones nuevas desde la hoja, la pantalla principal (panel de la semana y día sugerido) se actualiza con los números correctos
     // Panel «Tu semana» en la pantalla principal del cliente: días de la semana (verde = fue al gym o entrenó en la app) + días de su rutina con ✓ los que ya hizo
     function athWeekPanel() {
+      try { logrosCapPaint(); } catch (e) {}
       var box = document.getElementById('ath_weekPanel'); if (!box) return;
       var st = athleteActiveState; if (!st) { box.style.display = 'none'; return; }
       var wr = weekRange(0), today = todayIso(), gym = {}, app = {}, best = null;
@@ -15127,7 +15168,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var hm = document.getElementById('ath_modal_historial');
         if (added && hm && hm.classList.contains('active')) renderHistorial();
         if (added) wkHomeRefresh();
-        try { var mm = document.getElementById('ath_modal_medidas'); if (added && mm && mm.classList.contains('active')) renderAthleteMeasures(); } catch (e) {}
+        try { var mm = document.getElementById('ath_modal_medidas'); if (added && mm && mm.classList.contains('active')) { renderAthleteMeasures(); datosExtraPaint(); } } catch (e) {}
         coachSummaryRefresh();
         try { pregPaint(); } catch (e) {}
         if (up) flushPending();
@@ -16577,7 +16618,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // ================= MENSAJE MENSUAL DE ASISTENCIA =================
     // Al empezar el mes cada cliente ve cuánto vino el mes pasado frente a lo que pedía su rutina. Las asistencias salen del Excel de accesos
     // (Recepción) y las copia el coach, sola, al abrir «Mis clientes»; viajan en el registro de anuncios con el nombre cifrado (sin nombres a la vista).
-    var ASIST_DONE = '', ASIST_SEEN_KEY = 'benessere_asist_seen', ASIST_CUR = null, ASIST_W = null;
+    var ASIST_DONE = '', ASIST_SEEN_KEY = 'benessere_asist_seen', ASIST_CUR = null, ASIST_W = null, ASIST_W_NS = '';
     function asistHash(name) { var t = normName(name), h = 5381; for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
     function asistPrevMonth(todayStr) { var y = +todayStr.slice(0, 4), m = +todayStr.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + pad2(m); }
     function asistLastDay(ym) { return ym + '-' + pad2(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate()); }
@@ -16763,7 +16804,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function asistClientCheck(s) {
       if (!s || !athleteActiveState) return;
       var he = asistEntry(s[asistHash(athleteActiveState.clientName || '')]);
-      if (he.w) { ASIST_W = he.w; try { localStorage.setItem(tk('asist_w'), JSON.stringify(he.w)); } catch (x) {} try { asistBoxPaint(); } catch (x2) {} }
+      ASIST_W = he.w || null; ASIST_W_NS = TRK_NS;   // sin esto, al cambiar de cliente podían quedar las semanas del anterior
+      if (he.w) { try { localStorage.setItem(tk('asist_w'), JSON.stringify(he.w)); } catch (x) {} try { asistBoxPaint(); datosExtraPaint(); logrosCapPaint(); } catch (x2) {} }
       var e = he.m;
       if (!isCoachView() && e && e.length >= 3 && e[0] === asistPrevMonth(todayIso()) && e[2] > 0) ASIST_CUR = e;
       setTimeout(function() { try { wkMondayCheck(); } catch (x) {} }, 1500);
@@ -16831,7 +16873,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     // Asistencia por semana: lo guardado en la hoja (cliente y coach) + lo que el coach tiene cargado del Excel (semana en curso incluida)
     function asistWeeksFor(name, coach) {
-      var w = ASIST_W; if (!w) { try { w = JSON.parse(localStorage.getItem(tk('asist_w')) || 'null'); } catch (e) {} }
+      var w = ASIST_W_NS === TRK_NS ? ASIST_W : null; if (!w) { try { w = JSON.parse(localStorage.getItem(tk('asist_w')) || 'null'); } catch (e) {} }
       var m = asistWMap(w), part = '';
       if (coach) {
         try {
@@ -16886,6 +16928,155 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         (coach && weeks.some(function(x) { return x.partial; }) ? '<div style="font-size:0.7rem; color:var(--muted); margin-top:3px;">La última barra (punteada) es la semana en curso.</div>' : '') + '</div>';
       el.innerHTML = h;
     }
+    // ================= CALENDARIO, LOGROS Y SILUETA (29/11/2026) =================
+    // Días en que fue: entrenos y clases anotados en la app + entradas al gym (reporte). En «weeks» también cuentan los totales semanales guardados en la hoja.
+    function visitData() {
+      var st = athleteActiveState, dates = {}, weeks = {}, total = 0;
+      if (!st) return { dates: dates, weeks: weeks, total: 0 };
+      var today = todayIso(), gymW = {};
+      loadSessions().forEach(function(x) { if (x && x.k === 'gym' && Array.isArray(x.gd) && (!gymW[x.w] || String(x.at || '') > String(gymW[x.w].at || ''))) gymW[x.w] = x; });
+      Object.keys(gymW).forEach(function(w) { gymW[w].gd.forEach(function(d) { if (isIsoDate(d) && d <= today) dates[d] = 'gym'; }); });
+      if (isCoachView()) {
+        try {
+          if (!ATT.data) attLoad();
+          var mt = ATT.data ? attMatch({ key: normName(st.clientName), name: st.clientName }) : null;
+          if (mt && mt.p) (mt.p.d || []).concat(mt.p.x || []).forEach(function(d) { if (isIsoDate(d) && d <= today) dates[d] = 'gym'; });
+        } catch (e) {}
+      }
+      loadWorkouts().forEach(function(w) { var d = sessDateIso(w); if (isIsoDate(d) && d <= today) dates[d] = 'app'; });
+      Object.keys(dates).forEach(function(d) { var m = attWeekOf(d).from; weeks[m] = (weeks[m] || 0) + 1; });
+      var wk = null; try { wk = JSON.parse(localStorage.getItem(tk('asist_w')) || 'null'); } catch (e) {}
+      var wm = asistWMap(wk);
+      Object.keys(wm).forEach(function(k) { var m = attWeekOf(k).from; if (m <= today && wm[k] > (weeks[m] || 0)) weeks[m] = Math.min(7, wm[k]); });
+      Object.keys(weeks).forEach(function(m) { total += weeks[m]; });
+      return { dates: dates, weeks: weeks, total: total };
+    }
+    var LOGROS = [
+      { k: 'v1', ic: '🌱', t: 'Primer día', n: 1 },
+      { k: 'semana', ic: '⭐', t: 'Semana perfecta' },
+      { k: 'v25', ic: '🔥', t: '25 visitas', n: 25 },
+      { k: 'v100', ic: '🏆', t: '100 visitas', n: 100 }
+    ];
+    function logrosKey() { return 'benessere_logros_' + normName(athleteActiveState ? athleteActiveState.clientName : ''); }
+    function logrosCalc() {
+      var st = athleteActiveState; if (!st || !st.routineDays) return null;
+      var v = visitData(), goal = Math.min(7, st.routineDays.filter(function(d) { return !d.rest; }).length), coach = isCoachView();
+      var perfect = goal ? Object.keys(v.weeks).filter(function(m) { return v.weeks[m] >= goal; }).length : 0;
+      var cur = v.weeks[attWeekOf(todayIso()).from] || 0, saved = {}, changed = false;
+      if (!coach) { try { saved = JSON.parse(localStorage.getItem(logrosKey()) || '{}') || {}; } catch (e) { saved = {}; } }
+      var list = LOGROS.filter(function(l) { return l.k !== 'semana' || goal; }).map(function(l) {
+        var sem = l.k === 'semana', need = sem ? goal : l.n, have = Math.min(need, sem ? cur : v.total), ok = !!saved[l.k] || (sem ? perfect > 0 : v.total >= l.n);
+        if (ok && !saved[l.k]) { saved[l.k] = 1; changed = true; }
+        var falta = need - have, tx = l.k === 'v1' ? 'Anota tu primer entreno y es tuyo.' :
+          sem ? 'Esta semana llevas ' + have + ' de ' + need + (need === 1 ? ' día.' : ' días.') :
+          have + ' de ' + need + ' visitas · te ' + (falta === 1 ? 'falta 1.' : 'faltan ' + falta + '.');
+        return { k: l.k, ic: l.ic, t: l.t, ok: ok, have: have, need: need, tx: tx };
+      });
+      if (changed && !coach) { try { localStorage.setItem(logrosKey(), JSON.stringify(saved)); } catch (e) {} }
+      var next = null;   // el que está más cerca de lograrse (si empatan, el primero de la lista)
+      list.forEach(function(l) { if (!l.ok && (!next || l.have / l.need > next.have / next.need)) next = l; });
+      return { list: list, next: next, total: v.total, perfect: perfect, goal: goal };
+    }
+    function logrosPaint() {
+      var el = document.getElementById('ath_logros_box'); if (!el) return;
+      var r = logrosCalc(); if (!r) { el.innerHTML = ''; return; }
+      var coach = isCoachView(), n = r.next;
+      var h = '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">🏅 ' + (coach ? 'Logros' : 'Mis logros') + '</span><span class="dx-sub">' + (r.total === 1 ? '1 visita' : r.total + ' visitas') + '</span></div>';
+      if (n) h += '<div class="lg-next"><div class="lg-next-ic">' + n.ic + '</div><div style="flex:1; min-width:0;"><div class="lg-next-k">Próximo logro</div><div class="lg-next-t">' + n.t + '</div>' +
+        '<div class="lg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + n.need + '" aria-valuenow="' + n.have + '"><div style="width:' + Math.round(n.have / n.need * 100) + '%;"></div></div>' +
+        '<div class="lg-next-x">' + (coach ? n.tx.replace('Anota tu primer entreno y es tuyo.', 'Aún no tiene visitas anotadas.').replace('llevas', 'lleva').replace('· te falta', '· le falta') : n.tx) + '</div></div></div>';
+      else h += '<div class="lg-all">🎉 ¡' + (coach ? 'Tiene' : 'Tienes') + ' todos los logros!</div>';
+      h += '<div class="lg-grid">' + r.list.map(function(l) {
+        var extra = l.k === 'semana' && r.perfect > 1 ? ' ×' + r.perfect : '';
+        return '<div class="lg-badge' + (l.ok ? ' on' : '') + '"><div class="lg-ic">' + l.ic + '</div><div class="lg-t">' + l.t + '</div><div class="lg-s">' + (l.ok ? '✓ Logrado' + extra : 'Por lograr') + '</div></div>';
+      }).join('') + '</div>' +
+        (r.goal ? '<div class="dx-note">Semana perfecta: venir en una semana (lunes a domingo) los ' + r.goal + (r.goal === 1 ? ' día' : ' días') + ' de ' + (coach ? 'su' : 'tu') + ' rutina.</div>' : '') + '</div>';
+      el.innerHTML = h;
+    }
+    function logrosCapPaint() {   // la tarjeta «Datos y asistencia» del inicio anuncia el próximo logro
+      if (isCoachView()) return;
+      var el = document.querySelector('#ath_capsuleGroup .cap-card[onclick="openDatosTab()"] .cap-s'); if (!el) return;
+      var r = logrosCalc(), n = r && r.next;
+      el.textContent = (n && r.total) ? '🏅 Próximo logro: ' + n.t + ' (' + n.have + ' de ' + n.need + ')' : 'Cómo va tu mes, medidas y asistencia';
+    }
+    var CAL_YM = '';
+    function calMesTxt(ym) { var m = ATT_MESES[+ym.slice(5, 7) - 1]; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + ym.slice(0, 4); }
+    function calShift(ym, n) { var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1, 12); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+    function calMove(n) { CAL_YM = calShift(CAL_YM || todayIso().slice(0, 7), n); calPaint(); }
+    function calPaint() {
+      var el = document.getElementById('ath_cal_box'); if (!el) return;
+      if (!athleteActiveState) { el.innerHTML = ''; return; }
+      var v = visitData(), today = todayIso(), now = today.slice(0, 7), all = Object.keys(v.dates).sort();
+      var min = all.length ? all[0].slice(0, 7) : now; if (min > now) min = now;
+      if (!CAL_YM || CAL_YM > now) CAL_YM = now; if (CAL_YM < min) CAL_YM = min;
+      var ym = CAL_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
+      for (var i = 0; i < off; i++) cells += '<span></span>';
+      for (var d = 1; d <= nDays; d++) {
+        var iso = ym + '-' + pad2(d), k = v.dates[iso];
+        if (k) count++;
+        var cls = 'cal-d' + (k ? ' ' + k : '') + (iso === today ? ' hoy' : '') + (iso > today ? ' fut' : '');
+        cells += k ? '<button type="button" class="' + cls + '" onclick="calTap(\'' + iso + '\')" aria-label="' + d + ': fue al gym">' + d + '</button>' : '<span class="' + cls + '">' + d + '</span>';
+      }
+      el.innerHTML = '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">🗓️ Calendario</span><span class="dx-sub">' + (count === 1 ? '1 día' : count + ' días') + ' en el mes</span></div>' +
+        '<div class="cal-nav"><button type="button" aria-label="Mes anterior" onclick="calMove(-1)"' + (ym <= min ? ' disabled' : '') + '>‹</button><b>' + calMesTxt(ym) + '</b><button type="button" aria-label="Mes siguiente" onclick="calMove(1)"' + (ym >= now ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="cal-grid">' + cells + '</div>' +
+        '<div class="cal-leg"><span><i class="app"></i> Entreno o clase en la app</span><span><i class="gym"></i> Entrada al gym</span></div>' +
+        '<div id="cal_det" class="dx-note" aria-live="polite">' + (count ? 'Toca un día marcado para ver el detalle.' : 'Sin días anotados este mes.') + '</div>' +
+        '<div class="dx-note">Las entradas al gym aparecen cuando ' + (isCoachView() ? 'cargas' : 'tu coach carga') + ' el reporte de asistencia.</div></div>';
+    }
+    function calTap(iso) {
+      var el = document.getElementById('cal_det'); if (!el) return;
+      var txt = [];
+      loadWorkouts().forEach(function(w) {
+        if (sessDateIso(w) !== iso) return;
+        var min = Math.round((parseInt(w.dur, 10) || 0) / 60);
+        txt.push(String(w.day || 'Entreno') + (min ? ' · ' + min + ' min' : ''));
+      });
+      var d = new Date(iso + 'T12:00:00'), lbl = WD_NAMES[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' de ' + ATT_MESES[d.getMonth()];
+      el.innerHTML = '<b style="color:#fff;">' + escHtml(lbl) + ':</b> ' + (txt.length ? txt.map(escHtml).join(' · ') : 'entrada al gym');
+    }
+    function datosExtraPaint() { try { calPaint(); } catch (e) {} try { logrosPaint(); } catch (e) {} }
+    // Silueta del cuerpo: la última medida de cada zona y su cambio contra la anterior
+    var SIL_PARTS = [
+      { t: 'Pecho', side: 0, y: 100, ax: 150, ay: 108, keys: [['m_pecho', '']] },
+      { t: 'Cintura', side: 0, y: 172, ax: 157, ay: 170, keys: [['m_cintura1', '1:'], ['m_cintura2', '2:']] },
+      { t: 'Muslo', side: 0, y: 268, ax: 150, ay: 264, keys: [['m_muslo_der', 'D'], ['m_muslo_izq', 'I']] },
+      { t: 'Brazo', side: 1, y: 118, ax: 232, ay: 124, keys: [['m_brazo_der', 'D'], ['m_brazo_izq', 'I']] },
+      { t: 'Cadera', side: 1, y: 210, ax: 213, ay: 208, keys: [['m_cadera', '']] },
+      { t: 'Pantorrilla', side: 1, y: 342, ax: 209, ay: 340, keys: [['m_pant_der', 'D'], ['m_pant_izq', 'I']] }
+    ];
+    function silHtml(entries) {
+      var labels = '', lines = '', last = '', any = false, cmp = false;
+      SIL_PARTS.forEach(function(p) {
+        var rows = [];
+        p.keys.forEach(function(k) {
+          var sr = medSeries(entries, k[0]); if (!sr.length) return;
+          var c = sr[sr.length - 1], pv = sr.length > 1 ? sr[sr.length - 2] : null, df = pv ? Math.round((c.n - pv.n) * 10) / 10 : null;
+          if (c.d > last) last = c.d; if (pv) cmp = true;
+          rows.push('<tspan style="fill:#ffffff; font-weight:800;">' + (k[1] ? k[1] + ' ' : '') + fmtNum(c.n) + '</tspan>' +
+            (df === null ? '' : '<tspan dx="6" style="fill:' + (df > 0 ? '#00e5ff' : (df < 0 ? '#ff9f1c' : '#8a93a3')) + '; font-weight:800; font-size:11.5px;">' + (df > 0 ? '▲' + fmtNum(df) : (df < 0 ? '▼' + fmtNum(-df) : '=')) + '</tspan>'));
+        });
+        if (!rows.length) return;
+        any = true;
+        var x = p.side ? 262 : 4, top = p.y - (rows.length > 1 ? 14 : 6);
+        labels += '<text x="' + x + '" y="' + top + '" style="fill:#a3adbd; font-size:11.5px; font-weight:700;">' + p.t + '</text>' +
+          rows.map(function(r, i) { return '<text x="' + x + '" y="' + (top + 17 + i * 16) + '" style="font-size:13.5px;">' + r + '</text>'; }).join('');
+        lines += '<path d="M' + (p.side ? 258 : 104) + ' ' + p.y + ' L' + p.ax + ' ' + p.ay + '" style="stroke:#55637c; stroke-width:1; fill:none;"/><circle cx="' + p.ax + '" cy="' + p.ay + '" r="3" style="fill:#00e5ff;"/>';
+      });
+      if (!any) return '';
+      var arm = 'M133 84 Q121 91 120 113 L113 168 L108 224 Q106 236 114 237 Q121 238 123 229 L132 173 L143 120 Z';
+      var leg = 'M147 231 L178.5 234 L176 298 L171 328 Q176 348 170 372 L166 402 Q170 413 160 415 L147 415 Q144 409 151 401 L151 372 Q143 346 151 322 L147 296 Q141 262 147 231 Z';
+      var body = '<g style="fill:#232c3d; stroke:#55688a; stroke-width:1.4; stroke-linejoin:round;">' +
+        '<circle cx="180" cy="38" r="22"/><path d="M171 58 L171 74 L189 74 L189 58"/>' +
+        '<path d="M150 73 Q180 69 210 73 Q224 76 228 86 Q222 110 214 128 L208 170 Q209 188 215 204 Q219 222 213 234 L180 238 L147 234 Q141 222 145 204 Q151 188 152 170 L146 128 Q138 110 132 86 Q136 76 150 73 Z"/>' +
+        '<path d="' + arm + '"/><path d="' + arm + '" transform="matrix(-1,0,0,1,360,0)"/>' +
+        '<path d="' + leg + '"/><path d="' + leg + '" transform="matrix(-1,0,0,1,360,0)"/></g>';
+      var bands = '<g style="stroke:#00e5ff; stroke-width:1.2; stroke-dasharray:3 3; fill:none; opacity:.75;"><path d="M142 108 Q180 117 218 108"/><path d="M152 170 Q180 177 208 170"/><path d="M145 208 Q180 217 215 208"/>' +
+        '<path d="M221 121 Q229 127 240 123"/><path d="M145 264 Q161 271 177 264"/><path d="M188 340 Q199 347 211 340"/></g>';
+      return '<div class="med-h">' + (isCoachView() ? 'Cuerpo y medidas' : 'Tu cuerpo') + '</div><div class="med-panel sil-panel"><svg viewBox="0 0 360 424" role="img" aria-label="Silueta con las medidas del cuerpo" style="display:block; width:100%; max-width:420px; height:auto; margin:0 auto;">' +
+        body + bands + lines + labels + '</svg><div class="dx-note" style="text-align:center;">Medidas en cm · última: ' + fmtDate(last) + (cmp ? '<br>Cambio contra la medición anterior: <span style="color:#00e5ff;">▲ subió</span> · <span style="color:#ff9f1c;">▼ bajó</span>' : '') + '</div></div>';
+    }
     // «Cómo va tu mes»: visitas del mes en curso (gym + entrenos y clases hechos en la app) frente a lo programado
     function monthNowPaint() {
       var el = document.getElementById('ath_month_box'); if (!el) return;
@@ -16911,10 +17102,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function openDatosTab() {
       try { monthNowPaint(); } catch (e) {}
       try { asistBoxPaint(); } catch (e) {}
+      CAL_YM = ''; datosExtraPaint();
       try { nucPaintClient(); } catch (e) {}
       try { contactBoxPaint(); } catch (e) {}
       openModal('ath_modal_medidas');
-      if (isCoachView()) setTimeout(function() { try { contactBoxPaint(); asistBoxPaint(); nucPaintClient(); } catch (e) {} }, 2500);   // el historial del cliente baja en segundo plano
+      if (isCoachView()) setTimeout(function() { try { contactBoxPaint(); asistBoxPaint(); datosExtraPaint(); nucPaintClient(); } catch (e) {} }, 2500);   // el historial del cliente baja en segundo plano
     }
     function coachOpenDatos(id, medir) {   // medir: abre de una vez el formulario «Agregar una medición» con la fecha de hoy
       if (!COACH) { showToastTop('Entra primero a "Mis clientes" con tu PIN.'); return; }
@@ -16988,7 +17180,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (isIsoDate(st.startDate) && st.startDate > ws) return null;   // la rutina empezó después: no hay una semana completa que evaluar
       var rEnd = routineEndIso(st); if (rEnd && rEnd < we) return null;
       var days = {}, known = false, w = null;
-      try { w = ASIST_W || JSON.parse(localStorage.getItem(tk('asist_w')) || 'null'); } catch (e) {}
+      try { w = (ASIST_W_NS === TRK_NS && ASIST_W) || JSON.parse(localStorage.getItem(tk('asist_w')) || 'null'); } catch (e) {}
       var wm = asistWMap(w), fromSheet = wm[ws] != null ? wm[ws] : null;
       var cdays = {};
       try { loadWorkouts().forEach(function(x) { var d = sessDateIso(x); if (d && d >= ws && d <= we) { if (x.cls) cdays[d] = 1; else days[d] = 1; } }); } catch (e) {}
@@ -18362,7 +18554,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openRestDays"]', t: 'Días de descanso', x: 'Una sola tarjeta para todos tus descansos: ahí encuentras tu nutrición y recomendaciones de recuperación. Si hoy toca descanso, te lo avisa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openClasesTab"]', t: 'Clases', x: 'La clase de hoy, las anteriores y los retos, con cronómetro guiado. Al terminar una clase, queda anotada en tu mes con sus calorías estimadas.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openHistorialModal"]', t: 'Historial de Cargas', x: 'Los pesos y marcas de tus entrenos anteriores, para que sepas cuánto levantaste la última vez y puedas superarlo.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado.' },
       { sel: '#ath_upd_btn', t: 'Actualizar', x: 'Si tu coach cambió algo y no lo ves, toca aquí para traer lo más nuevo.' },
       { sel: '#ath_install_btn', t: 'Instalar la app', x: 'Deja el ícono de Benessere en tu pantalla de inicio para abrirla con un toque, como cualquier app.' },
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra tu sesión en este dispositivo.' },
@@ -18385,7 +18577,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales, al volver tocas «Continuar» y sigues donde ibas.' },
       { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
       { t: 'Al terminar', x: 'Tu entreno se guarda solo. Solo te preguntamos cómo te sentiste, para que tu coach lo sepa.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas y cuántas veces has venido este mes.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, tu calendario de asistencia y tu próximo logro.' },
       { t: '¡Listo!', x: 'Puedes volver a ver esta explicación cuando quieras con «📖 Cómo usar la app».' }
     ];
     var MAN = { i: 0, list: [] };
