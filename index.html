@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-30-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-30-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -731,6 +731,44 @@
     .anim-rv-t { flex: 1; min-width: 0; font-size: .85rem; color: #fff; }
     .anim-rv-t small { display: block; color: var(--muted); margin: 3px 0 8px; }
     .anim-rv-t .anim-b { margin-right: 6px; }
+    .lib-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .lib-tab { flex: 1; background: #101010; color: #bbb; border: 1px solid #333; border-radius: 10px; padding: 11px 6px; font-size: .86rem; font-weight: 900; cursor: pointer; }
+    .lib-tab.active { background: var(--primary); border-color: var(--primary); color: #000; }
+    .lib-list { max-height: 46vh; overflow-y: auto; margin-bottom: 10px; }
+    .lib-row { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #2a2a2a; border-radius: 10px; padding: 9px; margin-bottom: 8px; }
+    .lib-row .pick-thumb { flex: 0 0 auto; }
+    .lib-anim-v { flex: 0 0 84px; width: 84px; height: 84px; padding: 0; background: #fff; border: 0; border-radius: 8px; overflow: hidden; cursor: pointer; }
+    .lib-txt { flex: 1; min-width: 0; }
+    .lib-name { font-weight: 800; font-size: .85rem; color: #fff; overflow-wrap: anywhere; }
+    .lib-sub { font-size: .72rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+    .lib-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .lib-btns .anim-b { padding: 7px 10px; }
+    .anim-b.del { border-color: #ff6b6b; color: #ff8a80; }
+    .lib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .lib-chips .anim-b.active { background: var(--primary); border-color: var(--primary); color: #000; }
+    .lib-more { width: 100%; }
+    .lib-row.rev { border-color: #06d6a0; }
+    .rec-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .rec-tab { flex: 1; background: transparent; border: 1px solid var(--border); color: #bbb; border-radius: 10px; padding: 10px 6px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .rec-tab.on { background: var(--primary); border-color: var(--primary); color: #000; }
+    .rec-best-info { border-radius: 10px; padding: 9px 10px; font-size: 0.8rem; margin-bottom: 8px; line-height: 1.45; }
+    .rec-best-info.ok { background: #102418; border: 1px solid #1f6b3b; }
+    .rec-best-info.warn { background: #3a2a10; border: 1px solid #8a6d1a; }
+    .rec-best-load { display: block; margin-top: 8px; text-align: center; border: 1px dashed var(--primary); color: var(--primary); border-radius: 10px; padding: 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    .rec-best-rule { font-size: 0.72rem; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+    .rec-best-h { font-size: 0.92rem; font-weight: 900; margin: 14px 0 6px; }
+    .rec-best-row { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
+    .rec-best-row.top { border-color: #06d6a0; }
+    .rec-best-pos { width: 30px; flex-shrink: 0; text-align: center; font-weight: 900; font-size: 0.9rem; color: var(--primary); }
+    .rec-best-row.top .rec-best-pos { font-size: 1.35rem; }
+    .rec-best-txt { flex: 1; min-width: 0; }
+    .rec-best-name { font-weight: 800; color: #fff; font-size: 0.88rem; }
+    .rec-best-sub { font-size: 0.74rem; color: var(--muted); margin-top: 1px; }
+    .rec-best-out { flex-shrink: 0; width: 32px; height: 32px; background: transparent; border: 1px solid #555; color: #999; border-radius: 8px; cursor: pointer; }
+    .rec-best-in { background: transparent; border: 1px solid #555; color: #bbb; border-radius: 999px; padding: 6px 10px; font-size: 0.72rem; cursor: pointer; }
+    .lib-check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: #06d6a0; color: #000; font-size: .78rem; font-weight: 900; vertical-align: -4px; }
+    .anim-b.rv.on { background: #06d6a0; border-color: #06d6a0; color: #000; }
+    .lib-empty { font-size: .85rem; color: var(--muted); text-align: center; padding: 20px 6px; line-height: 1.5; }
     .ex-target { font-size: 0.85rem; color: var(--primary); margin-top: 2px; }
     .ex-notes { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .btn-yt-demo { display: inline-block; background: #121212; border: 1px solid #e50914; color: #fff; text-decoration: none; font-size: 0.75rem; font-weight: 800; padding: 5px 12px; border-radius: 6px; margin-top: 4px; }
@@ -1270,13 +1308,13 @@
 
       <section class="section-box">
         <div class="section-title">
-          🎥 Biblioteca de Videos
+          🎥 Biblioteca de videos y animaciones
           <span class="badge">Se arma sola</span>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px; line-height:1.5;">
           Cada vez que pones un link de YouTube en un ejercicio, queda guardado aquí automáticamente con su nombre — sin que tengas que hacer nada extra. Es tu catálogo propio de "qué video va con qué ejercicio", reutilizable entre rutinas.
         </p>
-        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos</button>
+        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos y animaciones</button>
         <button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="reviewVideos()">🔎 Revisar videos (¿se pueden incrustar?)</button>
       </section>
 
@@ -1776,23 +1814,36 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     </div>
   </div>
 
-  <!-- ================= VENTANA: BIBLIOTECA DE VIDEOS ================= -->
+  <!-- ================= VENTANA: BIBLIOTECA DE VIDEOS Y ANIMACIONES ================= -->
   <div id="modal_video_library" class="modal-overlay">
-    <div class="modal-inner">
-      <div style="font-weight:800; color:var(--primary); font-size:1.05rem; margin-bottom:10px;">🎥 Biblioteca de videos</div>
-      <input type="text" id="videoLibSearch" class="pick-search" placeholder="Buscar ejercicio..." oninput="renderVideoLibrary()" style="margin-bottom:10px;">
-      <div id="videoLibBody" style="max-height:340px; overflow-y:auto; margin-bottom:10px;"></div>
-      <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="downloadVideoLibrary()">⬇️ Exportar</button>
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('videoLibFileInput').click()">📤 Importar</button>
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="vidLibSync(true)">🔄 Sincronizar</button>
+    <div class="modal-inner" style="max-width:560px; max-height:92vh;">
+      <div style="font-weight:800; color:var(--primary); font-size:1.05rem; margin-bottom:10px;">🎥 Biblioteca de videos y animaciones</div>
+      <div class="lib-tabs" role="tablist">
+        <button type="button" role="tab" id="libTabVid" class="lib-tab active" onclick="libTab('vid')">🎥 Videos</button>
+        <button type="button" role="tab" id="libTabAnim" class="lib-tab" onclick="libTab('anim')">🎞 Animaciones</button>
       </div>
-      <div id="videoLibStatus" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px; line-height:1.4;"></div>
-      <input type="file" id="videoLibFileInput" accept=".json" style="display:none;" onchange="loadVideoLibraryFromFile(this)">
+      <div id="libPaneVid">
+        <input type="text" id="videoLibSearch" class="pick-search" placeholder="Buscar ejercicio..." oninput="VLIB_MAX = LIB_PAGE_VID; renderVideoLibrary()" style="margin-bottom:10px;">
+        <div id="videoLibFilters" class="lib-chips"></div>
+        <div id="videoLibBody" class="lib-list"></div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="downloadVideoLibrary()">⬇️ Exportar</button>
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('videoLibFileInput').click()">📤 Importar</button>
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="vidLibSync(true)">🔄 Sincronizar</button>
+        </div>
+        <div id="videoLibStatus" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px; line-height:1.4;"></div>
+        <input type="file" id="videoLibFileInput" accept=".json" style="display:none;" onchange="loadVideoLibraryFromFile(this)">
+      </div>
+      <div id="libPaneAnim" style="display:none;">
+        <input type="text" id="animLibSearch" class="pick-search" placeholder="Buscar ejercicio o animación..." oninput="ALIB.max = LIB_PAGE_ANIM; animLibRender()" style="margin-bottom:8px;">
+        <div id="animLibFilters" class="lib-chips"></div>
+        <div id="animLibBody" class="lib-list"></div>
+        <div id="animLibStatus" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px; line-height:1.4;"></div>
+        <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="animLibLoad(true)">🔄 Actualizar lista</button>
+      </div>
       <button type="button" class="btn btn-secondary" style="width:100%;" onclick="closeModal('modal_video_library')">Cerrar</button>
     </div>
   </div>
-
 
   <!-- ================= SELECTOR DE EJERCICIOS DEL INVENTARIO ================= -->
   <div id="modal_pick_ex" class="modal-overlay">
@@ -2774,12 +2825,24 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       } catch (e) {}
     }
 
+    var LIB_PAGE_VID = 60, LIB_PAGE_ANIM = 30, VLIB_MAX = 60, VLIB_FILTER = 'all';
     function openVideoLibrary() {
       var s = document.getElementById('videoLibSearch');
       if (s) s.value = '';
+      var sa = document.getElementById('animLibSearch');
+      if (sa) sa.value = '';
+      VLIB_MAX = LIB_PAGE_VID; VLIB_FILTER = 'all'; ALIB.max = LIB_PAGE_ANIM; ALIB.filter = 'all'; ALIB.loaded = false;
+      libTab('vid');
       renderVideoLibrary();
       openModal('modal_video_library');
       vidLibSync(true);
+    }
+    function libTab(t) {
+      var anim = t === 'anim';
+      document.getElementById('libPaneVid').style.display = anim ? 'none' : '';
+      document.getElementById('libPaneAnim').style.display = anim ? '' : 'none';
+      [['libTabVid', !anim], ['libTabAnim', anim]].forEach(function(x) { var el = document.getElementById(x[0]); el.classList.toggle('active', x[1]); el.setAttribute('aria-selected', x[1] ? 'true' : 'false'); });
+      if (anim) { if (ALIB.loaded) animLibRender(); else animLibLoad(false); }
     }
     function renderVideoLibrary() {
       var body = document.getElementById('videoLibBody');
@@ -2788,26 +2851,255 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var query = (searchEl ? searchEl.value : '').trim().toLowerCase();
       var lib = getVideoLibrary();
       var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
+      var tab = document.getElementById('libTabVid'); if (tab) tab.innerText = '🎥 Videos (' + names.length + ')';
+      var rv = revGet(), isRev = function(n) { return revIs(rv, 'v', n, vidKey(lib[n])); };
+      var total = names.length, done = names.filter(isRev).length, chips = document.getElementById('videoLibFilters');
+      if (chips) chips.innerHTML = [['all', 'Todos', total], ['sin', 'Sin revisar', total - done], ['rev', '✅ Revisados', done]].map(function(f) {
+        return '<button type="button" class="anim-b' + (VLIB_FILTER === f[0] ? ' active' : '') + '" onclick="libVideoFilter(\'' + f[0] + '\')">' + f[1] + ' (' + f[2] + ')</button>';
+      }).join('');
+      if (VLIB_FILTER !== 'all') names = names.filter(function(n) { return isRev(n) === (VLIB_FILTER === 'rev'); });
       if (query) names = vsSearch(names, query).names;
 
       if (names.length === 0) {
-        body.innerHTML = '<p style="font-size:0.85rem; color:var(--muted); text-align:center; padding:20px 0;">' +
-          (Object.keys(lib).length === 0 ? 'Todavía no hay videos guardados. Se van agregando solos a medida que pones links de YouTube en los ejercicios.' : 'Sin resultados para "' + escHtml(query) + '".') +
-          '</p>';
+        body.innerHTML = '<div class="lib-empty">' +
+          (Object.keys(lib).length === 0 ? 'Todavía no hay videos guardados. Se van agregando solos a medida que pones links de YouTube en los ejercicios.' : (query ? 'Sin resultados para "' + escHtml(query) + '".' : (VLIB_FILTER === 'sin' ? '🎉 Ya revisaste todos.' : 'Todavía no has marcado ninguno como revisado.'))) +
+          '</div>';
         return;
       }
-      var html = '<div style="display:flex; flex-direction:column; gap:8px;">';
-      names.forEach(function(n) {
-        html += '<div style="border:1px solid #2a2a2a; border-radius:8px; padding:10px;">' +
-          '<div style="font-weight:700; font-size:0.85rem; margin-bottom:4px;">' + escHtml(n) + '</div>' +
-          '<div style="display:flex; gap:8px; align-items:center;">' +
-            '<a href="' + escHtml(lib[n]) + '" target="_blank" rel="noopener" style="flex:1; font-size:0.72rem; color:var(--primary); word-break:break-all;">' + escHtml(lib[n]) + '</a>' +
-            '<button type="button" style="background:transparent; border:none; color:#aaa; cursor:pointer; font-size:0.9rem; flex-shrink:0;" onclick="pickVideoDelete(' + jsArg(n) + ',' + jsArg(lib[n]) + ')" title="Eliminar este video">🗑️</button>' +
-          '</div>' +
-        '</div>';
-      });
-      html += '</div>';
+      var top = body.scrollTop;
+      var html = names.slice(0, VLIB_MAX).map(function(n) {
+        var args = jsArg(n) + ',' + jsArg(lib[n]), ok = isRev(n);
+        return '<div class="lib-row' + (ok ? ' rev' : '') + '">' + pickThumb(lib[n]) + '<div class="lib-txt"><div class="lib-name">' + (ok ? '<span class="lib-check" title="Revisado">✓</span>' : '') + escHtml(n) + '</div>' +
+          '<div class="lib-btns">' +
+            '<button type="button" class="anim-b ok" onclick="libVideoTest(' + args + ')">▶ Probar</button>' +
+            '<button type="button" class="anim-b rv' + (ok ? ' on' : '') + '" aria-pressed="' + ok + '" onclick="libVideoReview(' + jsArg(n) + ')">' + (ok ? '✓ Revisado' : 'Marcar revisado') + '</button>' +
+            '<button type="button" class="anim-b" onclick="libVideoRename(' + jsArg(n) + ')">✏️ Editar nombre</button>' +
+            '<button type="button" class="anim-b del" onclick="pickVideoDelete(' + args + ')">🗑️ Eliminar</button>' +
+          '</div></div></div>';
+      }).join('');
+      if (names.length > VLIB_MAX) html += '<button type="button" class="btn btn-secondary lib-more" onclick="VLIB_MAX += LIB_PAGE_VID; renderVideoLibrary()">Mostrar más (' + (names.length - VLIB_MAX) + ')</button>';
       body.innerHTML = html;
+      body.scrollTop = top;
+    }
+    function libVideoFilter(f) { VLIB_FILTER = f; VLIB_MAX = LIB_PAGE_VID; document.getElementById('videoLibBody').scrollTop = 0; renderVideoLibrary(); }
+    // Pone el check verde; para quitarlo pide confirmación (así no se pierde por un toque sin querer)
+    async function libReviewToggle(kind, name, val) {
+      var on = revIs(revGet(), kind, name, val);
+      if (on && !(await appConfirm('¿Quitar la marca de revisado de «' + name + '»?', { okText: 'Quitar marca' }))) return;
+      revPut(kind, name, on ? '' : val);
+      renderVideoLibrary(); animLibRender();
+    }
+    function libVideoReview(name) { var link = getVideoLibrary()[name]; if (link) libReviewToggle('v', name, vidKey(link)); }
+    async function libVideoTest(name, link) {
+      link = String(link || '').trim();
+      if (!/^https?:\/\//i.test(link)) { await appAlert('Ese texto no parece un link válido (debe empezar con http:// o https://).'); return; }
+      DEMO_FIELD = '';
+      if (demoFloatOpen(link, true, false, name, false, name)) return;
+      window.open(link, '_blank', 'noopener');
+    }
+    // Ventanita para escribir el nombre corregido. Devuelve { name, also } o null (cancelar).
+    function libNameAsk(old, alsoLabel) {
+      return new Promise(function(resolve) {
+        var wrap = appModalBase('✏️ Editar nombre\n\nAhora: ' + old,
+          '<div style="display:flex; flex-direction:column; gap:10px; width:100%;">' +
+          '<input type="text" id="libname_in" class="pick-search" style="margin:0;" autocomplete="off" aria-label="Nombre nuevo">' +
+          (alsoLabel ? '<label style="display:flex; gap:8px; align-items:center; font-size:.8rem; color:#ddd;"><input type="checkbox" id="libname_also" checked style="width:18px; height:18px; flex:0 0 auto;">' + escHtml(alsoLabel) + '</label>' : '') +
+          '<div style="display:flex; gap:8px; justify-content:flex-end;"><button type="button" id="libname_no" class="anim-b" style="padding:9px 16px;">Cancelar</button><button type="button" id="libname_ok" class="anim-b ok" style="padding:9px 16px;">Guardar</button></div></div>');
+        wrap.id = 'libname_modal';
+        var inp = document.getElementById('libname_in'), also = document.getElementById('libname_also');
+        inp.value = old;
+        function done(save) {
+          var v = save ? inp.value.replace(/\s+/g, ' ').trim() : '';
+          if (save && !v) { inp.focus(); return; }
+          var r = (save && v !== old) ? { name: v, also: !!(also && also.checked) } : null;
+          try { document.body.removeChild(wrap); } catch (e) {}
+          resolve(r);
+        }
+        document.getElementById('libname_ok').onclick = function() { done(true); };
+        document.getElementById('libname_no').onclick = function() { done(false); };
+        inp.onkeydown = function(ev) { if (ev.key === 'Enter') done(true); };
+        setTimeout(function() { inp.focus(); }, 50);
+      });
+    }
+    // Cambia el nombre de un video en la biblioteca compartida. Devuelve true si quedó con el nombre nuevo.
+    async function videoRenameApply(old, name) {
+      var lib = getVideoLibrary(), link = lib[old];
+      if (!link) return false;
+      var wasRev = revIs(revGet(), 'v', old, vidKey(link));
+      if (normKey(name) === normKey(old)) {   // solo cambian mayúsculas, tildes o espacios: es la misma entrada
+        delete lib[old]; lib[name] = link; setVideoLibrary(lib); vidLibQueue(name, link);
+        return true;
+      }
+      var clash = libKeyFor(name);
+      if (clash && vidKey(lib[clash]) !== vidKey(link) && !(await appConfirm('Ya existe «' + clash + '» con otro video.\n\n¿Reemplazarlo por el video de «' + old + '»?', { okText: 'Reemplazar', danger: true }))) return false;
+      forgetExerciseVideo(old);
+      if (clash && clash !== name) { lib = getVideoLibrary(); delete lib[clash]; setVideoLibrary(lib); }
+      rememberExerciseVideo(name, link);
+      if (wasRev) revPut('v', name, vidKey(link));
+      return true;
+    }
+    async function libVideoRename(old) {
+      var an = animMap()[normKey(old)], canAnim = !!(animPin() && an && an.i && an.e === 'ok');
+      var r = await libNameAsk(old, canAnim ? 'Pasar también su animación a este nombre' : '');
+      if (!r || !(await videoRenameApply(old, r.name))) return;
+      renderVideoLibrary();
+      if (r.also && normKey(r.name) !== normKey(old)) {
+        var res = await animRenameApply(old, r.name, an.i);
+        if (res === 'fail') { await appAlert('El video ya quedó como «' + r.name + '», pero la animación no se pudo pasar: sigue con el nombre anterior. Revisa tu internet y corrígela en la pestaña «Animaciones».'); return; }
+        if (res === 'cancel') { showToastTop('✏️ Video renombrado. La animación quedó como estaba.'); return; }
+      }
+      showToastTop('✏️ Nombre cambiado a «' + r.name + '».');
+    }
+
+    // ----- Pestaña «Animaciones»: las de los ejercicios de la biblioteca, de la rutina abierta y las ya vistas en este dispositivo -----
+    var ALIB = { rows: [], filter: 'all', max: 30, loaded: false, run: 0, busy: false };
+    function animLibNames() {
+      var seen = {}, out = [];
+      function add(n) { n = String(n || '').trim(); var k = normKey(n); if (k.length >= 3 && !seen[k]) { seen[k] = 1; out.push(n); } }
+      Object.keys(getVideoLibrary()).forEach(add);
+      try { (routineDays || []).forEach(function(d) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) { if (sb) { add(sb.name); add(sb.alt); } }); }); }); } catch (e) {}
+      var m = animMap();
+      Object.keys(m).forEach(function(k) { if (m[k] && m[k].i) add(k.charAt(0).toUpperCase() + k.slice(1)); });
+      return out.sort(function(a, b) { return a.localeCompare(b, 'es'); });
+    }
+    function animLibStatus(txt, color) { var el = document.getElementById('animLibStatus'); if (el) { el.style.color = color || ''; el.innerText = txt || ''; } }
+    // Pregunta a la hoja por una tanda de nombres y deja lo que responde en el mapa del dispositivo
+    function animAsk(names) {
+      var pin = animPin(), desde = Date.now();
+      return postJson({ a: 'anim_mapa', n: names, pin: pin }, 60000).then(function(j) {
+        if (!j || !j.ok || !j.m) { animFail(j, { pin: pin }); var er = new Error('mapa'); er.code = j && j.error; throw er; }
+        var m = animMap();
+        var out = names.map(function(n) {
+          var k = normKey(n), r = j.m[n], x = { i: r ? String(r.i) : '', e: r ? r.e : '', t: Date.now(), r: 1 };
+          if (r && r.c) x.c = r.c;
+          if (!(m[k] && m[k].t > desde)) m[k] = x;
+          return { n: n, i: x.i, e: x.e, c: x.c || '' };
+        });
+        animMapSave();
+        return out;
+      });
+    }
+    function animLibLoad(manual) {
+      if (!animPin()) { ALIB.rows = []; ALIB.loaded = false; animLibRender(); animLibStatus(''); return; }
+      if (ALIB.busy) return;
+      var names = animLibNames(), run = ++ALIB.run, i = 0, rows = [];
+      ALIB.busy = true; ALIB.loaded = false; if (manual) ALIB.rows = [];
+      function step() {
+        if (run !== ALIB.run) return Promise.resolve();
+        if (i >= names.length) { ALIB.loaded = true; animLibStatus('✅ ' + rows.length + (rows.length === 1 ? ' ejercicio con animación' : ' ejercicios con animación') + ' (de ' + names.length + ' nombres buscados).', '#06d6a0'); return Promise.resolve(); }
+        animLibStatus('Buscando animaciones… ' + i + ' de ' + names.length);
+        var lote = names.slice(i, i + 150); i += 150;
+        return animAsk(lote).then(function(r) { rows = rows.concat(r.filter(function(x) { return x.i; })); ALIB.rows = rows; animLibRender(); return step(); });
+      }
+      animLibRender();
+      step().catch(function(e) {
+        animLibStatus(e && e.code === 'pin' ? 'El PIN no es válido. Entra de nuevo a «Clientes».' : 'No se pudo cargar todo. Revisa tu internet y toca «Actualizar lista».', '#ffd166');
+      }).then(function() { ALIB.busy = false; animLibRender(); });
+    }
+    function animLibRender() {
+      var body = document.getElementById('animLibBody'), chips = document.getElementById('animLibFilters');
+      if (!body) return;
+      var rv = revGet(), isRev = function(x) { return revIs(rv, 'a', x.n, x.i); };
+      var inFilter = function(x, f) { return f === 'all' || (f === 'rev' ? x.e !== 'no' && isRev(x) : (f === 'sin' ? x.e !== 'no' && !isRev(x) : x.e === f)); };
+      var count = {};
+      ['all', 'sin', 'rev', 'pend', 'no'].forEach(function(f) { count[f] = ALIB.rows.filter(function(x) { return inFilter(x, f); }).length; });
+      chips.innerHTML = [['all', 'Todas'], ['sin', 'Sin revisar'], ['rev', '✅ Revisadas'], ['pend', 'Por aprobar'], ['no', 'Eliminadas']].map(function(f) {
+        return '<button type="button" class="anim-b' + (ALIB.filter === f[0] ? ' active' : '') + '" onclick="animLibFilter(\'' + f[0] + '\')">' + f[1] + ' (' + count[f[0]] + ')</button>';
+      }).join('');
+      if (!animPin()) { body.innerHTML = '<div class="lib-empty">Para ver las animaciones, entra a «Clientes» con tu PIN y marca «Recordarme».</div>'; return; }
+      var q = (document.getElementById('animLibSearch').value || '').trim();
+      var list = ALIB.rows.filter(function(x) { return inFilter(x, ALIB.filter); });
+      if (q) {
+        var by = {};
+        list.forEach(function(x) { by[x.n + ' · ' + x.c] = x; });
+        list = vsSearch(Object.keys(by), q).names.map(function(k) { return by[k]; });
+      }
+      if (!list.length) { body.innerHTML = '<div class="lib-empty">' + (ALIB.busy ? 'Cargando…' : (ALIB.rows.length ? 'Sin resultados.' : 'No se encontraron animaciones.')) + '</div>'; return; }
+      var top = body.scrollTop;
+      body.innerHTML = list.slice(0, ALIB.max).map(function(x) {
+        var idx = ALIB.rows.indexOf(x);
+        var rev = x.e !== 'no' && isRev(x);
+        var estado = x.e === 'ok' ? '<span class="anim-lbl">Se ve en las rutinas</span>' : (x.e === 'no' ? '<span class="anim-lbl">✕ Eliminada</span>' : '<span class="anim-lbl warn">⏳ Por aprobar: el cliente aún no la ve</span>');
+        return '<div class="lib-row' + (rev ? ' rev' : '') + '"><button type="button" class="lib-anim-v" aria-label="Probar la animación" onclick="animLibTest(' + idx + ')">' + animVideoHtml(x.i) + '</button>' +
+          '<div class="lib-txt"><div class="lib-name">' + (rev ? '<span class="lib-check" title="Revisada">✓</span>' : '') + escHtml(x.n) + '</div><div class="lib-sub">' + (x.c ? 'Animación: ' + escHtml(x.c) + '<br>' : '') + estado + '</div>' +
+          '<div class="lib-btns">' +
+            '<button type="button" class="anim-b ok" onclick="animLibTest(' + idx + ')">▶ Probar</button>' +
+            (x.e === 'pend' ? '<button type="button" class="anim-b ok" onclick="animLibUse(' + idx + ')">✓ Usar</button>' : '') +
+            (x.e === 'ok' ? '<button type="button" class="anim-b rv' + (rev ? ' on' : '') + '" aria-pressed="' + rev + '" onclick="animLibReview(' + idx + ')">' + (rev ? '✓ Revisada' : 'Marcar revisada') + '</button>' : '') +
+            (x.e === 'no' ? '<button type="button" class="anim-b" onclick="animLibMark(' + idx + ', \'si\')">↩ Restaurar</button>'
+              : '<button type="button" class="anim-b" onclick="animLibRename(' + idx + ')">✏️ Editar nombre</button><button type="button" class="anim-b del" onclick="animLibDelete(' + idx + ')">🗑️ Eliminar</button>') +
+          '</div></div></div>';
+      }).join('') + (list.length > ALIB.max ? '<button type="button" class="btn btn-secondary lib-more" onclick="ALIB.max += LIB_PAGE_ANIM; animLibRender()">Mostrar más (' + (list.length - ALIB.max) + ')</button>' : '');
+      body.scrollTop = top;
+      body.querySelectorAll('video.anim-v').forEach(animWatch);
+    }
+    function animLibFilter(f) { ALIB.filter = f; ALIB.max = LIB_PAGE_ANIM; document.getElementById('animLibBody').scrollTop = 0; animLibRender(); }
+    function animLibTest(idx) { var x = ALIB.rows[idx]; if (x) animZoom(x.i, x.n); }
+    // Guarda en la hoja «usar» o «quitar» para un nombre y una animación; devuelve true si se guardó
+    function animSave(name, v, id) {
+      return postJson({ a: 'anim_marcar', pin: animPin(), x: [{ n: name, v: v, i: id }] }).then(function(j) { return !!(j && j.ok); }).catch(function() { return false; });
+    }
+    function animLocal(name, v, id, cat) {
+      var m = animMap(); m[normKey(name)] = { i: id, e: v === 'si' ? 'ok' : 'no', c: cat, r: 1, t: Date.now() }; animMapSave();
+    }
+    async function animLibMark(idx, v) {
+      var x = ALIB.rows[idx]; if (!x || !animPin()) return false;
+      if (!(await animSave(x.n, v, x.i))) { await appAlert('No se pudo guardar. Revisa tu internet e inténtalo otra vez.'); return false; }
+      x.e = v === 'si' ? 'ok' : 'no';
+      animLocal(x.n, v, x.i, x.c); animLibRender(); animRefresh();
+      return true;
+    }
+    // «✓ Usar» en una sugerida: se aprueba y queda revisada
+    async function animLibUse(idx) { var x = ALIB.rows[idx]; if (x && await animLibMark(idx, 'si')) { revPut('a', x.n, x.i); animLibRender(); } }
+    function animLibReview(idx) { var x = ALIB.rows[idx]; if (x) libReviewToggle('a', x.n, x.i); }
+    async function animLibDelete(idx) {
+      var x = ALIB.rows[idx]; if (!x) return;
+      if (!(await appConfirm('¿Eliminar la animación de «' + x.n + '»?\n\nDeja de verse en todas las rutinas. El video no cambia y puedes recuperarla en «Eliminadas».', { okText: 'Eliminar', danger: true }))) return;
+      if (await animLibMark(idx, 'no')) showToastTop('🗑️ Animación eliminada de «' + x.n + '».');
+    }
+    // Pasa una animación a otro nombre. Primero la pone en el nuevo y lo comprueba; solo entonces la quita del anterior.
+    // Devuelve 'ok', 'cancel' o 'fail'.
+    async function animRenameApply(old, name, id) {
+      if (!animPin()) return 'fail';
+      try {
+        var antes = (await animAsk([name]))[0];
+        if (antes.e === 'ok' && antes.i && antes.i !== id && !(await appConfirm('«' + name + '» ya tiene otra animación' + (antes.c ? ' (' + antes.c + ')' : '') + '.\n\n¿Reemplazarla?', { okText: 'Reemplazar', danger: true }))) return 'cancel';
+        if (!(await animSave(name, 'si', id))) return 'fail';
+        delete animMap()[normKey(name)];
+        var puesto = (await animAsk([name]))[0];
+        if (puesto.i !== id || puesto.e !== 'ok') return 'fail';
+        if (!(await animSave(old, 'no', id))) return 'fail';
+        delete animMap()[normKey(name)];
+        var despues = (await animAsk([name]))[0];   // si la hoja tomaba ambos nombres como el mismo, se vuelve a poner
+        if (despues.i !== id || despues.e !== 'ok') { await animSave(name, 'si', id); delete animMap()[normKey(name)]; despues = (await animAsk([name]))[0]; if (despues.i !== id || despues.e !== 'ok') return 'fail'; }
+        animLocal(old, 'no', id, despues.c);
+        if (revIs(revGet(), 'a', old, id)) revPut('a', name, id);   // el check pasa al nombre nuevo
+        ALIB.rows = ALIB.rows.filter(function(r) { var k = normKey(r.n); return k !== normKey(name) && k !== normKey(old); });
+        ALIB.rows.push(despues);
+        ALIB.rows.sort(function(a, b) { return a.n.localeCompare(b.n, 'es'); });
+        animRefresh();
+        return 'ok';
+      } catch (e) { return 'fail'; }
+    }
+    async function animLibRename(idx) {
+      var x = ALIB.rows[idx]; if (!x || !animPin()) return;
+      var old = x.n, hasVid = !!libKeyFor(old);
+      var r = await libNameAsk(old, hasVid ? 'Cambiar también el nombre de su video' : '');
+      if (!r) return;
+      if (normKey(r.name) === normKey(old)) {   // para la app es el mismo ejercicio: solo cambia cómo se escribe
+        if (r.also) await videoRenameApply(libKeyFor(old), r.name);
+        x.n = r.name; animLibRender(); renderVideoLibrary();
+        showToastTop('✏️ Nombre cambiado a «' + r.name + '».');
+        return;
+      }
+      animLibStatus('Guardando el nombre…');
+      var res = await animRenameApply(old, r.name, x.i);
+      animLibStatus('');
+      if (res === 'cancel') return;
+      if (res === 'fail') { await appAlert('No se pudo cambiar el nombre. Revisa tu internet, toca «Actualizar lista» y comprueba cómo quedó.'); return; }
+      if (r.also) await videoRenameApply(libKeyFor(old), r.name);
+      animLibRender(); renderVideoLibrary();
+      showToastTop('✏️ Nombre cambiado a «' + r.name + '».');
     }
 
     // Descarga toda la biblioteca como un .json — para pasarla a otro coach/dispositivo,
@@ -2875,9 +3167,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Formato de un registro: { _v: 2, e: { ejercicio: link, ... }, n: 'id del siguiente' }. El formato anterior (objeto plano) se sigue leyendo.
     // El primero lleva además «x», la lista de borrados recientes, para que otro dispositivo con una copia vieja no los vuelva a subir.
     var VID_CHUNK_RAW = 30000, VID_MAX_CHUNKS = 40, VID_TOMB_MAX = 200;
-    function vidRecEncode(entries, next, tomb) {
+    function vidRecEncode(entries, next, tomb, rv) {
       var body = { _v: 2, e: entries, n: next || '' };
       if (tomb && Object.keys(tomb).length) body.x = tomb;
+      if (rv && Object.keys(rv).length) body.r = rv;
       return encodePayload(buildUltraCompactState({
         clientName: 'VIDEOS', clientGender: 'o', startDate: '', durationWeeks: 1,
         coachMsgTitle: '__VIDEOS__', coachMsgBody: JSON.stringify(body), coachName: COACH ? COACH.name : '',
@@ -2891,7 +3184,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
         var src = (o._v === 2) ? (o.e || {}) : o, e = {};
         Object.keys(src).forEach(function(k) { if (typeof src[k] === 'string') e[k] = src[k]; });
-        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {} };
+        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {}, r: (o._v === 2 && o.r && typeof o.r === 'object') ? o.r : {} };
       } catch (err) { return null; }
     }
     // Anota un cambio pendiente (video vacío = quitar; «was» = el link que se quitó) y programa la subida
@@ -2926,14 +3219,38 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         return fetchJson(SHARE_SCRIPT_URL + '?id=' + encodeURIComponent(cur), { redirect: 'follow' }, 25000).then(function(j) {
           if (!(j && j.ok && j.p)) throw new Error('sin datos');
           var r = vidRecDecode(j.p); if (!r) throw new Error('formato');
-          recs.push({ id: cur, e: r.e, n: r.n, x: r.x });
+          recs.push({ id: cur, e: r.e, n: r.n, x: r.x, r: r.r });
           return step(r.n);
         });
       }
       return step(id);
     }
+    // ----- Marcas «revisado» (check verde) de videos y animaciones: viajan con la biblioteca compartida -----
+    // Clave: 'v|ejercicio' (valor: el video revisado) o 'a|ejercicio' (valor: la animación revisada). Valor vacío = se quitó la marca.
+    var VID_RV_KEY = 'benessere_videolib_rv';
+    function revGet() { try { return JSON.parse(localStorage.getItem(VID_RV_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function revSet(m) { try { localStorage.setItem(VID_RV_KEY, JSON.stringify(m)); } catch (e) {} }
+    function revKey(kind, name) { return kind + '|' + normKey(name); }
+    function revIs(map, kind, name, val) { return !!val && map[revKey(kind, name)] === val; }   // si cambia el video o la animación, hay que revisar de nuevo
+    function revPut(kind, name, val) {
+      var k = revKey(kind, name), m = revGet();
+      m[k] = val || ''; revSet(m);
+      var ops = vidOpsGet().filter(function(o) { return o.rv !== k; });
+      ops.push({ rv: k, val: val || '' });
+      vidOpsSet(ops);
+      vidLibSchedule();
+    }
+    function revMerge(recs, ops, local) {
+      var m = {};
+      recs.forEach(function(r) { Object.keys(r.r || {}).forEach(function(k) { m[k] = r.r[k]; }); });
+      ops.forEach(function(o) { if (o.rv) m[o.rv] = o.val || ''; });
+      Object.keys(local).forEach(function(k) { if (!Object.prototype.hasOwnProperty.call(m, k)) m[k] = local[k]; });
+      return m;
+    }
+    function revSame(a, b) { var ka = Object.keys(a); return ka.length === Object.keys(b).length && ka.every(function(k) { return a[k] === b[k]; }); }
+
     // Reparte las entradas (ordenadas) en trozos que no pasen del tope de tamaño
-    function vidSplit(lib, firstUsed) {
+    function vidSplit(lib, firstUsed, rv) {
       var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
       var chunks = [{}], size = firstUsed || 0;   // el primer registro reserva espacio para la lista de borrados
       names.forEach(function(n) {
@@ -2941,6 +3258,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (size + add > VID_CHUNK_RAW && Object.keys(chunks[chunks.length - 1]).length) { chunks.push({}); size = 0; }
         chunks[chunks.length - 1][n] = lib[n]; size += add;
       });
+      // Las marcas de revisado van a continuación, en el espacio que quede y en trozos nuevos
+      var revs = [], at = chunks.length - 1;
+      Object.keys(rv || {}).sort().forEach(function(k) {
+        var add = k.length + String(rv[k]).length + 8;
+        if (size + add > VID_CHUNK_RAW && size > 0) { chunks.push({}); at++; size = 0; }
+        (revs[at] || (revs[at] = {}))[k] = rv[k]; size += add;
+      });
+      chunks.rv = revs;
       return chunks;
     }
     // Escribe los trozos: primero crea los registros nuevos del final hacia el principio (para conocer su código), luego actualiza los existentes
@@ -2950,7 +3275,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       function idOf(i) { return i < ids.length ? ids[i] : created[i]; }
       function create(i) {
         if (i < ids.length) return Promise.resolve();
-        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '', i === 0 ? tomb : null);
+        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '', i === 0 ? tomb : null, (chunks.rv || [])[i]);
         return fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__VIDEOS__' }) }, 25000).then(function(j) {
           if (!(j && j.ok && j.id)) throw new Error((j && j.error) || 'no se pudo crear');
           created[i] = j.id;
@@ -2961,8 +3286,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (i >= Math.min(ids.length, k)) return Promise.resolve();
         var next = i + 1 < k ? idOf(i + 1) : '', old = recs[i];
         var tb = i === 0 ? (tomb || {}) : {};
-        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next && JSON.stringify(old.x || {}) === JSON.stringify(tb)) return update(i + 1);
-        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next, tb), pin: COACH.pin }).then(function(j) {
+        var rvi = (chunks.rv || [])[i] || {};
+        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next && JSON.stringify(old.x || {}) === JSON.stringify(tb) && revSame(old.r || {}, rvi)) return update(i + 1);
+        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next, tb, rvi), pin: COACH.pin }).then(function(j) {
           if (!(j && j.ok)) { var er = new Error((j && j.error) || 'no se pudo actualizar'); er.code = j && j.error; throw er; }
           return update(i + 1);
         });
@@ -2981,6 +3307,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       function mark(k, v) { delete tomb[k]; tomb[k] = v; }   // lo más reciente queda al final de la lista
       function dead(k, link) { var vk = vidKey(link); return !!tomb['*' + vk] || tomb[k] === vk; }
       ops.forEach(function(o) {
+        if (o.rv) return;   // las marcas de revisado se combinan aparte (revMerge)
         if (o.all) {
           mark('*' + o.all, 1);
           Object.keys(merged).forEach(function(n) { if (vidKey(merged[n]) === o.all) { delete byKey[normKey(n)]; delete merged[n]; } });
@@ -3032,18 +3359,20 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var remote = {};
         recs.forEach(function(r) { Object.keys(r.e).forEach(function(n) { remote[n] = r.e[n]; }); });
         setVideoLibrary(merged);
+        var rvRemote = revMerge(recs, [], {}), rvAll = revMerge(recs, sent, revGet());
+        revSet(rvAll);
         // Si la rutina ya estaba armada antes de bajar la biblioteca compartida, completa los videos que quedaron vacíos
         try { if (autoFillVideosFromLibrary() > 0) { renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {}
         var count = Object.keys(merged).length;
         var same = Object.keys(merged).length === Object.keys(remote).length && Object.keys(merged).every(function(n) { return remote[n] === merged[n]; })
-          && JSON.stringify((recs[0] && recs[0].x) || {}) === JSON.stringify(tomb);
-        if (same && id) { vidSyncing = false; vidOpsDone(sent); vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0'); renderVideoLibrary(); return; }
-        return vidWriteChunks(vidSplit(merged, JSON.stringify(tomb).length), recs, tomb).then(function(headId) {
+          && JSON.stringify((recs[0] && recs[0].x) || {}) === JSON.stringify(tomb) && revSame(rvAll, rvRemote);
+        if (same && id) { vidSyncing = false; vidOpsDone(sent); vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0'); renderVideoLibrary(); try { animLibRender(); } catch (e) {} return; }
+        return vidWriteChunks(vidSplit(merged, JSON.stringify(tomb).length, rvAll), recs, tomb).then(function(headId) {
           vidSyncing = false;
           if (!id && headId) { try { localStorage.setItem(VID_ID_KEY, headId); } catch (e) {} }
           vidOpsDone(sent);
           vidLibStatus('✅ Sincronizada · ' + count + ' ejercicios.' + vidIdHint(id || headId), '#06d6a0');
-          renderVideoLibrary();
+          renderVideoLibrary(); try { animLibRender(); } catch (e) {}
         });
       }).catch(function(e) {
         vidSyncing = false;
@@ -11279,12 +11608,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recUrl() { var u = REC_URL_DEFAULT; if (!u) { try { u = localStorage.getItem(REC_URL_KEY) || ''; } catch (e) {} } return /^https:\/\/script\.google\.com\//.test(u) ? u : ''; }
     function recPost(body) { return fetchJson(recUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }, 40000); }
     function recLoadLocal() {
-      try { var o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (o) { REC.people = o.people || {}; REC.contacts = o.contacts || {}; REC.tpls = o.tpls || []; REC.sent = o.sent || {}; REC.sentLog = o.sentLog || {}; REC.meta = o.meta || {}; REC.nuevos = o.nuevos || []; } } catch (e) {}
+      try { var o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (o) { REC.people = o.people || {}; Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; q.d = recDays((q.d || []).join(',')); q.x = recDays((q.x || []).join(',')); }); REC.contacts = o.contacts || {}; REC.tpls = o.tpls || []; REC.sent = o.sent || {}; REC.sentLog = o.sentLog || {}; REC.meta = o.meta || {}; REC.nuevos = o.nuevos || []; } } catch (e) {}
       recEnsureTpls();
     }
+    var REC_STAFF_ID = '_nocompite', REC_STAFF_OPS_KEY = 'bn_rec_nocompite';   // «no compiten» en Los mejores del año (equipo del gym)
+    function recTplsOf(tipo) { return REC.tpls.filter(function(t) { return t.tipo === tipo && t.id !== REC_STAFF_ID; }); }
     function recEnsureTpls() {   // siempre debe haber al menos un mensaje de cada tipo básico
       if (!REC.tpls || !REC.tpls.length) REC.tpls = [];
-      REC_DEF_TPLS.forEach(function(d) { if (!REC.tpls.some(function(t) { return t.tipo === d.tipo; })) REC.tpls.push(Object.assign({}, d)); });
+      REC_DEF_TPLS.forEach(function(d) { if (!recTplsOf(d.tipo).length) REC.tpls.push(Object.assign({}, d)); });
     }
     function recSaveLocal() { try { localStorage.setItem(REC_KEY, JSON.stringify({ people: REC.people, contacts: REC.contacts, tpls: REC.tpls, sent: REC.sent, sentLog: REC.sentLog, meta: REC.meta, nuevos: REC.nuevos })); } catch (e) {} }
     function recEl() {
@@ -11316,8 +11647,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         (admin ? '<button type="button" onclick="recClose()" style="margin-top:14px; background:transparent; border:1px solid #555; color:#aaa; border-radius:10px; padding:9px; width:100%; cursor:pointer;">Volver al constructor</button>' : '') + '</div>';
     }
     function recLoginFromForm() { var p = (document.getElementById('rec_pin').value || '').trim(); if (p.length < 4) { document.getElementById('rec_msg').textContent = 'El PIN es muy corto.'; return; } recLogin(p, false); }
+    function recDays(txt) {   // lista de días del servicio -> 'AAAA-MM-DD'; la hoja a veces devuelve uno como fecha larga ('Tue Nov 03 2026 …')
+      var M = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, set = {};
+      String(txt || '').split(',').forEach(function(t) {
+        t = t.trim(); var m = /^\d{4}-\d{2}-\d{2}/.exec(t);
+        if (m) { set[m[0]] = 1; return; }
+        m = /^[A-Za-z]{3} ([A-Za-z]{3}) (\d{1,2}) (\d{4})/.exec(t); if (m && M[m[1]]) set[m[3] + '-' + pad2(M[m[1]]) + '-' + pad2(+m[2])] = 1;
+      });
+      return Object.keys(set).sort();
+    }
     function recApplyServer(j) {
-      var ppl = {}; (j.personas || []).forEach(function(x) { if (x && x.k) ppl[x.k] = { n: x.n, d: String(x.d || '').split(',').filter(Boolean), x: String(x.x || '').split(',').filter(Boolean) }; });
+      var ppl = {}; (j.personas || []).forEach(function(x) { if (x && x.k) ppl[x.k] = { n: x.n, d: recDays(x.d), x: recDays(x.x) }; });
       var con = {}; (j.contactos || []).forEach(function(x) { if (x && x.k) con[x.k] = { n: x.n, t: x.t || '', b: x.b || '' }; });
       var snt = {}, slog = {}; (j.envios || []).forEach(function(x) { if (x && x.k) { (slog[x.k] = slog[x.k] || []).push({ f: x.f, tipo: x.tipo }); if (!snt[x.k] || x.f > snt[x.k].f) snt[x.k] = { f: x.f, tipo: x.tipo, quien: x.quien }; } });
       Object.keys(REC.sentLog || {}).forEach(function(k) { REC.sentLog[k].forEach(function(e) { var arr = slog[k] = slog[k] || []; if (!arr.some(function(y) { return y.f.slice(0, 16) === String(e.f).slice(0, 16) && y.tipo === e.tipo; })) { arr.push(e); if (!snt[k] || e.f > snt[k].f) snt[k] = { f: e.f, tipo: e.tipo, quien: '' }; } }); });   // se conservan los envíos locales que aún no llegaron al servidor
@@ -11334,7 +11674,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var m = document.getElementById('rec_msg'); if (m) m.textContent = 'Entrando…'; else if (silent) recEl().innerHTML = '<div style="padding:40px 0; text-align:center; color:var(--muted);">Entrando…</div>';
       recPost({ a: 'rec_leer', pin: pin }).then(function(j) {
         if (j && j.ok) {
-          REC.pin = pin; REC.rol = j.rol; REC.quien = j.nombre || ''; REC.loaded = true; recApplyServer(j);
+          REC.pin = pin; REC.rol = j.rol; REC.quien = j.nombre || ''; REC.loaded = true; recApplyServer(j); if (Object.keys(recStaffOps()).length) recStaffSync();
           var rem = document.getElementById('rec_rem'); try { if (!rem || rem.checked) localStorage.setItem(REC_PIN_KEY, pin); } catch (e) {}
           recRender();
         } else {
@@ -11349,22 +11689,59 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var cur = REC.people[k], set = {}, setx = {}; (cur ? cur.d : []).concat(parsed.people[k].d).forEach(function(x) { set[x] = 1; }); (cur && cur.x ? cur.x : []).concat(parsed.people[k].x || []).forEach(function(x) { setx[x] = 1; });
         REC.people[k] = { n: parsed.people[k].n, d: Object.keys(set).sort(), x: Object.keys(setx).sort() };
       });
-      var cutD = new Date(); cutD.setDate(cutD.getDate() - 70); var cutI = isoOfDate(cutD);
+      var cutI = recKeepFrom();   // se guarda todo el año (para «Los mejores del año»)
       Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; q.d = q.d.filter(function(x) { return x >= cutI; }); q.x = (q.x || []).filter(function(x) { return x >= cutI; }); if (!q.d.length && !q.x.length) delete REC.people[k]; });
       REC.meta = { up: new Date().toISOString(), by: REC.quien || '', from: (REC.meta.from && REC.meta.from < parsed.from) ? REC.meta.from : parsed.from, to: (REC.meta.to && REC.meta.to > parsed.to) ? REC.meta.to : parsed.to, rep: (REC.meta.rep && REC.meta.rep > parsed.rep) ? REC.meta.rep : parsed.rep };
       recSaveLocal();
     }
+    function recKeepFrom() {   // desde qué fecha se conservan asistencias en este aparato: el 1 de enero (en enero, también el año anterior) y nunca menos de 70 días
+      var now = new Date(), d = new Date(); d.setDate(d.getDate() - 70);
+      var jan = (now.getFullYear() - (now.getMonth() === 0 ? 1 : 0)) + '-01-01', i = isoOfDate(d);
+      return i < jan ? i : jan;
+    }
+    function recReadFile(f) {
+      return new Promise(function(res) {
+        var fr = new FileReader();
+        fr.onload = function() { try { res({ name: f.name, p: attParseFile(new Uint8Array(fr.result), f.name) }); } catch (e) { res({ name: f.name, err: e && e.message === 'xls' ? 'xls' : 'x' }); } };
+        fr.onerror = function() { res({ name: f.name, err: 'x' }); };
+        fr.readAsArrayBuffer(f);
+      });
+    }
+    function recJoinReports(list) {   // une varios reportes en uno solo
+      var out = { people: {}, rep: '', from: '', to: '', ignored: 0, used: 0 };
+      list.forEach(function(P) {
+        Object.keys(P.people).forEach(function(k) {
+          var q = P.people[k], c = out.people[k] || (out.people[k] = { n: q.n, d: [], x: [] });
+          ['d', 'x'].forEach(function(f) { var set = {}; c[f].concat(q[f] || []).forEach(function(v) { set[v] = 1; }); c[f] = Object.keys(set).sort(); });
+        });
+        out.ignored += P.ignored; out.used += P.used;
+        if (P.from && (!out.from || P.from < out.from)) out.from = P.from;
+        if (P.to > out.to) out.to = P.to;
+        if (P.rep > out.rep) out.rep = P.rep;
+      });
+      return out;
+    }
     function recPickFile(inp) {
-      var f = inp.files && inp.files[0]; if (!f) return;
-      var fr = new FileReader(); showToastTop('Leyendo el reporte…');
-      fr.onload = function() {
+      var files = Array.prototype.slice.call(inp.files || []); if (!files.length) return;
+      showToastTop(files.length > 1 ? 'Leyendo ' + files.length + ' reportes…' : 'Leyendo el reporte…');
+      Promise.all(files.map(recReadFile)).then(function(res) {
         try {
-          var parsed = attParseFile(new Uint8Array(fr.result), f.name);
-          if (!parsed.used) { showToastTop('No encontré asistencias válidas en ese archivo.'); inp.value = ''; return; }
+          var good = res.filter(function(r) { return r.p && r.p.used; }), bad = res.filter(function(r) { return !(r.p && r.p.used); });
+          if (!good.length) {
+            var er = (bad[0] || {}).err;
+            showToastTop(er === 'xls' ? 'Ese es un .xls viejo. Guárdalo como .xlsx (o CSV) y súbelo de nuevo.' : (er ? 'No pude leer ese archivo. Sube el Excel (.xlsx) o CSV tal como lo emite el app de ingreso.' : 'No encontré asistencias válidas en ese archivo.'));
+            inp.value = ''; return;
+          }
+          var parsed = recJoinReports(good.map(function(r) { return r.p; }));
+          var capped = good.filter(function(r) { return r.p.used + r.p.ignored >= 4999; }).length;
+          var prevTo = (REC.meta || {}).to || '';
           var prevPpl = REC.people || {}, hadList = Object.keys(prevPpl).length > 0;
-          var fresh = hadList ? Object.keys(parsed.people).filter(function(k) { return !prevPpl[k]; }) : [];   // la primera carga no cuenta: todos serían «nuevos»
+          var sinceI = ''; if (prevTo) { var sd = new Date(prevTo + 'T12:00:00'); sd.setDate(sd.getDate() - 7); sinceI = isoOfDate(sd); }
+          var fresh = hadList ? Object.keys(parsed.people).filter(function(k) { var q = parsed.people[k], all = q.d.concat(q.x || []).sort(); return !prevPpl[k] && (all[all.length - 1] || '') >= sinceI; }) : [];   // quien solo sale en reportes viejos no es «nuevo»   // la primera carga no cuenta: todos serían «nuevos»
           recMerge(parsed);
-          var msg = '✅ Reporte cargado: ' + Object.keys(parsed.people).length + ' personas, del ' + fmtDateShort(parsed.from) + ' al ' + fmtDateShort(parsed.to) + '.';
+          var msg = '✅ ' + (good.length > 1 ? good.length + ' reportes cargados: ' : 'Reporte cargado: ') + Object.keys(parsed.people).length + ' personas, del ' + fmtDateShort(parsed.from) + ' al ' + fmtDateShort(parsed.to) + '.';
+          if (bad.length) msg += ' ⚠️ ' + bad.length + ' archivo' + (bad.length === 1 ? '' : 's') + ' no se pudo leer.';
+          if (capped) msg += ' ⚠️ ' + (capped === 1 ? 'Un reporte llegó' : capped + ' reportes llegaron') + ' al tope de 5.000 filas: puede faltar el inicio de ese rango.';
           if (fresh.length) {
             var cutN = new Date(); cutN.setMonth(cutN.getMonth() - 3); var cutNI = isoOfDate(cutN), nowI = todayIso();
             REC.nuevos = (REC.nuevos || []).filter(function(x) { return x && x.f >= cutNI && fresh.indexOf(x.k) < 0; });
@@ -11375,14 +11752,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           } else if (hadList) { msg += ' No entró nadie nuevo a la lista.'; }
           if (recUrl() && REC.pin) {
             var arr = Object.keys(parsed.people).map(function(k) { return { k: k, n: parsed.people[k].n, d: parsed.people[k].d.join(','), x: (parsed.people[k].x || []).join(',') }; });
-            recPost({ a: 'rec_asist', pin: REC.pin, personas: arr, meta: { from: parsed.from, to: parsed.to, rep: parsed.rep }, quien: REC.quien || '' }).then(function(j) {
+            recPost({ a: 'rec_asist', pin: REC.pin, personas: arr, meta: { from: REC.meta.from, to: REC.meta.to, rep: REC.meta.rep }, quien: REC.quien || '' }).then(function(j) {
               if (j && j.ok) { showToastTop(msg + ' Guardado para todos.'); recSync(); } else { showToastTop('El reporte se cargó aquí pero no se pudo guardar en el servicio. Reintenta.'); recRender(); }
             }).catch(function() { showToastTop('Sin conexión: el reporte quedó solo en este dispositivo. Vuelve a cargarlo con internet.'); recRender(); });
           } else { showToastTop(msg); recRender(); }
-        } catch (e) { showToastTop(e && e.message === 'xls' ? 'Ese es un .xls viejo. Guárdalo como .xlsx (o CSV) y súbelo de nuevo.' : 'No pude leer ese archivo. Sube el Excel (.xlsx) o CSV tal como lo emite el app de ingreso.'); }
+        } catch (e) { showToastTop('No pude leer ese archivo. Sube el Excel (.xlsx) o CSV tal como lo emite el app de ingreso.'); }
         inp.value = '';
-      };
-      fr.readAsArrayBuffer(f);
+      });
     }
     function recMD(b) { return b ? b.slice(3, 5) + '/' + b.slice(0, 2) : ''; }   // 'MM-DD' -> 'dd/mm'
     function recParseMD(s) { var m = /^\s*(\d{1,2})[\/\-.](\d{1,2})/.exec(String(s || '')); if (!m) return ''; var d = +m[1], mo = +m[2]; if (mo > 12 && d <= 12) { var t = d; d = mo; mo = t; } if (d < 1 || d > 31 || mo < 1 || mo > 12) return ''; return pad2(mo) + '-' + pad2(d); }
@@ -11522,7 +11898,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recSaveMsg(i, overwrite) {
       var o = REC.list[i]; if (!o) return; var txt = recMsgNow().trim(); if (!txt) { showToastTop('El mensaje está vacío.'); return; }
       var ctx = recMsgCtx(o.p, o.st), tipo = REC.sel[o.k] || recDefaultType(o.kd), tid = REC.tsel[o.k] || '';
-      var tp = REC.tpls.filter(function(t) { return t.id === tid; })[0] || REC.tpls.filter(function(t) { return t.tipo === tipo; })[0];
+      var tp = REC.tpls.filter(function(t) { return t.id === tid; })[0] || recTplsOf(tipo)[0];
       var generic = txt;
       [['nombre_completo', ctx.nombre_completo], ['nombre', ctx.nombre], ['quien', ctx.quien]].forEach(function(kv) {
         if (kv[1] && kv[1].length > 1 && !(kv[0] === 'quien' && kv[1] === 'el equipo')) generic = generic.split(kv[1]).join('{' + kv[0] + '}');
@@ -11551,7 +11927,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var sel = recBuildList().all.filter(function(o) { return REC.checked[o.k]; }), items = [], nomsg = [];
       sel.forEach(function(o) {
         var c = REC.contacts[o.k] || {}, ph = cleanPhone(c.t); if (ph.length < 10) ph = '';
-        var tipo = REC.force !== 'auto' ? REC.force : (REC.sel[o.k] || recDefaultType(o.kd)), tpl = REC.tpls.filter(function(t) { return t.tipo === tipo; })[0];
+        var tipo = REC.force !== 'auto' ? REC.force : (REC.sel[o.k] || recDefaultType(o.kd)), tpl = recTplsOf(tipo)[0];
         var txt = (REC.force === 'auto' && REC.msgs[o.k] != null) ? REC.msgs[o.k] : (tpl ? recFill(tpl.texto, recMsgCtx(o.p, o.st)) : '');
         if (!txt) { nomsg.push(o.p.n); return; }
         items.push({ k: o.k, name: o.p.n, ph: ph, tipo: tipo, txt: txt });
@@ -11665,6 +12041,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" onclick="recClose()" style="background:transparent; border:1px solid #555; color:#aaa; font-size:0.72rem; padding:5px 9px; border-radius:6px; cursor:pointer;">' + (REC.only ? 'Salir' : 'Cerrar') + '</button></span></div>' +
         '<div style="font-size:0.72rem; color:var(--muted); margin:2px 0 8px;">' + escHtml(REC.quien || '') + (REC.rol === 'admin' ? ' · administrador' : '') + (recUrl() ? ' · datos compartidos' : ' · <span style="color:#ffd166;">solo en este dispositivo</span>') + '</div>';
       if (REC.note) h += '<div style="background:#3a2a10; border:1px solid #8a6d1a; border-radius:10px; padding:8px 10px; font-size:0.76rem; margin-bottom:8px;">' + escHtml(REC.note) + '</div>';
+      h += '<div class="rec-tabs">' + [['seg', '📋 Seguimiento'], ['mejores', '🏆 Los mejores del año']].map(function(t) { var on = (REC.tab || 'seg') === t[0]; return '<button type="button" class="rec-tab' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="recSetTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
+      if (REC.tab === 'mejores') { var keep = v.scrollTop; v.innerHTML = h + recBestHtml() + '</div>'; v.scrollTop = keep; return; }
       var up = REC.meta.up, ageD = up ? Math.floor((Date.now() - new Date(up).getTime()) / 86400000) : -1;
       h += '<div style="background:' + (!up || ageD >= 3 ? '#3a2a10' : '#102418') + '; border:1px solid ' + (!up || ageD >= 3 ? '#8a6d1a' : '#1f6b3b') + '; border-radius:10px; padding:9px 10px; font-size:0.8rem; margin-bottom:10px;">' +
         (up ? '📅 <b>Última carga del Excel:</b> ' + escHtml(recFmtDT(up)) + '<br><span style="color:var(--muted); font-size:0.74rem;">El reporte cubre del ' + fmtDate(REC.meta.from) + ' al ' + fmtDate(REC.meta.to) + (ageD >= 3 ? ' · <b style="color:#ffd166;">hace ' + ageD + ' días: carga uno nuevo</b>' : '') + '</span>' : '⚠️ Todavía no se ha cargado ningún Excel de accesos.') + '</div>';
@@ -11678,7 +12056,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<button type="button" onclick="recNuevosVisto()" style="flex:1; background:transparent; border:1px solid #888; color:#ddd; border-radius:8px; padding:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
       }
       h += '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">' +
-        '<label style="flex:1; min-width:140px; text-align:center; border:1px dashed var(--primary); color:var(--primary); border-radius:10px; padding:10px; font-weight:800; font-size:0.78rem; cursor:pointer;">📁 Cargar Excel de accesos<input type="file" accept=".xlsx,.csv,.xls,.txt" style="display:none;" onchange="recPickFile(this)"></label>' +
+        '<label style="flex:1; min-width:140px; text-align:center; border:1px dashed var(--primary); color:var(--primary); border-radius:10px; padding:10px; font-weight:800; font-size:0.78rem; cursor:pointer;">📁 Cargar Excel de accesos<input type="file" accept=".xlsx,.csv,.xls,.txt" multiple style="display:none;" onchange="recPickFile(this)"></label>' +
         '<button type="button" onclick="REC.impOpen=!REC.impOpen; recRender();" style="flex:1; min-width:140px; background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:10px; padding:10px; font-weight:800; font-size:0.78rem; cursor:pointer;">📞 Cargar teléfonos</button>' +
         '<button type="button" onclick="REC.tplOpen=!REC.tplOpen; recRender();" style="flex:1; min-width:140px; background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:10px; padding:10px; font-weight:800; font-size:0.78rem; cursor:pointer;">✏️ Mis mensajes</button></div>';
       if (REC.impOpen) {
@@ -11692,6 +12070,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         h += '<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;"><div style="font-size:0.8rem; font-weight:800;">✏️ Mensajes guardados</div><button type="button" onclick="recTplClose()" style="background:transparent; border:1px solid #888; color:#ddd; border-radius:8px; padding:5px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✕ Cerrar</button></div>' +
           '<div style="font-size:0.7rem; color:var(--muted); margin-bottom:8px;">Puedes usar: {nombre} {nombre_completo} {dias} (días sin venir) {veces} (veces en 7 días) {mes} (días en el mes) {quien} (tu nombre).</div>';
         REC.tpls.forEach(function(t, i) {
+          if (t.id === REC_STAFF_ID) return;
           h += '<div style="border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:6px;"><div style="display:flex; gap:6px; margin-bottom:6px;">' +
             '<select onchange="recTplSet(' + i + ',\'tipo\',this.value)" style="background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:6px; font-size:0.74rem;">' + Object.keys(REC_TIPOS).map(function(k) { return '<option value="' + k + '"' + (t.tipo === k ? ' selected' : '') + '>' + REC_TIPOS[k] + '</option>'; }).join('') + '</select>' +
             '<input type="text" value="' + escHtml(t.titulo || '') + '" oninput="recTplSet(' + i + ',\'titulo\',this.value)" placeholder="Título" style="flex:1; min-width:0; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:6px; font-size:0.78rem;">' +
@@ -11739,7 +12118,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<div style="display:flex; gap:8px; align-items:flex-start;"><input type="checkbox" ' + (REC.checked[k] ? 'checked ' : '') + 'onchange="recCheck(' + i + ',this.checked)" style="width:20px; height:20px; margin-top:2px; flex-shrink:0;"><div onclick="recToggle(' + i + ')" style="cursor:pointer; flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; gap:8px;"><div style="font-weight:800; color:#fff; font-size:0.88rem;">' + escHtml(o.p.n) + (recNuevosSet()[k] ? ' <span style="background:#06d6a0; color:#000; border-radius:999px; padding:1px 7px; font-size:0.62rem; font-weight:900; vertical-align:middle;">🆕 NUEVO</span>' : '') + '</div><div style="font-size:0.8rem;">' + (cleanPhone(c.t).length >= 10 ? '📞' : '📵') + (REC.open === k ? ' ▴' : ' ▾') + '</div></div>' +
         '<div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">' + info + bday + sentTxt + '</div>' + recWeekStrip(o.p, o.k) + '</div></div>';
       if (REC.open === k) {
-        var tipo = REC.sel[k] || recDefaultType(kd), tps = REC.tpls.filter(function(t) { return t.tipo === tipo; }), tid = REC.tsel[k] || (tps[0] && tps[0].id) || '', tpl = REC.tpls.filter(function(t) { return t.id === tid; })[0] || tps[0];
+        var tipo = REC.sel[k] || recDefaultType(kd), tps = recTplsOf(tipo), tid = REC.tsel[k] || (tps[0] && tps[0].id) || '', tpl = REC.tpls.filter(function(t) { return t.id === tid; })[0] || tps[0];
         var txt = REC.msgs[k] != null ? REC.msgs[k] : (tpl ? recFill(tpl.texto, recMsgCtx(o.p, st)) : '');
         h += '<div style="display:flex; gap:6px; margin-top:8px;"><div style="flex:1;"><div style="font-size:0.66rem; color:var(--muted);">Teléfono</div><input type="tel" value="' + escHtml(c.t || '') + '" placeholder="8888 1234" onchange="recSetContact(' + jsArg(k) + ',\'t\',this.value)" style="width:100%; box-sizing:border-box; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px; font-size:0.82rem;"></div>' +
           '<div style="flex:1;"><div style="font-size:0.66rem; color:var(--muted);">Cumpleaños (día/mes)</div><input type="text" value="' + escHtml(recMD(c.b)) + '" placeholder="15/03" onchange="recSetContact(' + jsArg(k) + ',\'b\',this.value)" style="width:100%; box-sizing:border-box; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px; font-size:0.82rem;"></div></div>' +
@@ -11753,6 +12132,122 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<button type="button" onclick="recWhatsApp(' + i + ')" style="flex:2; background:#25d366; color:#000; border:none; border-radius:8px; padding:9px; font-weight:900; font-size:0.82rem; cursor:pointer;">📲 Enviar por WhatsApp</button></div>';
       }
       return h + '</div>';
+    }
+
+    // ----- Los mejores del año -----
+    // «Nunca faltó» = vino al menos un día en TODAS las semanas cargadas; «faltó poco» = faltó de 1 a REC_BEST_POCO semanas.
+    var REC_BEST_POCO = 3, REC_BEST = { list: [] };
+    var REC_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    function recSetTab(t) { REC.tab = t; REC.open = ''; recRender(); var v = recEl(); v.scrollTop = 0; }
+    function recSetYear(y) { REC.year = y; recRender(); }
+    function recStaffOps() { try { return JSON.parse(localStorage.getItem(REC_STAFF_OPS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function recStaffOpsSave(o) { try { localStorage.setItem(REC_STAFF_OPS_KEY, JSON.stringify(o)); } catch (e) {} }
+    function recStaffList(ops) {   // claves guardadas en el mensaje especial + cambios de este aparato que aún no llegaron
+      var t = REC.tpls.filter(function(x) { return x.id === REC_STAFF_ID; })[0], set = {};
+      String((t && t.texto) || '').split('|').slice(1).forEach(function(k) { if (k) set[k] = 1; });
+      var o = ops || recStaffOps(); Object.keys(o).forEach(function(k) { if (o[k]) set[k] = 1; else delete set[k]; });
+      return set;
+    }
+    function recStaffWrite(set) {
+      var texto = ['nocompite'].concat(Object.keys(set).sort()).join('|');
+      REC.tpls = REC.tpls.filter(function(x) { return x.id !== REC_STAFF_ID; });
+      REC.tpls.push({ id: REC_STAFF_ID, tipo: 'otro', titulo: '⚙️ No compiten (no borrar)', texto: texto });
+      recSaveLocal();
+    }
+    var recStaffChain = Promise.resolve();
+    function recStaffSync() {   // primero lee lo que hay en el servicio, aplica los cambios pendientes y guarda (uno a la vez)
+      if (!recUrl() || !REC.pin) { recStaffWrite(recStaffList()); recStaffOpsSave({}); return; }
+      recStaffChain = recStaffChain.then(function() {
+        var sending = recStaffOps(); if (!Object.keys(sending).length) return;
+        return recPost({ a: 'rec_leer', pin: REC.pin }).then(function(j) {
+          if (!(j && j.ok)) throw new Error('leer');
+          if (j.plantillas && j.plantillas.length) { REC.tpls = j.plantillas; recEnsureTpls(); }
+          recStaffWrite(recStaffList(sending));
+          return recPost({ a: 'rec_plantillas', pin: REC.pin, items: REC.tpls });
+        }).then(function(j) {
+          if (!(j && j.ok)) throw new Error('guardar');
+          var left = recStaffOps(); Object.keys(sending).forEach(function(k) { if (left[k] === sending[k]) delete left[k]; }); recStaffOpsSave(left);
+        }).catch(function() { showToastTop('No se pudo compartir el cambio: queda en este dispositivo y se reintenta luego.'); });
+      });
+    }
+    async function recBestOut(i) {
+      var o = REC_BEST.list[i]; if (!o) return;
+      if (!(await appConfirm('¿Sacar a ' + o.name + ' de la competencia? Úsalo para el equipo del gym. Puedes volver a incluirlo abajo.'))) return;
+      var ops = recStaffOps(); ops[o.k] = true; recStaffOpsSave(ops); recRender(); recStaffSync();
+    }
+    function recBestIn(i) {
+      var o = REC_BEST.outs[i]; if (!o) return;
+      var ops = recStaffOps(); ops[o.k] = false; recStaffOpsSave(ops); recRender(); recStaffSync();
+    }
+    function recNiceName(n) { return String(n || '').trim().toLowerCase().split(/\s+/).map(function(w, i) { return (i && /^(de|del|la|las|los|y)$/.test(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
+    function recDM(iso) { return (+iso.slice(8)) + ' ' + REC_MES[+iso.slice(5, 7) - 1]; }
+    function recIsoAdd(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOfDate(d); }
+    function recBestData(year) {
+      var ref = recRefDate(), first = year + '-01-01', last = year + '-12-31', end = ref < last ? ref : last, cov = {}, mine = {};
+      Object.keys(REC.people).forEach(function(k) {
+        var p = REC.people[k], set = {}, n = 0;
+        (p.d || []).concat(p.x || []).forEach(function(d) { if (d >= first && d <= end && !set[d]) { set[d] = 1; cov[d] = 1; n++; } });
+        if (n) mine[k] = { set: set, days: n };
+      });
+      // semanas (lunes a domingo) ya terminadas y con datos de al menos 5 de sus días
+      var weeks = [], mon = attWeekOf(first).from, guard = 0;
+      while (mon <= end && guard++ < 60) {
+        var days = []; for (var i = 0; i < 7; i++) { var d = recIsoAdd(mon, i); if (d >= first && d <= last) days.push(d); }
+        if (days.length && days[days.length - 1] <= end && days.filter(function(d) { return cov[d]; }).length >= 5) weeks.push(days);
+        mon = recIsoAdd(mon, 7);
+      }
+      // tramos sin ningún dato (2 días o más; un día suelto suele ser feriado)
+      var gaps = [], g = null;
+      for (var c = first; c <= end; c = recIsoAdd(c, 1)) {
+        if (!cov[c]) { if (g) g.to = c; else g = { from: c, to: c }; } else { if (g && g.to > g.from) gaps.push(g); g = null; }
+      }
+      if (g && g.to > g.from) gaps.push(g);
+      var out = recStaffList(), never = [], little = [], outs = [];
+      Object.keys(out).forEach(function(k) { var p = REC.people[k] || REC.contacts[k]; outs.push({ k: k, name: recNiceName((p && p.n) || k) }); });
+      Object.keys(mine).forEach(function(k) {
+        if (out[k] || !weeks.length) return;
+        var m = mine[k], miss = 0;
+        weeks.forEach(function(w) { if (!w.some(function(d) { return m.set[d]; })) miss++; });
+        if (miss > REC_BEST_POCO || miss >= weeks.length) return;
+        (miss ? little : never).push({ k: k, name: recNiceName(REC.people[k].n), days: m.days, miss: miss });
+      });
+      var byName = function(a, b) { return a.name.localeCompare(b.name, 'es'); };
+      never.sort(function(a, b) { return (b.days - a.days) || byName(a, b); });
+      little.sort(function(a, b) { return (a.miss - b.miss) || (b.days - a.days) || byName(a, b); });
+      return { ref: end, weeks: weeks.length, gaps: gaps, never: never, little: little, outs: outs };
+    }
+    function recBestYears() {
+      var set = {}; Object.keys(REC.people).forEach(function(k) { var p = REC.people[k]; (p.d || []).concat(p.x || []).forEach(function(d) { set[d.slice(0, 4)] = 1; }); });
+      return Object.keys(set).sort().reverse();
+    }
+    function recBestRow(o, pos) {
+      var i = REC_BEST.list.push(o) - 1;
+      return '<div class="rec-best-row' + (!o.miss && pos <= 3 ? ' top' : '') + '"><div class="rec-best-pos">' + (!o.miss && pos <= 3 ? ['🥇', '🥈', '🥉'][pos - 1] : pos) + '</div>' +
+        '<div class="rec-best-txt"><div class="rec-best-name">' + escHtml(o.name) + '</div><div class="rec-best-sub"><b>' + o.days + '</b> día' + (o.days === 1 ? '' : 's') + ' en el gym · ' +
+        (o.miss ? 'faltó <b style="color:#ffd166;">' + o.miss + '</b> semana' + (o.miss === 1 ? '' : 's') : '<b style="color:#06d6a0;">ninguna semana sin venir</b>') + '</div></div>' +
+        '<button type="button" class="rec-best-out" title="Es del equipo: no compite" aria-label="Sacar de la competencia a ' + escHtml(o.name) + '" onclick="recBestOut(' + i + ')">✕</button></div>';
+    }
+    function recBestHtml() {
+      var years = recBestYears();
+      var load = '<label class="rec-best-load">📁 Cargar Excel de accesos (puedes elegir varios)<input type="file" accept=".xlsx,.csv,.xls,.txt" multiple style="display:none;" onchange="recPickFile(this)"></label>';
+      if (!years.length) return '<div style="font-size:0.85rem; color:var(--muted); padding:10px 2px; line-height:1.5;">Carga el Excel de accesos para ver a los mejores del año.</div>' + load;
+      var year = years.indexOf(REC.year) >= 0 ? REC.year : years[0], B = recBestData(year);
+      if (years.indexOf(REC.year) < 0 && B.weeks < 4 && years[1]) { year = years[1]; B = recBestData(year); }   // a inicios de enero se muestra el año que acaba de terminar
+      REC_BEST = { list: [], outs: B.outs };
+      var h = '';
+      if (years.length > 1) h += '<div class="rec-tabs">' + years.map(function(y) { return '<button type="button" class="rec-tab' + (y === year ? ' on' : '') + '" onclick="recSetYear(\'' + y + '\')">' + y + '</button>'; }).join('') + '</div>';
+      h += '<div class="rec-best-info ' + (B.gaps.length ? 'warn' : 'ok') + '"><div><b>' + year + ' · ' + B.weeks + ' semana' + (B.weeks === 1 ? '' : 's') + ' completa' + (B.weeks === 1 ? '' : 's') + '</b> con datos, hasta el ' + recDM(B.ref) + '.</div>';
+      if (B.gaps.length) h += '<div style="margin-top:5px;">⚠️ <b style="color:#ffd166;">Resultado parcial.</b> Faltan por cargar: ' + B.gaps.map(function(g) { return (g.from.slice(5, 7) === g.to.slice(5, 7) ? (+g.from.slice(8)) : recDM(g.from)) + ' al ' + recDM(g.to); }).join(' · ') + '.</div>' +
+        '<div style="margin-top:4px; color:var(--muted); font-size:0.72rem;">El app de ingreso corta cada reporte en 5.000 filas: baja uno cada 15 días y elígelos todos juntos.</div>' + load;
+      h += '</div><div class="rec-best-rule">Cuenta el día que la persona entró (también con acceso denegado). Dentro de cada grupo va primero quien vino más días. Con ✕ sacas de la competencia al equipo del gym.</div>';
+      if (!B.weeks) return h + '<div style="font-size:0.85rem; color:var(--muted); padding:10px 2px;">Todavía no hay una semana completa de ' + year + '.</div>';
+      h += '<div class="rec-best-h" style="color:#06d6a0;">🏆 Nunca faltaron (' + B.never.length + ')</div>';
+      h += B.never.length ? B.never.map(function(o, i) { return recBestRow(o, i + 1); }).join('') : '<div class="rec-best-rule">Nadie vino todas las semanas.</div>';
+      h += '<div class="rec-best-h" style="color:#ffd166;">👏 Faltaron poco: 1 a ' + REC_BEST_POCO + ' semanas (' + B.little.length + ')</div>';
+      h += B.little.length ? B.little.map(function(o, i) { return recBestRow(o, B.never.length + i + 1); }).join('') : '<div class="rec-best-rule">Nadie en este grupo.</div>';
+      if (B.outs.length) h += '<div class="rec-best-h" style="color:#9aa4b2;">No compiten (' + B.outs.length + ')</div><div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+        B.outs.map(function(o, i) { return '<button type="button" class="rec-best-in" onclick="recBestIn(' + i + ')">' + escHtml(o.name) + ' · volver a incluir</button>'; }).join('') + '</div>';
+      return h;
     }
 
     // ----- Temporizador de circuitos (pantalla completa) -----
@@ -18158,7 +18653,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       h += clsAudienceHtml(c);
       var falta = clsMissingVideos(c);
       h += '<div style="font-size:0.78rem; margin:8px 0; color:' + (falta.length ? '#ffd166' : '#06d6a0') + ';">' + (falta.length ? ('🎥 Faltan videos (' + falta.length + '): ' + escHtml(falta.join(', '))) : '🎥 Todos los ejercicios tienen video') + '</div>' +
-        '<button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos</button>';
+        '<button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos y animaciones</button>';
       c.items.forEach(function(it, bi) {
         var cc = it.circ;
         h += '<div class="edx-sub"><div style="font-size:0.78rem; font-weight:800; color:var(--accent);">' + escHtml(cc.nombre) + (cc.tipo ? ' · ' + CLS_TIPO_NAME[cc.tipo] : '') + '</div>' +
