@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-29-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-11-29-h';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -624,6 +624,12 @@
     .ex-edit-modal summary { cursor: pointer; font-weight: 800; font-size: 0.8rem; color: var(--accent); }
     .upd-pill { position: fixed; top: 10px; left: 12px; right: 12px; max-width: 520px; margin: 0 auto; z-index: 100003; background: #12203a; border: 2px solid #2f69ff; color: #fff; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 18px rgba(0,0,0,0.6); font-size: 0.82rem; font-weight: 700; }
     .upd-pill button { border-radius: 8px; padding: 7px 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    /* Tanda D: notificaciones */
+    .push-list { list-style:none; margin:8px 0 12px; padding:0; text-align:left; }
+    .push-list li { background:#11151d; border-radius:9px; padding:8px 10px; margin-top:6px; font-size:.84rem; line-height:1.35; color:#e6eaf2; }
+    .push-state { font-weight:900; color:#06d6a0; text-align:center; margin:4px 0; }
+    .push-ok { color:#06d6a0; font-size:.82rem; font-weight:700; text-align:center; margin:6px 0; line-height:1.35; }
+    .tc-box .push-go:disabled { opacity:.6; }
     /* Tanda C: ficha de salud, notas internas, «Entrenando ahora» y ranking */
     .pend-box.tc-box { max-width: 460px; position: relative; text-align: left; padding: 18px 16px; }
     .tc-box > .pend-ttl { text-align: center; padding: 0 26px; }
@@ -6637,6 +6643,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var isShort = link.indexOf('#i=') !== -1;
       if (isShort) { try { espDone(state.clientName); } catch (eE) {} }
       if (isShort) { try { tcActivarEnlace(link.split('#i=')[1]); } catch (eA) {} }
+      if (isShort) {   // si el cliente activó las notificaciones, se entera en el momento
+        pushAvisar(link.split('#i=')[1], (modo === 'mismo' && !state.pushNueva) ? { que: 'rutina' } : { que: 'nueva', inicia: state.startDate }).then(function(n) {
+          var nt = document.getElementById('share_note');
+          if (n > 0 && nt && lastShare.text === text) nt.innerText += ' 📲 Además, ya le llegó la notificación al celular.';
+        });
+      }
       var title, note;
       if (isShort && modo === 'espera') {
         title = '⏳ Rutina nueva en espera';
@@ -6734,6 +6746,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             try {
               var curT = (jt && jt.ok && jt.p) ? decodePayload('q', jt.p) : null, tg0 = curT && curT.configFeatures ? (parseInt(curT.configFeatures.tour, 10) || 0) : 0;
               if (tg0 && !state.configFeatures.tour) { state.configFeatures.tour = tg0; payloadText = encodePayload(buildUltraCompactState(state)); }
+              if (curT && curT.startDate !== state.startDate) state.pushNueva = true;   // en el mismo enlace va una rutina nueva, no un cambio
             } catch (eT2) {}
           }).catch(function() {}).then(function() {
             return postJson({ a: 'actualizar', id: id, p: payloadText, pin: pin });
@@ -6869,6 +6882,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         capsuleHtml += capCard('#ffd166', '🏆', 'Ranking del mes', isCoachView() ? 'Asistencia de todos y puesto de este cliente' : 'Quién ha entrenado más este mes', 'tcRankOpen()');
         capsuleHtml += capCard('#ff6b9a', '🩺', 'Ficha de salud', isCoachView() ? 'Alergias, emergencia y apto para entrenar' : 'Alergias, medicamentos y emergencia', 'tcSaludOpen()');
         if (isCoachView()) capsuleHtml += capCard('#b388ff', '🔒', 'Notas internas', 'Solo lo ven los coaches', 'tcNotasOpen()');
+        else capsuleHtml += capCard('#06d6a0', '🔔', 'Notificaciones', pushCardSub(), 'pushOpen()').replace('capsule-btn cap-card', 'capsule-btn cap-card cap-push');
       }
       document.getElementById('ath_capsuleGroup').innerHTML = capsuleHtml;
       wkSuggestPaint();
@@ -7083,6 +7097,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
       calculateWeek(state.startDate, state.durationWeeks);
       setTimeout(function() { try { remindCheck(state); } catch (e) {} }, 1200);
+      pushRefreshSoon();
       loadTracker();
       autoPrefillAll();
       wkRestore();
@@ -7229,15 +7244,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" id="rem_month" style="width:100%;margin-top:8px;background:transparent;border:1px solid #4d8bff;color:#4d8bff;border-radius:8px;padding:9px;font-weight:700;font-size:0.82rem;">🗓️ Prefiero el próximo mes</button>' +
         '<button type="button" id="rem_ok" style="width:100%;margin-top:8px;background:#06d6a0;border:none;color:#04251c;border-radius:8px;padding:9px;font-weight:900;">Ya me pesé</button></div>';
       document.body.appendChild(d);
-      document.getElementById('rem_later').onclick = function() { var R = remLoad(); R.snz = Date.now() + 86400000; remSave(R); d.remove(); };
+      document.getElementById('rem_later').onclick = function() { var R = remLoad(); R.snz = Date.now() + 86400000; remSave(R); d.remove(); pushRefreshSoon(); };
       // Ítem 49: posponer el aviso de pesaje recurrente una semana completa (no solo hasta mañana como «Luego»)
-      document.getElementById('rem_week').onclick = function() { var R = remLoad(); R.snz = Date.now() + 7 * 86400000; remSave(R); d.remove(); };
+      document.getElementById('rem_week').onclick = function() { var R = remLoad(); R.snz = Date.now() + 7 * 86400000; remSave(R); d.remove(); pushRefreshSoon(); };
       // El cliente decide pesarse el próximo mes: se pospone ~30 días y a la coach le llega un aviso
       document.getElementById('rem_month').onclick = function() {
-        var R = remLoad(); R.snz = Date.now() + 30 * 86400000; remSave(R); d.remove();
+        var R = remLoad(); R.snz = Date.now() + 30 * 86400000; remSave(R); d.remove(); pushRefreshSoon();
         try { remQueue('aviso', 'Prefiere pesarse el próximo mes (a partir del ' + fechaLargaEs(addDaysIso(todayIso(), 30)) + ').'); showToastTop('Listo, te lo recordamos el próximo mes 👍'); } catch (e) {}
       };
-      document.getElementById('rem_ok').onclick = function() { var R = remLoad(); R['pes' + k] = 1; remSave(R); d.remove(); };
+      document.getElementById('rem_ok').onclick = function() { var R = remLoad(); R['pes' + k] = 1; remSave(R); d.remove(); pushRefreshSoon(); };
     }
 
     function calculateWeek(sDate, totalWeeks) {
@@ -7727,6 +7742,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-11-29-avisos', title: '🔔 Notificaciones en tu celular', text: 'En el inicio toca «Notificaciones» y actívalas: te avisamos cuando tu coach te escriba, cuando cambie tu rutina, el día que te toca entrenar y cuando toque pesarte. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { id: '2026-11-29-salud', title: '🩺 Ficha de salud y 🏆 Ranking del mes', text: 'En el inicio tienes «Ficha de salud» para anotar tus alergias, medicamentos y a quién llamar en una emergencia. En «Ranking del mes» ves quién ha entrenado más (si prefieres, ocultas tu nombre). Y mientras tengas el cronómetro en marcha, tu coach ve que estás entrenando.' },
       { id: '2026-11-29-logros', title: '🏅 Logros, calendario y tu cuerpo', text: 'En «Datos y asistencia» ahora ves un calendario con los días que entrenaste, tus insignias con el «Próximo logro» y una silueta con tus medidas y cuánto cambiaron.' },
       { id: '2026-11-29-dias', title: '📅 Tus entrenos con día fijo', text: 'Si tu coach le puso día a cada entreno, la tarjeta lo dice («Lunes · Entreno 1») y la app te marca el de hoy. Si se te pasó uno, te lo recuerda como «Pendiente de esta semana».' },
@@ -7863,6 +7879,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       'win-marcas': { ctx: 'marcas',  v: 1, sel: function(r) { return r.querySelector('.sf-go') || r.querySelector('.sf-prev'); }, title: '⤴️ Montar marca anterior', text: 'Con este botón copias tu marca anterior a las series de hoy. Luego solo ajustas lo que cambie.' },
       'win-desglose': { ctx: 'desglose', v: 1, sel: function(r) { return r.querySelector('.bd-in'); }, title: '📝 Anota tus cargas', text: 'Escribe aquí el peso y las repeticiones que hiciste. Es opcional: si lo dejas vacío no pasa nada.' },
       'win-salud':  { ctx: 'salud',   v: 1, sel: function(r) { return r.querySelector('#tc_al'); }, title: '🩺 Tu ficha de salud', text: 'Anota alergias, medicamentos y a quién llamar en una emergencia. Al final toca «Guardar». Solo la ven tú y los coaches.' },
+      'win-push':   { ctx: 'push',    v: 1, sel: function(r) { return r.querySelector('.push-go'); }, title: '🔔 Actívalas aquí', text: 'Toca este botón y, cuando tu celular pregunte, elige «Permitir».' },
       'win-rank':   { ctx: 'rank',    v: 1, sel: function(r) { return r.querySelector('.tc-check'); }, title: '🙈 Puedes ocultar tu nombre', text: 'Si no quieres salir en el ranking, marca esta casilla. Tú sigues viendo tu puesto.' },
       'tm-serie':   { ctx: 'timer',   v: 2, sel: function(r) { return r.querySelector('#tm_round'); }, title: '🔵 Dónde vas', text: 'Este botón azul, arriba a la derecha, te dice en qué serie o ronda estás. Tócalo si necesitas cambiar de lugar.' },
       'tm-marca':   { ctx: 'timer',   v: 1, sel: function(r) { return r.querySelector('#tm_prev'); }, title: '🏆 Marca anterior', text: 'Es lo que hiciste la última vez en este ejercicio. Intenta superarla; si lo logras, ¡verás una celebración!' },
@@ -14908,7 +14925,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var sp = (j && j.ok && j.p) ? payloadSplit(j.p) : null; if (!sp) throw new Error('lectura');
         for (var i = 0; i < 15; i++) if (sp.arr[i] === undefined) sp.arr[i] = null;
         sp.arr[15] = [it.due, it.rel];
-        return postJson({ a: 'actualizar', id: it.id, p: payloadJoin(sp), pin: COACH.pin });
+        return postJson({ a: 'actualizar', id: it.id, p: payloadJoin(sp), pin: COACH.pin }).then(function(r) { if (r && r.ok) return pushAvisar(it.id, { que: 'pes', due: it.due, rel: it.rel }); });
       }).catch(function() {}).then(function() { PES_QBUSY = false; setTimeout(pesQueueRun, 400); });
     }
     function pesSetLocal(a, rel) {
@@ -15088,7 +15105,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         sp.arr[14] = cur.slice(-10);
         for (var i = 0; i < 14; i++) if (sp.arr[i] === undefined) sp.arr[i] = null;
         return postJson({ a: 'actualizar', id: id, p: payloadJoin(sp), pin: COACH.pin });
-      }).then(function(r) { if (!r || !r.ok) throw new Error('guardar'); return r; });
+      }).then(function(r) { if (!r || !r.ok) throw new Error('guardar'); pushAvisarToast(id, { que: 'msg', texto: text }); return r; });
     }
     // «✔»: cierra el aviso, venga de la app del cliente o del constructor (y sus repetidos)
     // 🚫 en los avisos de pesaje y fin de ciclo: desconecta al cliente desde ahí (pide confirmación; luego desaparece de todos los avisos)
@@ -15296,6 +15313,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }).catch(function(e) { if (!COACH || COACH.pin !== pinAtStart) return; var s3 = document.getElementById('cl_status'); if (s3) s3.innerText = clientsErrorText(e && e.message); });
     }
     function coachLogout() {
+      pushCoachLogout();
       COACH = null; clientRows = [];
       try { localStorage.removeItem(COACH_PIN_KEY); } catch (e) {}
       showClientLogin('');
@@ -15464,7 +15482,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }).then(function(r2) {
         if (!r2 || !r2.ok) { if (r2 && r2.error === 'pin') { COACH = null; try { localStorage.removeItem(COACH_PIN_KEY); } catch (e) {} } throw new Error((r2 && r2.error) || 'guardado'); }
         CV.undoP = CV.raw; CV.raw = np; CV.state = decodePayload('q', np); CV.rem = null; CV.busy = false;
-        coachCacheSet(CV.id, np); showToastTop('✅ Bloque quitado. Link actualizado.'); cvRender();
+        coachCacheSet(CV.id, np); showToastTop('✅ Bloque quitado. Link actualizado.'); cvRender(); pushAvisarToast(CV.id, { que: 'rutina' });
       }).catch(async function(e) {
         CV.busy = false; cvRender();
         await appAlert((e && e.message === 'cambio') ? 'Esa rutina cambió mientras la editabas (otro coach o una actualización). No se guardó nada: ciérrala y ábrela de nuevo.' : 'No se pudo guardar: ' + updateErrorText(e && e.message));
@@ -15519,7 +15537,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }).then(function(r2) {
         if (!r2 || !r2.ok) { if (r2 && r2.error === 'pin') { COACH = null; try { localStorage.removeItem(COACH_PIN_KEY); } catch (e) {} } throw new Error((r2 && r2.error) || 'guardado'); }
         CV.undoP = CV.raw; CV.raw = np; CV.state = decodePayload('q', np); CV.edit = null; CV.busy = false;
-        coachCacheSet(CV.id, np); showToastTop('✅ Guardado. Link actualizado.'); cvRender();
+        coachCacheSet(CV.id, np); showToastTop('✅ Guardado. Link actualizado.'); cvRender(); pushAvisarToast(CV.id, { que: 'rutina' });
       }).catch(async function(e) {
         CV.busy = false; cvRender();
         await appAlert((e && e.message === 'cambio') ? 'Esa rutina cambió mientras la editabas (otro coach o una actualización). No se guardó nada: ciérrala y ábrela de nuevo.' : 'No se pudo guardar: ' + updateErrorText(e && e.message));
@@ -15636,6 +15654,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         { label: '🔍 Vigencias', desc: 'Revisa ejercicios repetidos y rutinas en espera vencidas (no cambia nada)', fn: function() { vigScanClients(); } },
         { label: '🔗 Links', desc: 'Revisa los videos de todos los clientes (no cambia nada)', fn: function() { linkScanClients(); } },
         { label: '📜 Reportes resueltos', desc: 'Historial de avisos ya atendidos en este dispositivo', fn: function() { vrepHistOpen(); } },
+        { label: '🔔 Notificaciones en este celular', desc: 'Que te avise cuando un cliente escriba o reporte algo', fn: function() { pushOpen('coach'); }, color: '#06d6a0' },
         { label: '🚪 Asistencia', fn: function() { openAttendance(); } },
         { label: '📈 Esta semana', fn: function() { openCoachWeek(); } },
         { label: '🏆 Ranking del mes', desc: 'Quién ha entrenado más (con nombres completos)', fn: function() { tcRankOpen(true); }, color: '#ffd166' },
@@ -15894,6 +15913,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }).then(function(o) {
         CYC_UNDO = { id: id, p: o.old };
         coachCacheSet(id, o.np);
+        pushAvisarToast(id, { que: 'rutina' });
         var snapR = COACH_SNAP;
         if (coachCycleApply(id, o.np)) { COACH_SNAP = snapR; showToastTop('🔄 Ciclo de ' + name + ' reiniciado: semana 1 desde hoy.'); }
         else showToastTop('Ciclo reiniciado en su enlace. Sal a «Clientes» y ábrela de nuevo para verla.');
@@ -16239,6 +16259,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             if (libCh) setVideoLibrary(lib);
           } catch (e) {}
           coachCacheSet(athleteRoutineId, payloadText);
+          pushAvisarToast(athleteRoutineId, { que: 'rutina' });
           if (EDX_FROM_REP) {   // arregló un video reportado: de vuelta a «Mis clientes» para seguir con los demás avisos
             EDX_FROM_REP = false;
             var rid0 = athleteRoutineId, repDone = false;
@@ -16527,6 +16548,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         btn.disabled = false;
         if (j && j.ok) {
           try { coachCacheSet(editingRoutine.id, payloadText); } catch (eC) {}
+          if (!editWaiting) pushAvisarToast(editingRoutine.id, { que: 'rutina' });
           var t = new Date();
           showEditBanner('✅ Actualizada a las ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + '. ' + (editingRoutine.name || 'El cliente') + (editWaiting ? ' verá la rutina nueva cuando llegue su fecha de inicio.' : ' la verá al abrir su enlace.'));
         } else {
@@ -17187,6 +17209,250 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }, 500);
     }
 
+    // ================= 🔔 NOTIFICACIONES EN EL CELULAR (29/11/2026) =================
+    // Las envía el mismo servicio de la app. Cada persona las activa con un botón en su celular.
+    // Cliente: mensajes del coach, rutina nueva o cambiada, día de entreno, pesaje y fin de ciclo. Coach: todo lo que mandan los clientes.
+    var PUSH_KEY = 'benessere_push';
+    var PUSH = { role: 'cli', reg: null, key: '', busy: false };
+    function pushLoad() { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function pushSave(o) { try { localStorage.setItem(PUSH_KEY, JSON.stringify(o)); } catch (e) {} }
+    function pushIos() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document); }
+    // 'ok' · 'ios' (falta agregarla a la pantalla de inicio) · 'ios-viejo' · 'no'
+    function pushSupport() {
+      var ios = pushIos();
+      if (ios && !appIsInstalled()) return 'ios';
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || window.isSecureContext === false) return ios ? 'ios-viejo' : 'no';
+      return 'ok';
+    }
+    function pushPerm() { try { return Notification.permission; } catch (e) { return 'default'; } }
+    function pushMine(rec) {   // ¿lo activado en este celular corresponde al cliente que está abierto?
+      if (!rec) return false;
+      if (rec.id === athleteRoutineId) return true;
+      var n = (athleteActiveState && athleteActiveState.clientName) || '';
+      return !!n && normName(rec.name) === normName(n);
+    }
+    function pushIsOn(role) {
+      if (pushSupport() !== 'ok' || pushPerm() !== 'granted') return false;
+      var s = pushLoad()[role];
+      return role === 'coach' ? !!s : pushMine(s);
+    }
+    function pushCardSub() { return pushIsOn('cli') ? '✅ Activadas en este celular' : 'Mensajes, rutina y recordatorios'; }
+    function pushCardSync() { var el = document.querySelector('#ath_capsuleGroup .cap-push .cap-s'); if (el) el.textContent = pushCardSub(); }
+    function pushBytes(b64) {
+      var s = atob(String(b64).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(b64).length + 3) % 4)), r = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) r[i] = s.charCodeAt(i);
+      return r;
+    }
+    function pushSameKey(sub, key) {
+      try {
+        var a = new Uint8Array(sub.options.applicationServerKey), b = pushBytes(key);
+        return a.length === b.length && a.every(function(x, i) { return x === b[i]; });
+      } catch (e) { return true; }   // si el navegador no la deja leer, se asume que es la misma
+    }
+    function pushReg() { return navigator.serviceWorker.register('sw.js').then(function() { return navigator.serviceWorker.ready; }); }
+    // Lo que el servicio necesita para recordar el día de entreno, el pesaje y el fin de ciclo
+    function pushPlan(days) {
+      var plan = wkPlan(days || []), manual = wkManual(days || []), dias = [], tit = {};
+      Object.keys(plan).forEach(function(i) {
+        var w = plan[i];
+        if (dias.indexOf(w) < 0) dias.push(w);
+        if (manual && !tit[w]) { var t = dayNameOf(days[i]); if (t) tit[w] = t; }
+      });
+      return { dias: dias.sort(), tit: tit };
+    }
+    function pushAgenda(st) {
+      var ini = isIsoDate(st.startDate) ? st.startDate : '', sem = parseInt(st.durationWeeks, 10) || 4, R = remLoad(), p = pushPlan(st.routineDays), pes = [];
+      var snz = R.snz && R.snz > Date.now() ? isoOfDate(new Date(R.snz)) : '';
+      for (var k = 1; ini && k <= 13 && 28 * k <= sem * 7 + 28; k++) {
+        if (R['pes' + k]) continue;
+        var due = addDaysIso(ini, 28 * k), f = (st.pes && st.pes.d === due) ? st.pes.r : addDaysIso(ini, 28 * k + 7);
+        if (snz && snz > f) f = snz;
+        pes.push({ k: k, f: f, d: due });
+      }
+      var a = { ini: ini, sem: sem, dias: p.dias, tit: p.tit, pes: pes, fin: (ini && sem >= 2) ? addDaysIso(ini, 7 * (sem - 1)) : '' };
+      var nx = st.next;
+      if (nx && isIsoDate(nx.startDate) && nx.routineDays) { var q = pushPlan(nx.routineDays); a.next = { ini: nx.startDate, sem: parseInt(nx.durationWeeks, 10) || 4, dias: q.dias, tit: q.tit }; }
+      return a;
+    }
+    // Registra (o pone al día) este celular en el servicio
+    function pushRegister(role, sub) {
+      var body = { a: 'push_alta', tipo: role, sub: sub.toJSON() }, id = athleteRoutineId, st = athleteActiveState, ag = null;
+      if (role === 'coach') body.pin = COACH ? COACH.pin : vrepPin();
+      else { ag = pushAgenda(st || {}); body.id = id; body.agenda = ag; }
+      return tcPost(body).then(function() {
+        var o = pushLoad();
+        o[role] = role === 'coach' ? { ep: sub.endpoint, sig: JSON.stringify([sub.endpoint, todayIso()]) }
+          : { id: id, name: (st && st.clientName) || '', ep: sub.endpoint, sig: JSON.stringify([id, sub.endpoint, ag, todayIso()]) };
+        pushSave(o); pushCardSync();
+      });
+    }
+    // Al abrir la app: si ya estaban activadas, se pone al día la agenda (una vez al día, o si algo cambió)
+    var PUSH_T = 0;
+    function pushRefreshSoon(ms) { clearTimeout(PUSH_T); PUSH_T = setTimeout(pushRefresh, ms || 3500); }
+    function pushRefresh() {
+      try {
+        if (PRUEBA.on || pushSupport() !== 'ok' || pushPerm() !== 'granted') return;
+        var o = pushLoad(), st = athleteActiveState;
+        var cli = !!(o.cli && athleteRoutineId && st && !st.off && !isCoachView() && !CLS_VIEW && st.coachMsgTitle !== '__CLASES__' && pushMine(o.cli));
+        var pin = vrepPin(), coach = !!(o.coach && pin);
+        if (!cli && !coach) return;
+        pushReg().then(function(reg) {
+          return reg.pushManager.getSubscription().then(function(sub) {
+            if (sub) return sub;
+            if (!PUSH.key) return tcPost({ a: 'push_clave' }).then(function(j) { PUSH.key = j.k; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushBytes(j.k) }); });
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushBytes(PUSH.key) });
+          });
+        }).then(function(sub) {
+          var jobs = [];
+          if (cli && athleteRoutineId && o.cli.sig !== JSON.stringify([athleteRoutineId, sub.endpoint, pushAgenda(athleteActiveState || {}), todayIso()])) jobs.push(pushRegister('cli', sub));
+          if (coach && o.coach.sig !== JSON.stringify([sub.endpoint, todayIso()])) jobs.push(pushRegister('coach', sub).catch(function(e) {
+            if (e && e.message === 'pin') { var o2 = pushLoad(); delete o2.coach; pushSave(o2); }
+          }));
+          return Promise.all(jobs);
+        }).catch(function() { /* en silencio: se intenta la próxima vez */ });
+      } catch (e) {}
+    }
+    setTimeout(function() { try { if (pushLoad().coach) pushRefresh(); } catch (e) {} }, 9000);
+    document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') pushRefreshSoon(5000); });
+    // Al tocar una notificación con la app abierta
+    try {
+      if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(e) {
+        var d = e.data; if (!d || d.benessere !== 'aviso') return;
+        var m = String(d.u || '').match(/#i=([A-Za-z0-9]{6,32})/);
+        if (m) {
+          if (COACH || (CT && CT.active)) { if (CT && CT.active) showToastTop('🔔 Cuando termines, toca «Actualizar» para ver las novedades.'); return; }
+          if (m[1] === athleteRoutineId) { var cur = loadAthletePayload(); if (cur && cur.id === athleteRoutineId && cur.v) refreshInBackground(athleteRoutineId, cur.v); return; }
+          window.location.hash = 'i=' + m[1]; window.location.reload();
+        } else if (String(d.u || '').indexOf('#coach') !== -1) {
+          try { vrepInboxRefresh(); } catch (e1) {}
+          showToastTop('🔔 Revisa los avisos en «Mis clientes».');
+        }
+      });
+    } catch (eSw) {}
+
+    // ----- Ventana «Notificaciones» (cliente y coach) -----
+    function pushOpen(role) {
+      role = role === 'coach' ? 'coach' : 'cli';
+      if (role === 'coach' && !COACH) { showToastTop('Primero entra a «Mis clientes» con tu PIN.'); return; }
+      if (role === 'cli' && !athleteRoutineId) return;
+      PUSH.role = role; PUSH.busy = false;
+      tcOpen('tc_push', '🔔 Notificaciones', role === 'coach' ? 'Coach en este celular' : '');
+      pushPaint();
+      if (role === 'cli' && !isCoachView()) setTimeout(function() { tourTry('push', document.getElementById('tc_push')); }, 900);
+    }
+    function pushListHtml() {
+      var l = PUSH.role === 'coach'
+        ? ['🎥 Videos que no se ven', '📣 Comentarios y respuestas de tus clientes', '💭 Pregunta del día y cómo se sintieron', '📝 Cuando actualizan sus datos', '⚖️ Pesajes y fin de ciclo']
+        : ['💬 Mensajes de tu coach', '📋 Rutina nueva o cambios en tu rutina', '💪 Tu día de entreno (a las 7 a. m., si aún no has entrenado)', '⚖️ Pesaje y última semana de tu rutina'];
+      return '<ul class="push-list">' + l.map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    }
+    function pushPaint(msg, bad) {
+      var el = tcBody('tc_push'); if (!el) return;
+      var sup = pushSupport(), note = msg ? '<div class="' + (bad ? 'tc-warn' : 'push-ok') + '">' + escHtml(msg) + '</div>' : '';
+      if (PRUEBA.on) { el.innerHTML = pushListHtml() + '<div class="tc-warn">' + escHtml(tcErrText({ message: 'prueba' })) + '</div>'; return; }
+      if (sup === 'ios') {
+        el.innerHTML = pushListHtml() + '<div class="tc-warn">En iPhone, primero agrega la app a tu pantalla de inicio y ábrela desde ese ícono. Necesitas iOS 16.4 o más nuevo.</div>' +
+          '<button type="button" class="pend-btn pend-go push-install">📲 Cómo agregarla</button>';
+        el.querySelector('.push-install').onclick = function() { tcClose('tc_push'); installApp(); };
+        return;
+      }
+      if (sup === 'ios-viejo') { el.innerHTML = pushListHtml() + '<div class="tc-warn">Tu iPhone necesita iOS 16.4 o más nuevo. Actualízalo en Ajustes &gt; General &gt; Actualización de software.</div>'; return; }
+      if (sup === 'no') { el.innerHTML = pushListHtml() + '<div class="tc-warn">Este navegador no permite notificaciones. Si abriste el enlace dentro de WhatsApp, ábrelo en Chrome (Android) o Safari (iPhone).</div>'; return; }
+      if (pushPerm() === 'denied') {
+        el.innerHTML = pushListHtml() + '<div class="tc-warn">Las notificaciones están bloqueadas. Actívalas en los ajustes de tu celular (o en el candado junto a la dirección) y vuelve a abrir esta ventana.</div>';
+        return;
+      }
+      if (pushIsOn(PUSH.role)) {
+        el.innerHTML = '<div class="push-state">✅ Activadas en este celular</div>' + pushListHtml() + note +
+          '<button type="button" class="pend-btn pend-go push-test">Enviar una de prueba</button>' +
+          '<button type="button" class="pend-btn pend-cancel push-off">Desactivar</button>';
+        el.querySelector('.push-test').onclick = pushTest;
+        el.querySelector('.push-off').onclick = pushDisable;
+        return;
+      }
+      el.innerHTML = '<div class="tc-muted">Te avisamos en el celular, aunque la app esté cerrada:</div>' + pushListHtml() + note +
+        '<button type="button" class="pend-btn pend-ok push-go" disabled>⏳ Preparando…</button>' +
+        '<div class="tc-muted tc-center">Al tocar el botón, elige «Permitir».</div>';
+      pushPrepare();
+    }
+    // Se deja todo listo antes del toque: el iPhone solo pide el permiso si se llama justo al tocar el botón
+    function pushPrepare() {
+      var role = PUSH.role;
+      Promise.all([pushReg(), tcPost({ a: 'push_clave' })]).then(function(r) {
+        PUSH.reg = r[0]; PUSH.key = r[1].k;
+        return PUSH.reg.pushManager.getSubscription().then(function(sub) { if (sub && !pushSameKey(sub, PUSH.key)) return sub.unsubscribe(); });
+      }).then(function() {
+        var b = document.querySelector('#tc_push .push-go'); if (!b || PUSH.role !== role) return;
+        b.disabled = false; b.textContent = '🔔 Activar notificaciones'; b.onclick = pushEnable;
+      }).catch(function(e) {
+        var el = tcBody('tc_push'); if (!el || PUSH.role !== role) return;
+        el.innerHTML = pushListHtml();
+        var box = document.createElement('div'); el.appendChild(box);
+        tcFail(box, e, function() { pushPaint(); });
+      });
+    }
+    function pushErrText(e) {
+      var c = (e && e.message) || '';
+      if (c === 'sin-activar') return 'Tu enlace todavía no tiene permiso para esto. Pídele a tu coach que te lo reenvíe.';
+      if (c === 'equipo') return 'Este celular o navegador no es compatible con las notificaciones.';
+      return tcErrText(e);
+    }
+    function pushEnable() {
+      if (PUSH.busy || !PUSH.reg || !PUSH.key) return;
+      PUSH.busy = true;
+      var b = document.querySelector('#tc_push .push-go'); if (b) { b.disabled = true; b.textContent = '⏳ Activando…'; }
+      var role = PUSH.role;
+      PUSH.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushBytes(PUSH.key) }).then(function(sub) {
+        return pushRegister(role, sub);
+      }).then(function() {
+        PUSH.busy = false; pushPaint('Listo. Toca «Enviar una de prueba» para comprobarlo.');
+      }).catch(function(e) {
+        PUSH.busy = false;
+        if (e && e.name === 'NotAllowedError') { pushPaint(pushPerm() === 'denied' ? '' : 'No diste permiso. Toca el botón otra vez y elige «Permitir».', true); return; }
+        pushPaint(e && e.name && e.name !== 'Error' ? 'No pude activarlas en este celular. Cierra la app, ábrela de nuevo e inténtalo.' : pushErrText(e), true);
+      });
+    }
+    function pushTest() {
+      if (PUSH.busy) return;
+      PUSH.busy = true;
+      var role = PUSH.role, b = document.querySelector('#tc_push .push-test'); if (b) { b.disabled = true; b.textContent = '⏳ Enviando…'; }
+      pushReg().then(function(reg) { return reg.pushManager.getSubscription(); }).then(function(sub) {
+        if (!sub) throw new Error('equipo');
+        return pushRegister(role, sub).then(function() { return tcPost({ a: 'push_prueba', tipo: role, endpoint: sub.endpoint }); });
+      }).then(function() {
+        PUSH.busy = false; pushPaint('Enviada. Te debe llegar en unos segundos.');
+      }).catch(function(e) {
+        PUSH.busy = false;
+        var c = e && e.message;
+        pushPaint(c === 'espera' ? 'Espera unos segundos antes de enviar otra.' : (c === 'envio' ? 'No pude enviarla. Toca «Desactivar» y vuelve a activarlas.' : pushErrText(e)), true);
+      });
+    }
+    function pushDisable() {
+      if (PUSH.busy) return;
+      PUSH.busy = true;
+      var role = PUSH.role, rec = pushLoad()[role] || {}, b = document.querySelector('#tc_push .push-off'); if (b) { b.disabled = true; b.textContent = '⏳ Desactivando…'; }
+      tcPost({ a: 'push_baja', tipo: role, endpoint: rec.ep }).then(function(j) {
+        var o = pushLoad(); delete o[role]; pushSave(o);
+        if (j.quedan === 0) return pushReg().then(function(reg) { return reg.pushManager.getSubscription(); }).then(function(sub) { if (sub) return sub.unsubscribe(); }).catch(function() {});
+      }).then(function() {
+        PUSH.busy = false; pushCardSync(); pushPaint('Desactivadas en este celular.');
+      }).catch(function(e) { PUSH.busy = false; pushPaint(pushErrText(e), true); });
+    }
+    // Al cerrar sesión, este celular deja de recibir los avisos de coach
+    function pushCoachLogout() {
+      var o = pushLoad(), rec = o.coach; if (!rec || PRUEBA.on) return;
+      delete o.coach; pushSave(o);
+      tcPost({ a: 'push_baja', tipo: 'coach', endpoint: rec.ep }).catch(function() {});
+    }
+    // El coach manda un mensaje o guarda una rutina: se avisa al celular del cliente (si activó las notificaciones)
+    function pushAvisar(id, body) {
+      var pin = (COACH && COACH.pin) || vrepPin();
+      if (!pin || !id || PRUEBA.on) return Promise.resolve(0);
+      body.a = 'push_avisar'; body.id = id; body.pin = pin;
+      return postJson(body, 30000).then(function(j) { return (j && j.ok && j.enviados) || 0; }).catch(function() { return 0; });
+    }
+    function pushAvisarToast(id, body) { pushAvisar(id, body).then(function(n) { if (n > 0) setTimeout(function() { showToastTop('📲 También le llegó la notificación al celular.'); }, 1800); }); }
+
     // ================= FICHA DE SALUD, NOTAS INTERNAS, «ENTRENANDO AHORA» Y RANKING DEL MES (29/11/2026) =================
     // Todo se guarda y se protege en el servicio: la ficha de salud solo se abre desde un enlace activado o con PIN de coach,
     // y las notas internas siempre piden PIN (nunca viajan en la rutina ni en el enlace del cliente).
@@ -17217,7 +17483,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function tcBody(id) { return document.getElementById(id + '_body'); }
     function tcClose(id) {   // si estaba abierta su ventanita del recorrido, se va con la ventana
       pendCloseOverlay(id);
-      if (TIP_CUR === 'win-salud' || TIP_CUR === 'win-rank') { var c = document.getElementById('tip_card'); if (c) c.remove(); tipArrowStop(); TIP_CUR = ''; setTimeout(tipNext, 250); }
+      if (TIP_CUR === 'win-salud' || TIP_CUR === 'win-rank' || TIP_CUR === 'win-push') { var c = document.getElementById('tip_card'); if (c) c.remove(); tipArrowStop(); TIP_CUR = ''; setTimeout(tipNext, 250); }
     }
     function tcLoading(el) { if (el) el.innerHTML = '<div class="tc-muted tc-center">⏳ Cargando…</div>'; }
     function tcFail(el, e, retry) {
@@ -18898,6 +19164,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcRankOpen"]', t: 'Ranking del mes', x: 'Quién ha entrenado más este mes y en qué puesto vas. Cuenta los días distintos de entreno: tu entrada al gym o un entreno anotado en la app. Con «Mes pasado» ves cómo terminó el anterior. Si no quieres que tu nombre salga, marca «Ocultar mi nombre»: tú sigues viendo tu puesto.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, los medicamentos que tomas y a quién llamar en una emergencia, y toca «Guardar». Arriba ves si tu coach ya te marcó como apto para entrenar y en qué fecha. Solo la ven tú y los coaches de Benessere.' },
+      { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Actívalas para que tu celular te avise, aunque la app esté cerrada: mensajes de tu coach, rutina nueva o cambiada, tu día de entreno (a las 7 a. m.) y el pesaje. Toca la tarjeta, «Activar notificaciones» y «Permitir». Ahí mismo las puedes probar o desactivar. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { sel: '#ath_upd_btn', t: 'Actualizar', x: 'Si tu coach cambió algo y no lo ves, toca aquí para traer lo más nuevo.' },
       { sel: '#ath_install_btn', t: 'Instalar la app', x: 'Deja el ícono de Benessere en tu pantalla de inicio para abrirla con un toque, como cualquier app.' },
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra tu sesión en este dispositivo.' },
@@ -18923,6 +19190,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, tu calendario de asistencia y tu próximo logro.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcRankOpen"]', t: 'Ranking del mes', x: 'Quién ha entrenado más este mes. Si quieres, puedes ocultar tu nombre.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, medicamentos y a quién llamar en una emergencia.' },
+      { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Toca aquí y elige «Permitir»: tu celular te avisará cuando te toque entrenar y cuando tu coach te escriba.' },
       { t: '¡Listo!', x: 'Puedes volver a ver esta explicación cuando quieras con «📖 Cómo usar la app».' }
     ];
     var MAN = { i: 0, list: [] };
