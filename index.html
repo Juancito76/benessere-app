@@ -17719,7 +17719,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         else if (!j.yo && !R.mes) h += '<div class="tc-muted tc-center" style="padding:6px 0;">' + (coach ? 'Este cliente aún no tiene entrenos este mes.' : 'Aún no tienes entrenos este mes. ¡El primero te mete en la tabla! 💪') + '</div>';
         h += '<label class="tc-check"><input type="checkbox" id="tc_rank_oc"' + (j.oculto ? ' checked' : '') + '> <span>' + (coach ? 'Ocultar a este cliente del ranking' : 'Ocultar mi nombre (solo yo veo mi puesto)') + '</span></label>';
       }
-      h += '<div class="tc-muted" style="margin-top:8px;">Cuenta los días distintos de entreno: entrada al gym o entreno anotado en la app. Salen los socios que han venido en el último mes, con nombre e inicial del apellido.' + (j.al ? ' Entradas al gym registradas hasta el ' + escHtml(tcFecha(j.al)) + '.' : '') + '</div>';
+      h += '<div class="tc-muted" style="margin-top:8px;">Cuenta los días distintos de entreno: entrada al gym o entreno anotado en la app. Salen los socios que han venido en el último mes, con nombre e inicial del apellido. El personal del gym no compite.' + (j.al ? ' Entradas al gym registradas hasta el ' + escHtml(tcFecha(j.al)) + '.' : '') + '</div>';
       if (coach && j.admin && !R.w.id) h += '<button type="button" class="pend-btn ' + (j.activo === false ? 'pend-ok' : 'pend-go') + '" id="tc_rank_onoff" style="margin-top:12px;">' + (j.activo === false ? '▶ Encender el ranking para los clientes' : '⏸ Apagar el ranking para los clientes') + '</button>';
       el.innerHTML = h;
       if (!coach) setTimeout(function() { tourTry('rank', document.getElementById('tc_rank')); }, 350);
