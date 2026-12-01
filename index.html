@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-11-30-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-01-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -11353,8 +11353,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { var l2 = JSON.parse(localStorage.getItem(ATT_LINKS_KEY) || 'null'); if (l2) Object.keys(l2).forEach(function(k) { links[k] = l2[k]; }); } catch (e) {}
       if (!Object.keys(REC.people).length) { try { recLoadLocal(); } catch (e) {} }
       if (Object.keys(REC.people).length && REC.meta && REC.meta.to) {   // la asistencia sale de Recepción: una sola carga para todo
-        var pp = {}; Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; if ((q.d && q.d.length) || (q.x && q.x.length)) pp[k] = { n: q.n, d: q.d || [], x: q.x || [] }; });
-        ATT.data = { p: pp, from: REC.meta.from || REC.meta.to, to: REC.meta.to, rep: REC.meta.rep || '', up: REC.meta.up || '', links: links, rec: true };
+        var pp = recRecientes(), fr = REC.meta.from || REC.meta.to, cut = recSegCorte();
+        ATT.data = { p: pp, from: fr < cut ? cut : fr, to: REC.meta.to, rep: REC.meta.rep || '', up: REC.meta.up || '', links: links, rec: true };
       } else {
         ATT.data = old;
         if (ATT.data && (!ATT.data.p || typeof ATT.data.p !== 'object')) ATT.data = null;
@@ -11658,7 +11658,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recUrl() { var u = REC_URL_DEFAULT; if (!u) { try { u = localStorage.getItem(REC_URL_KEY) || ''; } catch (e) {} } return /^https:\/\/script\.google\.com\//.test(u) ? u : ''; }
     function recPost(body) { return fetchJson(recUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }, 40000); }
     function recLoadLocal() {
-      try { var o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (o) { REC.people = o.people || {}; Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; q.d = recDays((q.d || []).join(',')); q.x = recDays((q.x || []).join(',')); }); REC.contacts = o.contacts || {}; REC.tpls = o.tpls || []; REC.sent = o.sent || {}; REC.sentLog = o.sentLog || {}; REC.meta = o.meta || {}; REC.nuevos = o.nuevos || []; } } catch (e) {}
+      try { var o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (o) { REC.people = o.pk || o.people || {}; Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; q.d = recUnpackDays(q.d); q.x = recUnpackDays(q.x); }); REC.contacts = o.contacts || {}; REC.tpls = o.tpls || []; REC.sent = o.sent || {}; REC.sentLog = o.sentLog || {}; REC.meta = o.meta || {}; REC.nuevos = o.nuevos || []; } } catch (e) {}
       recEnsureTpls();
     }
     var REC_STAFF_ID = '_nocompite', REC_STAFF_OPS_KEY = 'bn_rec_nocompite';   // quién es Staff en Los mejores del año (sin medalla)
@@ -11667,7 +11667,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!REC.tpls || !REC.tpls.length) REC.tpls = [];
       REC_DEF_TPLS.forEach(function(d) { if (!recTplsOf(d.tipo).length) REC.tpls.push(Object.assign({}, d)); });
     }
-    function recSaveLocal() { try { localStorage.setItem(REC_KEY, JSON.stringify({ people: REC.people, contacts: REC.contacts, tpls: REC.tpls, sent: REC.sent, sentLog: REC.sentLog, meta: REC.meta, nuevos: REC.nuevos })); } catch (e) {} }
+    // En el aparato cada lista de días se guarda comprimida ('~' + diferencias entre días en base 36): así caben varios años
+    function recPackDays(a) { var prev = 0; return '~' + (a || []).map(function(s) { var n = dayNum(s), r = n - prev; prev = n; return r.toString(36); }).join('.'); }
+    function recUnpackDays(v) {
+      if (typeof v !== 'string' || v.charAt(0) !== '~') return recDays([].concat(v || []).join(','));   // formato anterior
+      var n = 0; return v.length > 1 ? v.slice(1).split('.').map(function(t) { n += parseInt(t, 36); return new Date(n * 86400000).toISOString().slice(0, 10); }) : [];
+    }
+    function recSaveLocal() {
+      try {
+        var pk = {}; Object.keys(REC.people || {}).forEach(function(k) { var q = REC.people[k]; pk[k] = { n: q.n, d: recPackDays(q.d), x: recPackDays(q.x) }; });
+        localStorage.setItem(REC_KEY, JSON.stringify({ pk: pk, contacts: REC.contacts, tpls: REC.tpls, sent: REC.sent, sentLog: REC.sentLog, meta: REC.meta, nuevos: REC.nuevos }));
+      } catch (e) { if (!REC.sinEspacio) { REC.sinEspacio = true; showToastTop('⚠️ Este aparato no tiene espacio para guardar la copia de Recepción. Los datos compartidos siguen guardados.'); } }
+    }
     function recEl() {
       var m = document.getElementById('rec_view');
       if (!m) { m = document.createElement('div'); m.id = 'rec_view'; m.className = 'view-screen'; m.style.zIndex = '100010'; document.body.appendChild(m); }
@@ -11739,15 +11750,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var cur = REC.people[k], set = {}, setx = {}; (cur ? cur.d : []).concat(parsed.people[k].d).forEach(function(x) { set[x] = 1; }); (cur && cur.x ? cur.x : []).concat(parsed.people[k].x || []).forEach(function(x) { setx[x] = 1; });
         REC.people[k] = { n: parsed.people[k].n, d: Object.keys(set).sort(), x: Object.keys(setx).sort() };
       });
-      var cutI = recKeepFrom();   // se guarda todo el año (para «Los mejores del año»)
+      var cutI = recKeepFrom();   // historial largo (para «Los mejores del año»)
       Object.keys(REC.people).forEach(function(k) { var q = REC.people[k]; q.d = q.d.filter(function(x) { return x >= cutI; }); q.x = (q.x || []).filter(function(x) { return x >= cutI; }); if (!q.d.length && !q.x.length) delete REC.people[k]; });
       REC.meta = { up: new Date().toISOString(), by: REC.quien || '', from: (REC.meta.from && REC.meta.from < parsed.from) ? REC.meta.from : parsed.from, to: (REC.meta.to && REC.meta.to > parsed.to) ? REC.meta.to : parsed.to, rep: (REC.meta.rep && REC.meta.rep > parsed.rep) ? REC.meta.rep : parsed.rep };
       recSaveLocal();
     }
-    function recKeepFrom() {   // desde qué fecha se conservan asistencias en este aparato: el 1 de enero (en enero, también el año anterior) y nunca menos de 70 días
-      var now = new Date(), d = new Date(); d.setDate(d.getDate() - 70);
-      var jan = (now.getFullYear() - (now.getMonth() === 0 ? 1 : 0)) + '-01-01', i = isoOfDate(d);
-      return i < jan ? i : jan;
+    var REC_DIAS_GUARDADOS = 1100, REC_DIAS_SEG = 62;   // 1100 = igual que el script de Recepción (3 años: siempre hay al menos 2 completos)
+    function recKeepFrom() { var d = new Date(); d.setDate(d.getDate() - REC_DIAS_GUARDADOS); return isoOfDate(d); }   // desde qué fecha se conservan asistencias
+    function recSegCorte() { var d = new Date((REC.meta.to || recRefDate()) + 'T12:00:00'); d.setDate(d.getDate() - REC_DIAS_SEG); return isoOfDate(d); }
+    // Seguimiento y «Esta semana» miran solo los últimos 62 días; el historial largo queda para «Los mejores del año»
+    function recRecientes() {
+      var cut = recSegCorte(), out = {}, f = function(x) { return x >= cut; };
+      Object.keys(REC.people || {}).forEach(function(k) { var q = REC.people[k], a = (q.d || []).filter(f), b = (q.x || []).filter(f); if (a.length || b.length) out[k] = { n: q.n, d: a, x: b }; });
+      return out;
     }
     function recReadFile(f) {
       return new Promise(function(res) {
@@ -11785,7 +11800,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           var parsed = recJoinReports(good.map(function(r) { return r.p; }));
           var capped = good.filter(function(r) { return r.p.used + r.p.ignored >= 4999; }).length;
           var prevTo = (REC.meta || {}).to || '';
-          var prevPpl = REC.people || {}, hadList = Object.keys(prevPpl).length > 0;
+          var hadList = Object.keys(REC.people || {}).length > 0, prevPpl = recRecientes();
           var sinceI = ''; if (prevTo) { var sd = new Date(prevTo + 'T12:00:00'); sd.setDate(sd.getDate() - 7); sinceI = isoOfDate(sd); }
           var fresh = hadList ? Object.keys(parsed.people).filter(function(k) { var q = parsed.people[k], all = q.d.concat(q.x || []).sort(); return !prevPpl[k] && (all[all.length - 1] || '') >= sinceI; }) : [];   // quien solo sale en reportes viejos no es «nuevo»   // la primera carga no cuenta: todos serían «nuevos»
           recMerge(parsed);
@@ -11875,13 +11890,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recRefDate() { return (REC.meta.to && REC.meta.to > (REC.meta.rep || '')) ? REC.meta.to : (REC.meta.rep || REC.meta.to || todayIso()); }
     var REC_DL = ['L', 'K', 'M', 'J', 'V', 'S', 'D'], REC_DN = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
     function recWeeks() {   // semanas (lunes a domingo) que cubre el reporte, de la más nueva a la más vieja
-      var from = REC.meta.from || recRefDate(), ref = recRefDate(), out = [], w = attWeekOf(ref), guard = 0;
+      var from = REC.meta.from || recRefDate(), ref = recRefDate(), out = [], w = attWeekOf(ref), guard = 0, cut = recSegCorte(); if (from < cut) from = cut;
       while (guard++ < 12) { out.push(w.from); if (w.from <= from) break; var d = new Date(w.from + 'T12:00:00'); d.setDate(d.getDate() - 7); w = attWeekOf(isoOfDate(d)); }
       return out;
     }
     function recWeekLabel(mon) { var a = new Date(mon + 'T12:00:00'), b = new Date(a.getTime()); b.setDate(b.getDate() + 6); var mm = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + mm[a.getMonth()]) + ' al ' + b.getDate() + ' ' + mm[b.getMonth()]; }
     function recWeekStrip(p, k) {   // grupos de 7 casillas pequeñas (L K M J V S D), uno por semana del reporte; verde = vino, borde rojo = acceso denegado (cuenta igual)
-      var from = REC.meta.from || '', to = recRefDate(), today = todayIso(), came = {}, den = {};
+      var from = REC.meta.from || '', to = recRefDate(), today = todayIso(), came = {}, den = {}; if (from && from < recSegCorte()) from = recSegCorte();
       (p.d || []).forEach(function(x) { came[x] = 1; }); (p.x || []).forEach(function(x) { den[x] = 1; });
       var msgs = {}; ((REC.sentLog && REC.sentLog[k]) || []).forEach(function(e) { var di = isoOfDate(new Date(e.f)); (msgs[di] = msgs[di] || []).push(e.tipo); });
       var h = '<div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:6px;">';
@@ -12060,12 +12075,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recNuevosSet() { var m = {}, c = new Date(); c.setMonth(c.getMonth() - 3); var ci = isoOfDate(c); (REC.nuevos || []).forEach(function(x) { if (x && x.k && x.f >= ci && REC.people[x.k]) m[x.k] = 1; }); return m; }   // dura 3 meses desde que entró a la lista
     function recNuevosVisto() { REC.nuevos = []; if (REC.filt === 'nuevos') REC.filt = 'todos'; recSaveLocal(); recRender(); }
     function recBuildList() {
-      var ref = (REC.meta.to && REC.meta.to > (REC.meta.rep || '')) ? REC.meta.to : (REC.meta.rep || REC.meta.to || todayIso()), out = [];
-      Object.keys(REC.people).forEach(function(k) {
-        var p = REC.people[k], st = attStats(p, ref), kd = recKind(st, k); out.push({ k: k, p: p, st: st, kd: kd });
+      var ref = (REC.meta.to && REC.meta.to > (REC.meta.rep || '')) ? REC.meta.to : (REC.meta.rep || REC.meta.to || todayIso()), out = [], P = recRecientes();
+      Object.keys(P).forEach(function(k) {
+        var p = P[k], st = attStats(p, ref), kd = recKind(st, k); out.push({ k: k, p: p, st: st, kd: kd });
       });
       // contactos con cumpleaños de gente que aún no aparece en el reporte
-      Object.keys(REC.contacts).forEach(function(k) { if (!REC.people[k] && REC.contacts[k].b) { var p = { n: REC.contacts[k].n || k, d: [] }, st = attStats(p, ref); out.push({ k: k, p: p, st: st, kd: { base: 'gone', bd: recBdayDelta(REC.contacts[k].b) } }); } });
+      Object.keys(REC.contacts).forEach(function(k) { if (!P[k] && REC.contacts[k].b) { var p = { n: REC.contacts[k].n || k, d: [] }, st = attStats(p, ref); out.push({ k: k, p: p, st: st, kd: { base: 'gone', bd: recBdayDelta(REC.contacts[k].b) } }); } });
       return { all: out, ref: ref };
     }
     function recRender() {
