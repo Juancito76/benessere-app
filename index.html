@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-01-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-01-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -12202,6 +12202,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // ----- Los mejores del año -----
     // «Nunca faltó» = vino al menos un día en TODAS las semanas cargadas; «faltó poco» = faltó de 1 a REC_BEST_POCO semanas.
     var REC_BEST_POCO = 3, REC_BEST = { list: [] };
+    var REC_DIAS_ACTIVO = 30;   // activo = ha venido en los últimos 30 días del reporte (igual que el ranking del mes); solo ellos salen en el historial
     var REC_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     function recSetTab(t) { REC.tab = t; REC.open = ''; recRender(); var v = recEl(); v.scrollTop = 0; }
     function recSetYear(y) { REC.year = y; recRender(); }
@@ -12245,10 +12246,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recIsoAdd(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOfDate(d); }
     function recBestData(year) {
       var ref = recRefDate(), first = year + '-01-01', last = year + '-12-31', end = ref < last ? ref : last, cov = {}, mine = {};
+      var desde = recIsoAdd(ref, -REC_DIAS_ACTIVO), activo = function(d) { return d >= desde; };
       Object.keys(REC.people).forEach(function(k) {
         var p = REC.people[k], set = {}, n = 0;
         (p.d || []).concat(p.x || []).forEach(function(d) { if (d >= first && d <= end && !set[d]) { set[d] = 1; cov[d] = 1; n++; } });
-        if (n) mine[k] = { set: set, days: n };
+        if (n && ((p.d || []).some(activo) || (p.x || []).some(activo))) mine[k] = { set: set, days: n };   // las semanas cargadas se cuentan con todos; la lista, solo con activos
       });
       // semanas (lunes a domingo) ya terminadas y con datos de al menos 5 de sus días
       var weeks = [], mon = attWeekOf(first).from, guard = 0;
@@ -12302,7 +12304,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       h += '<div class="rec-best-info ' + (B.gaps.length ? 'warn' : 'ok') + '"><div><b>' + year + ' · ' + B.weeks + ' semana' + (B.weeks === 1 ? '' : 's') + ' completa' + (B.weeks === 1 ? '' : 's') + '</b> con datos, hasta el ' + recDM(B.ref) + '.</div>';
       if (B.gaps.length) h += '<div style="margin-top:5px;">⚠️ <b style="color:#ffd166;">Resultado parcial.</b> Faltan por cargar: ' + B.gaps.map(function(g) { return (g.from.slice(5, 7) === g.to.slice(5, 7) ? (+g.from.slice(8)) : recDM(g.from)) + ' al ' + recDM(g.to); }).join(' · ') + '.</div>' +
         '<div style="margin-top:4px; color:var(--muted); font-size:0.72rem;">El app de ingreso corta cada reporte en 5.000 filas: baja uno cada 15 días y elígelos todos juntos.</div>' + load;
-      h += '</div><div class="rec-best-rule">Cuenta el día que la persona entró (también con acceso denegado). Dentro de cada grupo va primero quien vino más días. El Staff conserva su lugar y no lleva medalla.</div>';
+      h += '</div><div class="rec-best-rule">Cuenta el día que la persona entró (también con acceso denegado). Dentro de cada grupo va primero quien vino más días. El Staff conserva su lugar y no lleva medalla. Salen solo los activos (han venido en los últimos ' + REC_DIAS_ACTIVO + ' días).</div>';
       if (!B.weeks) return h + '<div style="font-size:0.85rem; color:var(--muted); padding:10px 2px;">Todavía no hay una semana completa de ' + year + '.</div>';
       h += '<div class="rec-best-h" style="color:#06d6a0;">🏆 Nunca faltaron (' + B.never.length + ')</div>';
       h += B.never.length ? B.never.map(function(o, i) { return recBestRow(o, i + 1); }).join('') : '<div class="rec-best-rule">Nadie vino todas las semanas.</div>';
