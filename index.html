@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-01-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-01-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -20134,6 +20134,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           var now = new Date(); fichaSet('✅ Guardado en la ficha ' + FICHA.c + ' · ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()), 'ok');
           var row = (FICHA.list || []).filter(function(f) { return f.c === FICHA.c; })[0];
           if (row) { var s = fichaSummary(perfil, log); row.k = String(s.k); row.f = s.f; row.p = s.p == null ? '' : String(s.p); row.g = s.g == null ? '' : String(s.g); }
+          try { fichaAutoSyncRoutine(pin); } catch (e) {}   // la medición también llega a la rutina del cliente (su app la lee de ahí si el nombre de la ficha no coincide exacto)
           if (FICHA.again) { FICHA.again = false; FICHA.dirty = true; return fichaSaveNow(); }
           return true;
         }
@@ -20153,6 +20154,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         fichaSet('⚠️ No se guardó en la ficha: ' + fichaErrText(j) + ' Se reintenta al siguiente cambio.', 'err');
         return false;
       }).catch(function() { FICHA.saving = false; fichaSet('⚠️ Sin conexión: la ficha se guarda cuando vuelva la señal (toca «Guardar ahora»).', 'err'); return false; });
+    }
+    // Tras cada guardado de la ficha, y en silencio, pasa las mediciones al enlace de rutina del cliente (si tiene). Si no cambió nada, no escribe.
+    function fichaAutoSyncRoutine(pin) {
+      if (typeof PRUEBA !== 'undefined' && PRUEBA.on) return;
+      if (!FICHA.name || !pin) return;
+      lastLinkFor(FICHA.name, pin).then(function(rid) { return rid ? fichaSyncRoutine(rid, pin) : null; }).catch(function() {});
     }
     // Si el cliente tiene enlace de rutina, trae a esa rutina las mediciones de la ficha (por fecha)
     function fichaSyncRoutine(id, pin) {
