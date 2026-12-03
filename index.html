@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-01-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-02-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -555,6 +555,8 @@
     .gd-done .gd-num { background: #0d2a1e; color: #06d6a0; }
     .exercise-card:not(.gd-collapsed) .gd-num { background: #000; color: #fff; }
     .exercise-card.gd-collapsed { margin-bottom: 16px; }
+    .gd-redo { flex: none; width: 36px; height: 36px; min-width: 36px; border-radius: 50%; border: 2px solid #06d6a0; background: #06d6a0; color: #000; font-size: 1.15rem; font-weight: 900; line-height: 1; padding: 0; margin-right: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .gd-redo:active { transform: scale(0.92); }
     .gd-ok { flex: none; background: #06d6a0; color: #000; border: none; border-radius: 20px; font-weight: 900; font-size: 0.72rem; padding: 8px 11px; cursor: pointer; white-space: nowrap; }
     .bd-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .bd-n { flex: none; width: 28px; font-size: 0.8rem; font-weight: 800; color: #aaa; text-align: left; }
@@ -14323,6 +14325,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { localStorage.setItem(tk('gdst_' + dayId), JSON.stringify(o)); } catch (e) {}
       if (kind === 'c') { try { var L = gdLeftGet(dayId); if (L && L.p[key]) { delete L.p[key]; L.c[key] = 1; if (Object.keys(L.p).length) localStorage.setItem(tk('gdleft_' + dayId), JSON.stringify(L)); else localStorage.removeItem(tk('gdleft_' + dayId)); dayCardPaint(dayId); } } catch (e) {} }
     }
+    // Reinicia un bloque ya completado: contador de series/rondas en cero, deja de contar como hecho y vuelve a «iniciar»; no borra las marcas ya guardadas
+    async function gdRedo(dayId, b) {
+      if (!(await appConfirm('↺ Reiniciar este bloque\n\nVuelve a quedar pendiente para hacerlo de nuevo. Las marcas que ya guardaste no se borran.\n\n¿Reiniciar?'))) return;
+      try {
+        var r = SR[b.srId]; if (r) { r.cur = 0; r.sets = r.base; r.state = 'idle'; r.t0 = 0; srRender(b.srId); }
+        var o = gdStore(dayId); delete o.c[b.key]; delete o.p[b.key]; delete o.n[b.key]; delete o.s[b.key];
+        try { localStorage.setItem(tk('gdst_' + dayId), JSON.stringify(o)); } catch (e) {}
+        try { var L = gdLeftGet(dayId); if (L) { delete L.c[b.key]; delete L.p[b.key]; if (Object.keys(L.p).length) localStorage.setItem(tk('gdleft_' + dayId), JSON.stringify(L)); else localStorage.removeItem(tk('gdleft_' + dayId)); } } catch (e) {}
+        GD_OPEN[b.srId] = true;
+      } catch (e) {}
+      guidePaint(dayId); try { dayCardPaint(dayId); } catch (e) {}
+      showToastTop('↺ Bloque reiniciado');
+    }
     function gdStatus(dayId, blocks) {
       var store = gdStore(dayId);
       return blocks.map(function(b) {
@@ -14401,6 +14416,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var head = document.createElement('div'); head.className = 'gd-head';
         // 13/11/2026: pestaña más alta (fácil de acertar con el dedo), con el número del paso a la izquierda (✔ si ya está hecho). El parpadeo sigue igual: es lo que devuelve a la persona a donde iba.
         head.innerHTML = '<span class="gd-num" aria-hidden="true">' + (s === 'done' ? '✔' : (i + 1)) + '</span><span class="gd-mid">' + (pill ? (startBtn ? '<button type="button" class="gd-pill gd-start">' + pill + '</button>' : '<span class="gd-pill">' + pill + '</span>') : '') + '<span class="gd-names">' + escHtml(names) + '</span></span>' + ((s === 'pend' && !isHere && collapsed) ? '<button type="button" class="gd-ok">✅ Completado</button>' : '') + (isHere ? '' : '<span class="gd-chev">' + (collapsed ? '▼' : '▲') + '</span>');
+        if (s === 'done' && !isHere) {   // 02/12/2026: botón redondo verde al inicio del bloque completado para reiniciarlo (vuelve a quedar pendiente de hacer)
+          var rdBtn = document.createElement('button'); rdBtn.type = 'button'; rdBtn.className = 'gd-redo'; rdBtn.setAttribute('aria-label', 'Reiniciar este bloque'); rdBtn.title = 'Reiniciar este bloque'; rdBtn.innerText = '↺';
+          rdBtn.onclick = function(ev) { ev.stopPropagation(); gdRedo(dayId, b); };
+          var midEl = head.querySelector('.gd-mid'); if (midEl) head.insertBefore(rdBtn, midEl); else head.appendChild(rdBtn);
+        }
         var okBtn = head.querySelector('.gd-ok');   // bloque pendiente que en realidad ya hizo: lo marca completado (con ventanita de cargas si las hay)
         if (okBtn) okBtn.onclick = function(ev) { ev.stopPropagation(); bdOpen(b.srId); };
         var gdSt = head.querySelector('.gd-start');   // botón de inicio en la franja del bloque: hace lo mismo que «Iniciar temporizador»
@@ -19542,6 +19562,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { t: 'Dentro de un día: el objetivo', x: 'Lo primero que ves es «💡 Objetivo de este entreno»: qué vas a trabajar hoy y para qué te sirve.' },
       { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día.' },
       { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
+      { t: 'Dentro de un día: reiniciar un bloque', x: 'Cuando un bloque ya está completado (✔), a la izquierda de su franja aparece un botón redondo verde «↺». Tócalo y confirma para hacer ese bloque de nuevo; tus marcas guardadas no se borran.' },
       { t: 'Dentro de un día: registrar tus series', x: 'Cada ejercicio dice cuántas series y repeticiones hacer y qué tan pesado ir, por ejemplo «3 series × 14 reps · peso moderado». En cada ejercicio toca el botoncito «📝 Marcas anteriores»: se abre una ventana para anotar el peso y las repeticiones de cada serie. Arriba de esa ventana ves tu «Marca anterior» con su fecha y el botón «⤴️ Montar marca anterior» para llenarla con un toque. La app guarda lo que anotas para el próximo entreno. En el temporizador, bajo el ejercicio, ves tu «Marca anterior» de esa serie (por ejemplo «30 lbs × 8 reps»); si al anotar la superas, aparece una celebración corta 🏆.' },
       { t: 'Dentro de un día: «Ver demostración»', x: 'Cada ejercicio tiene su video. Si el video no se ve, toca «¿El video no se ve? Avisar al coach», debajo del ejercicio o en la ventana del video, y se le avisa automáticamente.' },
       { t: 'Dentro de un día: la animación', x: 'Muchos ejercicios tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande y toca «Cerrar» para volver. Si un ejercicio no la tiene, usa «Ver demostración».' },
