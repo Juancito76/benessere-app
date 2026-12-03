@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-03-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-03-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1136,6 +1136,9 @@
       #ficha_app .metric-card, #ficha_app .fv-prof div { background: #f7f7f7 !important; }
       #ficha_app svg text { fill: #111 !important; } #ficha_app svg line { stroke: #ccc !important; }
       #ficha_app svg rect { fill: #2b8a99 !important; }
+      #ficha_app .sil-panel svg tspan { fill: #111 !important; }
+      #ficha_app .sil-panel svg g { fill: #e8eef2 !important; }
+      #ficha_app .med-panel > svg { max-width: 420px !important; margin: 0 auto; }
       #ficha_app .med-table-wrap { overflow: visible !important; border: none !important; }
       #ficha_app .med-table { font-size: 8px !important; } #ficha_app .med-table th, #ficha_app .med-table td { padding: 3px 4px !important; position: static !important; }
       .fv-pc, .metric-card { break-inside: avoid; }
@@ -20272,8 +20275,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var FV = { data: null, key: '', overlay: false };
     function fichaViewHtml(d) {
       var p = d.p || {}, entries = d.log.map(function(e) { return { d: e.d, v: e.v, src: 'c', by: (d.authors || {})[e.d] || '' }; });
-      var rows = [['Objetivo', p.objetivo], ['Estatura', p.estatura ? (parseNum(p.estatura) < 3 ? Math.round(parseNum(p.estatura) * 100) + ' cm' : p.estatura + (/cm/i.test(p.estatura) ? '' : ' cm')) : ''], ['Edad', p.edad], ['Frecuencia', p.frecuencia], ['Lesiones', p.lesiones], ['Enfermedades', p.enfermedades], ['Experiencia', p.experiencia], ['Notas', p.notas], ['Cumpleaños', p.cum ? (contactFmtBirthday(p.cum) || p.cum) : ''], ['Lesiones (nota del cliente)', p.lesiones_c], ['Enfermedades / cirugías (nota del cliente)', p.enfermedades_c]].filter(function(r) { return r[1] && String(r[1]).trim() && String(r[1]).trim() !== '-'; });
-      var prof = rows.length ? '<div class="fv-prof">' + rows.map(function(r) { return '<div><span>' + r[0] + '</span><b>' + escHtml(r[1]) + '</b></div>'; }).join('') + '</div>' : '';
+      // Mismo orden y mismas tarjetas que «Datos y asistencia» de los clientes con rutina
+      var est = p.estatura ? (parseNum(p.estatura) < 3 ? Math.round(parseNum(p.estatura) * 100) + ' cm' : p.estatura + (/cm/i.test(p.estatura) ? '' : ' cm')) : '';
+      function card(t, v) { v = String(v == null ? '' : v).trim(); return (v && v !== '-') ? '<div class="metric-card"><div class="metric-title">' + t + '</div><div class="metric-val" style="font-size:0.8rem; font-weight:600;">' + escHtml(v) + '</div></div>' : ''; }
+      var prof = '<div class="metrics-grid"><div class="metric-card"><div class="metric-title">Objetivo</div><div class="metric-val" style="color:var(--accent); font-size:0.85rem;">' + escHtml(p.objetivo || '-') + '</div></div>' +
+        '<div class="metric-card"><div class="metric-title">Estatura</div><div class="metric-val">' + escHtml(est || '-') + '</div></div>' +
+        card('Edad', p.edad) + card('Frecuencia', p.frecuencia) + card('Experiencia', p.experiencia) + card('Lesiones (registro del coach)', p.lesiones) + card('Enfermedades / cirugías (coach)', p.enfermedades) +
+        card('Notas', p.notas) + card('Cumpleaños', p.cum ? (contactFmtBirthday(p.cum) || p.cum) : '') + card('Lesiones (nota del cliente)', p.lesiones_c) + card('Enfermedades / cirugías (nota del cliente)', p.enfermedades_c) + '</div>';
       var body;
       if (!entries.length) body = '<div class="med-sum" style="margin:14px 0;">Todavía no hay mediciones registradas.</div>';
       else {
@@ -20287,13 +20295,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var printKeys = ['m_peso_kg', 'm_grasa', 'm_musculo', 'm_cintura1', 'm_cadera', 'm_visceral'].filter(function(k) { return keys.some(function(f) { return f.k === k; }) && medSeries(entries, k).length >= 1; });
         var printCharts = printKeys.map(function(k) { var f = fieldInfo(k); return '<div class="fv-pc"><div class="fv-pct">' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '</div>' + medChartSvg(medSeries(entries, k), f.unit) + '</div>'; }).join('');
         var noteRows = Object.keys(d.notes || {}).sort().map(function(dt) { return '<li><b>' + fmtDate(dt) + ':</b> ' + escHtml(d.notes[dt]) + '</li>'; }).join('');
-        body = '<div class="med-h">Última medición · ' + fmtDate(lastDate) + '</div><div class="metrics-grid">' + cards + '</div>' +
+        body = silHtml(entries) + '<div class="med-h">Última medición · ' + fmtDate(lastDate) + '</div><div class="metrics-grid">' + cards + '</div>' +
+          last3Html(entries, keys) +
           '<div class="no-print"><div class="med-h">Evolución</div><div id="fv_chart_box">' + medChartBlock(entries, athMedKey, 'fichaViewMetric') + '</div></div>' +
           '<div class="print-only"><div class="med-h">Evolución</div><div class="fv-pcs">' + printCharts + '</div></div>' +
           '<div class="med-h">Historial de mediciones</div>' + medTableHtml(entries, 'athlete') +
+          '<div class="med-sum">● = medición del coach</div>' +
           (noteRows ? '<div class="med-h">Notas</div><ul class="fv-notes">' + noteRows + '</ul>' : '');
       }
-      return '<div class="fv-head"><div><div class="fv-brand">BENESSERE GYM</div><div class="fv-sub">Ficha técnica · ' + fmtDate(todayIso()) + '</div></div>' +
+      return '<div class="fv-head"><div><div class="fv-brand">BENESSERE GYM</div><div class="fv-sub">Datos y asistencia · ' + fmtDate(todayIso()) + '</div></div>' +
         '<div class="no-print fv-btns">' + (FV.overlay ? '' : '<button type="button" class="btn btn-secondary" id="fv_install_btn" style="display:none;" onclick="installApp()">📲 Instalar</button>') + '<button type="button" class="btn btn-accent" onclick="window.print()">🖨️ Guardar PDF</button>' + (FV.overlay ? '<button type="button" class="btn btn-secondary" onclick="fichaViewClose()">✕ Cerrar</button>' : '') + '</div></div>' +
         '<h2 class="fv-name">' + escHtml(p.nombre || d.name || '') + '</h2>' + prof + body +
         '<div class="fv-foot">Benessere Gym · Juntos somos más fuertes</div>';
