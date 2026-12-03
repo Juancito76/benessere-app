@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-02-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-03-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -16491,23 +16491,33 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var url = nm ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(nm + ' ejercicio') : 'https://www.youtube.com/';
       window.open(url, '_blank', 'noopener');
     }
-    // Al pegar (o cambiar) el link en un campo de video de «Editar ejercicio», se abre solo en la ventana emergente «Probar»
+    // Al pegar el link en CUALQUIER campo de video (constructor, alternativa, «Videos que faltan», Clases y Retos, «Editar ejercicio»), se abre solo la ventana flotante «Probar»
     (function() {
-      function autoTest(inp) {
+      function isEdx(t) { return /^edx_.*_video$/.test(t.id || ''); }
+      function isField(t) { return !!t && t.tagName === 'INPUT' && (isEdx(t) || /^vm_in_\d+$/.test(t.id || '') || vidIsInput(t) || /\.altVideo\s*=/.test(t.getAttribute('oninput') || '')); }
+      function autoTest(t) {
         try {
-          var v = String(inp.value || '').trim();
-          if (!/^https?:\/\//i.test(v) || inp._edxTested === v) return;
-          inp._edxTested = v;
-          edxTestVideo(inp.id);
-        } catch (e) {}
+          var v = String(t.value || '').trim();
+          if (!/^https?:\/\//i.test(v)) return;
+          if (isEdx(t)) {
+            if (t._edxTested === v) return;
+            t._edxTested = v; edxTestVideo(t.id); return;
+          }
+          if (!ytIdStrict(v)) return;
+          var m = (t.getAttribute('oninput') || '').match(/^\s*(routineDays\[\d+\]\.items\[\d+\]\.sub\[\d+\]\.(?:video|altVideo))\s*=/);
+          t.blur();   // igual que tocar «▶ Probar»: primero queda guardado el link, y el teclado del celular no tapa el video
+          if (m) { testVideoLink(m[1]); return; }
+          var g = /^vm_in_(\d+)$/.exec(t.id || ''), nm = g && VM_G[+g[1]] ? VM_G[+g[1]].name : '';
+          if (demoFloatOpen(v, true, false, '', true, nm) && g) document.getElementById('demo_float').style.zIndex = 100040;   // por encima del panel «Videos que faltan»
+        } catch (e) { console.error(e); }
       }
       document.addEventListener('paste', function(e) {
         var t = e.target;
-        if (t && t.tagName === 'INPUT' && /^edx_.*_video$/.test(t.id || '')) setTimeout(function() { autoTest(t); }, 80);
+        if (isField(t)) setTimeout(function() { autoTest(t); }, 80);
       }, true);
-      document.addEventListener('change', function(e) {
+      document.addEventListener('change', function(e) {   // «Editar ejercicio»: también si el link se escribe o se arrastra
         var t = e.target;
-        if (t && t.tagName === 'INPUT' && /^edx_.*_video$/.test(t.id || '')) autoTest(t);
+        if (t && t.tagName === 'INPUT' && isEdx(t)) autoTest(t);
       }, true);
     })();
     function edxRestHtml(p, item) {
