@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-03-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-05-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1476,6 +1476,7 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
           <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-accent" onclick="fichaImportText()">✅ Aplicar a la ficha</button>
             <button type="button" class="btn btn-secondary" onclick="fichaExportTextBox()">📤 Texto de la ficha (todas las fechas)</button>
+            <button type="button" class="btn btn-secondary" onclick="fichaGymSyncAll()">🔄 Actualizar asistencia en las fichas</button>
           </div>
         </details>
         <div id="ficha_actions" style="display:none; gap:8px; margin-top:8px; flex-wrap:wrap;">
@@ -19839,8 +19840,26 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           if (e.t && typeof e.t === 'object') texts[e.d] = e.t;
         });
         log.sort(byDate);
-        return { p: (o.p && typeof o.p === 'object') ? o.p : {}, log: log, notes: notes, texts: texts, authors: authors, dc: Array.isArray(o.dc) ? o.dc.filter(isIsoDate) : [], hist: Array.isArray(o.h) ? o.h.filter(function(x) { return x && isIsoDate(x.d) && (x.a === 'e' || x.a === 'b'); }).slice(-300) : [] };
+        var gy = Array.isArray(o.g) ? o.g.filter(isIsoDate) : [];
+        try { var gnm = normName((o.p && o.p.nombre) || ''); if (gnm && gy.length) FICHA_GKEEP[gnm] = gy; } catch (eg) {}
+        return { g: gy, p: (o.p && typeof o.p === 'object') ? o.p : {}, log: log, notes: notes, texts: texts, authors: authors, dc: Array.isArray(o.dc) ? o.dc.filter(isIsoDate) : [], hist: Array.isArray(o.h) ? o.h.filter(function(x) { return x && isIsoDate(x.d) && (x.a === 'e' || x.a === 'b'); }).slice(-300) : [] };
       } catch (e) { return null; }
+    }
+    // Días que el cliente entró al gym (del Excel de accesos de Recepción), guardados dentro de la ficha para que el enlace de ficha (clientes sin rutina) muestre su asistencia.
+    // Se suman a lo que la ficha ya traía, así el historial crece más allá de lo que conserva el Excel.
+    var FICHA_GKEEP = {};
+    function fichaGymFor(name) {
+      var k = normName(name || ''); if (!k) return null;
+      var set = {}, old = FICHA_GKEEP[k] || [], any = old.length > 0;
+      old.forEach(function(x) { set[x] = 1; });
+      try {
+        if (!ATT.data) attLoad();
+        var mt = ATT.data ? attMatch({ key: k, name: name }) : null;
+        if (mt && mt.p) { any = true; (mt.p.d || []).concat(mt.p.x || []).forEach(function(x) { if (isIsoDate(x)) set[x] = 1; }); }
+      } catch (e) {}
+      if (!any) return null;
+      var l = Object.keys(set).sort(); if (l.length > 800) l = l.slice(-800);
+      FICHA_GKEEP[k] = l; return l;
     }
     function fichaBuild(perfil, log, notes, texts, authors, dc, hist) {
       var m = normalizeMeasureLog(log).map(function(e) {
@@ -19851,6 +19870,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         return o;
       });
       var out = { v: 1, p: perfil, m: m };
+      try { var gg = fichaGymFor(perfil && perfil.nombre); if (gg && gg.length) out.g = gg; } catch (eg) {}
       if (dc && dc.length) out.dc = dc;
       if (hist && hist.length) out.h = hist.slice(-300);
       return out;
@@ -20271,13 +20291,37 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }).catch(function() {});
     }
 
+
+    // Coach: copia a cada ficha los días de gym del Excel de accesos (para el enlace de ficha de clientes sin rutina)
+    async function fichaGymSyncAll() {
+      var pin = fichaPin(); if (!pin) { fichaSet('Entra como coach (con tu PIN) para actualizar.', 'err'); return; }
+      try { if (!ATT.data) attLoad(); } catch (e) {}
+      if (!ATT.data) { await appAlert('Primero carga el Excel de accesos en 🚪 Recepción o en «Mis clientes → Asistencia».'); return; }
+      await fichaLoadList(true);
+      var list = (FICHA.list || []).slice(), done = 0, same = 0, none = 0, fail = 0;
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i]; fichaSet('Actualizando asistencia… ' + (i + 1) + ' de ' + list.length);
+        try {
+          var j = await postJson({ a: 'ficha', pin: pin, c: f.c }, 30000), d = (j && j.ok) ? fichaDecode(j.p) : null; if (!d) { fail++; continue; }
+          var pf = JSON.parse(JSON.stringify(d.p || {})); if (!pf.nombre) pf.nombre = f.n;
+          var g = fichaGymFor(pf.nombre); if (!g || !g.length) { none++; continue; }
+          if (JSON.stringify(g) === JSON.stringify(d.g || [])) { same++; continue; }
+          var j2 = await postJson({ a: 'ficha_guardar', pin: pin, c: f.c, n: f.n, p: fichaEncode(fichaBuild(pf, d.log, d.notes, d.texts, d.authors, d.dc, d.hist)), rev: j.rev, r: fichaSummary(pf, d.log) }, 30000);
+          if (j2 && j2.ok) done++; else fail++;
+        } catch (e) { fail++; }
+      }
+      FICHA.listAt = 0;
+      fichaSet('✅ Asistencia puesta al día: ' + done + ' fichas actualizadas, ' + same + ' ya estaban al día, ' + none + ' sin asistencias en el Excel' + (fail ? ', ' + fail + ' con error' : '') + '.', fail ? 'err' : 'ok');
+    }
+
     // ----- visor de la ficha (enlace privado, PDF) -----
-    var FV = { data: null, key: '', overlay: false };
+    var FV = { data: null, key: '', overlay: false, ym: '' };
     function fichaViewHtml(d) {
       var p = d.p || {}, entries = d.log.map(function(e) { return { d: e.d, v: e.v, src: 'c', by: (d.authors || {})[e.d] || '' }; });
       // Mismo orden y mismas tarjetas que «Datos y asistencia» de los clientes con rutina
       var est = p.estatura ? (parseNum(p.estatura) < 3 ? Math.round(parseNum(p.estatura) * 100) + ' cm' : p.estatura + (/cm/i.test(p.estatura) ? '' : ' cm')) : '';
       function card(t, v) { v = String(v == null ? '' : v).trim(); return (v && v !== '-') ? '<div class="metric-card"><div class="metric-title">' + t + '</div><div class="metric-val" style="font-size:0.8rem; font-weight:600;">' + escHtml(v) + '</div></div>' : ''; }
+      var fvv = fvVisits(d), hasG = fvv.total > 0;
       var prof = '<div class="metrics-grid"><div class="metric-card"><div class="metric-title">Objetivo</div><div class="metric-val" style="color:var(--accent); font-size:0.85rem;">' + escHtml(p.objetivo || '-') + '</div></div>' +
         '<div class="metric-card"><div class="metric-title">Estatura</div><div class="metric-val">' + escHtml(est || '-') + '</div></div>' +
         card('Edad', p.edad) + card('Frecuencia', p.frecuencia) + card('Experiencia', p.experiencia) + card('Lesiones (registro del coach)', p.lesiones) + card('Enfermedades / cirugías (coach)', p.enfermedades) +
@@ -20305,8 +20349,74 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       return '<div class="fv-head"><div><div class="fv-brand">BENESSERE GYM</div><div class="fv-sub">Datos y asistencia · ' + fmtDate(todayIso()) + '</div></div>' +
         '<div class="no-print fv-btns">' + (FV.overlay ? '' : '<button type="button" class="btn btn-secondary" id="fv_install_btn" style="display:none;" onclick="installApp()">📲 Instalar</button>') + '<button type="button" class="btn btn-accent" onclick="window.print()">🖨️ Guardar PDF</button>' + (FV.overlay ? '<button type="button" class="btn btn-secondary" onclick="fichaViewClose()">✕ Cerrar</button>' : '') + '</div></div>' +
-        '<h2 class="fv-name">' + escHtml(p.nombre || d.name || '') + '</h2>' + prof + body +
+        '<h2 class="fv-name">' + escHtml(p.nombre || d.name || '') + '</h2>' + (hasG ? '<div class="no-print">' + fvMonthHtml(d, fvv) + fvLogrosHtml(d, fvv) + fvCalHtml(fvv) + '</div>' : '') + prof + body + fvAsistHtml(d, fvv) +
         '<div class="fv-foot">Benessere Gym · Juntos somos más fuertes</div>';
+    }
+
+    // ----- Asistencia, calendario, logros y mes en la ficha por enlace (clientes sin rutina): salen de los días de gym guardados en la ficha -----
+    function fvGoal(p) { var m = String((p && p.frecuencia) || '').match(/[1-7]/); return m ? +m[0] : 0; }
+    function fvVisits(d) {
+      var dates = {}, weeks = {}, today = todayIso(), total = 0;
+      (d.g || []).forEach(function(x) { if (isIsoDate(x) && x <= today) dates[x] = 1; });
+      Object.keys(dates).forEach(function(x) { var m = attWeekOf(x).from; weeks[m] = (weeks[m] || 0) + 1; total++; });
+      return { dates: dates, weeks: weeks, total: total };
+    }
+    function fvMonthHtml(d, v) {
+      var goal = fvGoal(d.p), today = todayIso(), ym = today.slice(0, 7), mes = ATT_MESES[+ym.slice(5, 7) - 1];
+      var nDays = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), dNow = +today.slice(8, 10), n = 0;
+      Object.keys(v.dates).forEach(function(x) { if (x.slice(0, 7) === ym) n++; });
+      var h = '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">📊 Cómo va tu ' + escHtml(mes) + '</span></div>';
+      if (!goal) return h + '<div class="dx-note">Cuando tu coach anote cuántos días entrenas por semana, aquí verás tu avance del mes.</div></div>';
+      var total = Math.max(1, Math.round(goal * nDays / 7)), toDate = Math.max(1, Math.round(goal * dNow / 7)), pct = Math.min(100, Math.round(n / total * 100)), mark = Math.min(100, Math.round(toDate / total * 100));
+      var ok = n >= toDate, col = ok ? '#06d6a0' : (n >= toDate * 0.6 ? '#ffd166' : '#ff9f1c');
+      return h + '<div style="display:flex; align-items:baseline; gap:8px;"><span style="font-size:2rem; font-weight:900; color:' + col + '; line-height:1;">' + n + '</span><span style="font-size:0.85rem; color:var(--muted);">de ' + total + ' entrenamientos del mes</span></div>' +
+        '<div style="position:relative; height:12px; background:#222; border-radius:8px; margin:10px 0 6px; overflow:hidden;"><div style="height:100%; width:' + pct + '%; background:' + col + '; border-radius:8px;"></div><div style="position:absolute; top:0; bottom:0; left:' + mark + '%; width:2px; background:#fff; opacity:.8;"></div></div>' +
+        '<div class="dx-note">La raya blanca marca dónde deberías ir hoy (' + toDate + '). ' + (ok ? '¡Vas al día! 💪' : 'Te faltan ' + (toDate - n) + ' para ir al día: ¡todavía llegas!') + '</div></div>';
+    }
+    function fvLogrosHtml(d, v) {
+      var goal = fvGoal(d.p), cur = v.weeks[attWeekOf(todayIso()).from] || 0, perfect = goal ? Object.keys(v.weeks).filter(function(m) { return v.weeks[m] >= goal; }).length : 0;
+      var list = LOGROS.filter(function(l) { return l.k !== 'semana' || goal; }).map(function(l) {
+        var sem = l.k === 'semana', need = sem ? goal : l.n, have = Math.min(need, sem ? cur : v.total), ok = sem ? perfect > 0 : v.total >= l.n, falta = need - have;
+        var tx = l.k === 'v1' ? 'Anota tu primer entreno y es tuyo.' : (sem ? 'Esta semana llevas ' + have + ' de ' + need + (need === 1 ? ' día.' : ' días.') : have + ' de ' + need + ' visitas · te ' + (falta === 1 ? 'falta 1.' : 'faltan ' + falta + '.'));
+        return { k: l.k, ic: l.ic, t: l.t, ok: ok, have: have, need: need, tx: tx };
+      });
+      var next = null; list.forEach(function(l) { if (!l.ok && (!next || l.have / l.need > next.have / next.need)) next = l; });
+      var h = '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">🏅 Mis logros</span><span class="dx-sub">' + (v.total === 1 ? '1 visita' : v.total + ' visitas') + '</span></div>';
+      if (next) h += '<div class="lg-next"><div class="lg-next-ic">' + next.ic + '</div><div style="flex:1; min-width:0;"><div class="lg-next-k">Próximo logro</div><div class="lg-next-t">' + next.t + '</div>' +
+        '<div class="lg-bar"><div style="width:' + Math.round(next.have / next.need * 100) + '%;"></div></div><div class="lg-next-x">' + next.tx + '</div></div></div>';
+      else h += '<div class="lg-all">🎉 ¡Tienes todos los logros!</div>';
+      h += '<div class="lg-grid">' + list.map(function(l) {
+        var extra = l.k === 'semana' && perfect > 1 ? ' ×' + perfect : '';
+        return '<div class="lg-badge' + (l.ok ? ' on' : '') + '"><div class="lg-ic">' + l.ic + '</div><div class="lg-t">' + l.t + '</div><div class="lg-s">' + (l.ok ? '✓ Logrado' + extra : 'Por lograr') + '</div></div>';
+      }).join('') + '</div>' + (goal ? '<div class="dx-note">Semana perfecta: venir en una semana (lunes a domingo) los ' + goal + (goal === 1 ? ' día' : ' días') + ' de tu rutina.</div>' : '') + '</div>';
+      return h;
+    }
+    function fvCalMove(n) { FV.ym = calShift(FV.ym || todayIso().slice(0, 7), n); fichaViewRender(); }
+    function fvCalHtml(v) {
+      var today = todayIso(), now = today.slice(0, 7), all = Object.keys(v.dates).sort(), min = all.length ? all[0].slice(0, 7) : now; if (min > now) min = now;
+      if (!FV.ym || FV.ym > now) FV.ym = now; if (FV.ym < min) FV.ym = min;
+      var ym = FV.ym, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
+      for (var i = 0; i < off; i++) cells += '<span></span>';
+      for (var d = 1; d <= nDays; d++) {
+        var iso = ym + '-' + pad2(d), k = v.dates[iso]; if (k) count++;
+        cells += '<span class="cal-d' + (k ? ' app' : '') + (iso === today ? ' hoy' : '') + (iso > today ? ' fut' : '') + '">' + d + '</span>';
+      }
+      return '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">🗓️ Calendario</span><span class="dx-sub">' + (count === 1 ? '1 día' : count + ' días') + ' en el mes</span></div>' +
+        '<div class="cal-nav"><button type="button" aria-label="Mes anterior" onclick="fvCalMove(-1)"' + (ym <= min ? ' disabled' : '') + '>‹</button><b>' + calMesTxt(ym) + '</b><button type="button" aria-label="Mes siguiente" onclick="fvCalMove(1)"' + (ym >= now ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="cal-grid">' + cells + '</div><div class="dx-note">' + (count ? 'Los días marcados son los que entrenaste.' : 'Sin días anotados este mes.') + '</div></div>';
+    }
+    function fvAsistHtml(d, v) {
+      var goal = fvGoal(d.p), h = '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">📅 Asistencia al gym</span></div>';
+      if (!v.total) return h + '<div class="dx-note">Aquí verás cuántas veces vas por semana. Aparecen cuando tu coach actualiza tu ficha con el reporte de accesos del gym.</div></div>';
+      var today = todayIso(), cur = attWeekOf(today).from, first = attWeekOf(Object.keys(v.dates).sort()[0]).from, weeks = [], known = [];
+      for (var i = 11; i >= 0; i--) {
+        var mon = addDaysIso(cur, -7 * i); if (mon < first) continue;
+        var w = { iso: mon, n: v.weeks[mon] || 0, partial: mon === cur }; weeks.push(w); if (!w.partial) known.push(w);
+      }
+      var met = goal ? known.filter(function(x) { return x.n >= goal; }).length : 0, avg = known.length ? known.reduce(function(t, x) { return t + x.n; }, 0) / known.length : 0;
+      return h + '<div class="dx-note">Días que entraste por semana · últimas 12 semanas' + (goal ? ' · línea amarilla = tu meta (' + goal + ' días)' : '') + '</div>' + asistChart(weeks, goal) +
+        '<div class="dx-note">' + (goal && known.length ? 'Cumpliste la meta en <b>' + met + ' de ' + known.length + '</b> semanas · ' : '') + (known.length ? 'Promedio: <b>' + (Math.round(avg * 10) / 10).toString().replace('.', ',') + '</b> días por semana' : '') + (weeks.some(function(x) { return x.partial; }) ? ' · la última barra (punteada) es la semana en curso' : '') + '</div></div>';
     }
     function fichaViewMetric(k) { athMedKey = k; fichaViewRender(); }
     function fichaViewRender() {
