@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-03-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-07-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1186,6 +1186,8 @@
     .gm-box .gm-h { font-size: 1.35rem; font-weight: 900; color: var(--primary); line-height: 1.2; margin-bottom: 8px; }
     .gm-box .gm-p { font-size: 1rem; color: #f0f0f0; line-height: 1.45; margin-bottom: 12px; }
     .gm-go { display: block; width: 100%; padding: 24px 10px; border: 0; border-radius: 18px; background: linear-gradient(135deg, #1fe0a8, #06c995); color: #00281a; font-family: inherit; font-size: 1.5rem; font-weight: 900; cursor: pointer; box-shadow: 0 8px 22px rgba(6,214,160,.35); }
+    .gm-cont { margin: 6px 0 14px; font-size: 1.25rem; padding: 18px 10px; }
+    .gm-cont span { display: block; font-size: .85rem; font-weight: 800; margin-top: 4px; opacity: .8; }
     .gm-back { display: block; width: 100%; margin-top: 12px; padding: 14px; background: #1c1c1c; border: 1.5px solid #444; border-radius: 14px; color: #ddd; font-family: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
     #gm_end, #bye_end { position: fixed; inset: 0; z-index: 100040; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .gm-feel { flex: 1; padding: 14px 4px; background: #1f1f1f; border: 2px solid #3a3a3a; border-radius: 16px; color: #fff; font-family: inherit; font-size: .95rem; font-weight: 800; cursor: pointer; }
@@ -12722,12 +12724,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       document.getElementById('tm_rnd').onclick = clsAmrapPlus;
       document.getElementById('tm_stop').onclick = ctStop;
       document.getElementById('tm_exit').onclick = async function() {
-        if (guiadoOn() && CT.guide && !CT.guide.cls) {   // modo guiado: al salir queda la ventana con «Continuar» para retomar donde iba
+        if (guiadoOn() && CT.guide && !CT.guide.cls) {   // modo guiado (07/12/2026): al salir se queda dentro del día, con los bloques completados y los pendientes y el botón «Continuar» arriba (antes salía la ventana de inicio y «Volver» lo sacaba a la pantalla principal)
           var gd0 = CT.guide.dayId;
-          if (!(await appConfirm('¿Salir del entreno?\n\nPuedes continuar después donde ibas.'))) return;
+          if (!CT.done && !(await appConfirm('¿Salir del temporizador?\n\nVas a ver tus bloques: los hechos y los que faltan. Puedes continuar donde ibas.'))) return;
           try { ctSaveResume(true); } catch (e) {}
-          ctClose(); delete WK_NAG[gd0];
-          setTimeout(function() { try { gmOpenDay(gd0); } catch (e) {} }, 250);
+          ctClose();
+          try { openModal(gd0); guidePaint(gd0); } catch (e) {}
+          setTimeout(function() { try { var cb = document.querySelector('#sec_rutina_' + gd0 + ' .gm-cont'); if (cb) cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 300);
           return;
         }
         if (CT.done || (await appConfirm('¿Salir del temporizador?\n\nEl bloque queda pendiente. Si ya lo terminaste, toca «✅ Completado» en su pestaña.'))) ctClose();
@@ -14394,8 +14397,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       sec.querySelectorAll('.gd-head').forEach(function(n) { n.remove(); });
       sec.querySelectorAll('.btn-yt-demo').forEach(function(a) { a.classList.remove('gd-demo-wait', 'gd-demo-seen'); });
       sec.querySelectorAll('.exercise-variant').forEach(function(el) { el.classList.remove('gd-done', 'gd-here', 'gd-next', 'gd-pend', 'gd-go', 'gd-open', 'gd-quiet', 'gd-demo-wait', 'gd-collapsed'); });
+      sec.querySelectorAll('.gm-cont').forEach(function(n) { n.remove(); });
       var blocks = guideBlocks(dayId); if (!blocks.length) return;
       var st = gdStatus(dayId, blocks);
+      try {   // modo guiado (07/12/2026): dentro del día, un botón grande arriba de los bloques para seguir el entreno guiado desde el que falta
+        var gmLeft = st.filter(function(x) { return x !== 'done'; }).length;
+        if (guiadoOn() && gmLeft && blocks[0] && blocks[0].el && blocks[0].el.parentNode) {
+          var gmB = document.createElement('button'); gmB.type = 'button'; gmB.className = 'gm-go gm-cont';
+          var gmDone = blocks.length - gmLeft;
+          gmB.innerHTML = (gmDone ? '▶ CONTINUAR MI ENTRENO' : '▶ EMPEZAR MI ENTRENO') + '<span>' + (gmDone ? gmDone + ' de ' + blocks.length + ' listos · faltan ' + gmLeft : blocks.length + (blocks.length === 1 ? ' parte' : ' partes')) + '</span>';
+          gmB.onclick = function() { gmStart(dayId); };
+          blocks[0].el.parentNode.insertBefore(gmB, blocks[0].el);
+        }
+      } catch (eG) {}
       var anyProgress = st.some(function(x) { return x !== 'next'; });
       var goIdx = st.indexOf('next'); if (goIdx < 0) goIdx = st.indexOf('pend');
       var anyOpen = blocks.some(function(b2, i2) { return st[i2] !== 'done' && (st[i2] === 'here' || !!GD_OPEN[b2.srId]); });
@@ -19589,7 +19603,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#gm_home_btn', t: 'Empieza aquí', x: 'Toca este botón verde cada vez que vengas a entrenar. La app abre el entreno que te toca hoy.' },
       { sel: '#ath_preg', t: 'Pregunta del día', x: 'Sale al entrar: toca una respuesta. Tu coach la ve.' },
       { t: 'Sigue la pantalla', x: 'Después de tocar «Empezar», la pantalla te dice qué ejercicio hacer, te muestra el video, cuenta el tiempo y te avisa cuándo descansar. No tienes que tocar nada más. Mientras tanto, tu coach ve que estás entrenando.' },
-      { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales, al volver tocas «Continuar» y sigues donde ibas.' },
+      { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales del temporizador, te quedas en tu entreno: ves los bloques hechos (✔) y los que faltan. Toca el botón verde «▶ Continuar mi entreno» y sigues donde ibas.' },
       { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
       { t: 'Al terminar', x: 'Tu entreno se guarda solo. Solo te preguntamos cómo te sentiste, para que tu coach lo sepa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes.' },
