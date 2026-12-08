@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-07-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -457,7 +457,6 @@
     .gd-go .gd-head { animation: gdBlinkY 1s ease-in-out infinite; }
     .exercise-card.gd-quiet .gd-head { animation: none !important; }
     .exercise-card.gd-open .gd-pill { background: #000; color: #ffee00; }
-    button.gd-start { border: 2px solid #ffee00; font-weight: 900; cursor: pointer; font-family: inherit; font-size: inherit; box-shadow: 0 2px 0 #ffee00; }
     @keyframes gdBlinkR { 0%,100% { border-color: #ff1744; box-shadow: 0 0 8px #ff1744, 0 0 22px rgba(255,23,68,.6); } 50% { border-color: rgba(255,23,68,.25); box-shadow: none; } }
     .btn-yt-demo.gd-demo-wait { border: 2px solid #ff1744; animation: gdBlinkR 1s ease-in-out infinite; }
     .btn-yt-demo.gd-demo-seen { opacity: .45; }   /* cada demostración que el cliente ya tocó se opaca sola; las demás del bloque siguen parpadeando */
@@ -558,6 +557,18 @@
     .gd-redo { flex: none; width: 36px; height: 36px; min-width: 36px; border-radius: 50%; border: 2px solid #06d6a0; background: #06d6a0; color: #000; font-size: 1.15rem; font-weight: 900; line-height: 1; padding: 0; margin-right: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .gd-redo:active { transform: scale(0.92); }
     .gd-ok { flex: none; background: #06d6a0; color: #000; border: none; border-radius: 20px; font-weight: 900; font-size: 0.72rem; padding: 8px 11px; cursor: pointer; white-space: nowrap; }
+    button.gd-start, button.gd-pill.gd-start { flex: none; width: 60px; height: 60px; min-width: 60px; min-height: 60px; padding: 0; border-radius: 50%; border: 2px solid #ffee00; background: #000; color: #ffee00; font-weight: 900; cursor: pointer; font-family: inherit; letter-spacing: 0; box-shadow: 0 2px 0 #ffee00; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1; box-sizing: border-box; transition: transform .12s ease; }
+    button.gd-start:active { transform: scale(0.94); }
+    button.gd-start.tip-hl { border-radius: 50% !important; }
+    button.gd-start .gd-st-ic { font-size: 18px; line-height: 1; margin-left: 2px; }
+    button.gd-start .gd-st-tx { font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px; line-height: 1; }
+    .gd-head.gd-has-start { gap: 10px; }
+    @media (max-width: 420px) {
+      .gd-head.gd-has-start { padding: 10px; gap: 8px; }
+      .gd-head.gd-has-start .gd-num { width: 34px; height: 34px; font-size: 1rem; }
+      .gd-head.gd-has-start .gd-chev { width: 34px; height: 34px; font-size: 0.85rem; }
+      .gd-head.gd-has-start .gd-names { font-size: 0.94rem; }
+    }
     .bd-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .bd-n { flex: none; width: 28px; font-size: 0.8rem; font-weight: 800; color: #aaa; text-align: left; }
     .bd-in { flex: 1; min-width: 0; height: 40px; text-align: center; background: #202020; border: 1px solid #333; color: #fff; border-radius: 8px; font-size: 1rem; }
@@ -912,6 +923,9 @@
     .med-table th { color: var(--muted); font-weight: 700; background: var(--card); line-height: 1.2; }
     .med-table th small { font-weight: 500; opacity: 0.8; }
     .med-table th:first-child, .med-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--card); }
+    .med-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; white-space: normal; max-width: 145px; }
+    .med-tag { display: inline-block; font-size: 0.62rem; font-weight: 700; line-height: 1.25; padding: 1px 6px; border-radius: 999px; background: rgba(255, 138, 179, 0.16); color: #ffb3cd; border: 1px solid rgba(255, 138, 179, 0.35); }
+    .med-tag.med-tag-et { background: rgba(179, 136, 255, 0.16); color: #d9c7ff; border-color: rgba(179, 136, 255, 0.35); }
     .med-x { background: transparent; border: none; cursor: pointer; font-size: 0.85rem; padding: 0 2px; }
     .med-lbl { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; margin: 8px 0 3px; }
     .med-in { width: 100%; padding: 9px 10px; background: var(--card-inner); border: 1px solid var(--border); color: #fff; border-radius: 8px; font-size: 0.9rem; }
@@ -1259,7 +1273,7 @@
         <div class="form-grid sec-body">
           <div class="form-group">
             <label>Género del Saludo</label>
-            <select id="clientGender">
+            <select id="clientGender" onchange="syncFemFields('m_')">
               <option value="o">Masculino (Bienvenido)</option>
               <option value="a">Femenino (Bienvenida)</option>
             </select>
@@ -1510,7 +1524,7 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
           <div class="form-group"><label>% Grasa Corporal</label><input type="text" id="m_grasa" placeholder="Ej: 15%"></div>
           <div class="form-group"><label>% Masa Muscular</label><input type="text" id="m_musculo" placeholder="Ej: 41%"></div>
           <div class="form-group"><label>Índice Visceral</label><input type="text" id="m_visceral" placeholder="Ej: Nivel 4"></div>
-          <div class="form-group"><label>Edad (años cumplidos)</label><input type="text" id="m_edad" placeholder="Ej: 32 años"></div>
+          <div class="form-group"><label>Edad (años cumplidos)</label><input type="text" id="m_edad" placeholder="Ej: 32 años" oninput="syncFemFields('m_')" onchange="syncFemFields('m_')"></div>
           <div class="form-group"><label>Edad Metabólica</label><input type="text" id="m_edad_meta" placeholder="Ej: 24 años"></div>
           <div class="form-group"><label>Espalda</label><input type="text" id="m_espalda" placeholder="Ej: 110 cm"></div>
           <div class="form-group"><label>Cintura 1 (Estrecha)</label><input type="text" id="m_cintura1" placeholder="Ej: 84 cm"></div>
@@ -1526,6 +1540,8 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
           <div class="form-group"><label>Estrés</label><select id="m_estres"><option value="">—</option><option value="Bajo">↘ Bajo</option><option value="Medio">⇒ Medio</option><option value="Alto">↗ Alto</option></select></div>
           <div class="form-group"><label>Kcal en reposo</label><input type="text" id="m_kcal" placeholder="Ej: 1293 kcal"></div>
           <div class="form-group"><label>IMC</label><input type="text" id="m_imc" placeholder="Ej: 29.3"></div>
+          <div class="form-group" id="m_ciclo_wrap" style="display:none;"><label>Momento del ciclo ese día</label><select id="m_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select></div>
+          <div class="form-group" id="m_etapa_wrap" style="display:none;"><label>Etapa</label><select id="m_etapa" onchange="syncFemFields('m_')"><option value="">Sin marcar</option><option value="premeno">Premenopausia</option><option value="meno">Menopausia</option></select></div>
           <div class="form-group" style="grid-column:1/-1;"><label>Nota de esta medición</label><input type="text" id="m_nota" placeholder="Ej: Toma de datos efectuada por el entrenador Kenneth"></div>
         </div>
         <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; align-items:center;">
@@ -1948,6 +1964,82 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     ];
     var MEASURE_PAIRS = [['m_muslo_der', 'm_muslo_izq', 'Muslo'], ['m_pant_der', 'm_pant_izq', 'Pantorrilla'], ['m_brazo_der', 'm_brazo_izq', 'Brazo']];   // un solo espacio con dos celdas (derecha | izquierda)
     var NIVEL_TXT = { 1: 'Bajo', 2: 'Medio', 3: 'Alto' }, NIVEL_ARW = { 1: '↘', 2: '⇒', 3: '↗' };
+    var CICLO_LABELS = { pre: 'Premenstrual', per: 'En el periodo', post: 'Post periodo' };
+    var ETAPA_LABELS = { premeno: 'Premenopausia', meno: 'Menopausia' };
+    function copyFemMeta(src, dst) {
+      if (!src || !dst) return;
+      var et = String(src.m_etapa || '');
+      if (ETAPA_LABELS[et]) dst.m_etapa = et;
+      var ci = String(src.m_ciclo || '');
+      if (CICLO_LABELS[ci] && dst.m_etapa !== 'meno') dst.m_ciclo = ci;
+    }
+    function hasMeasureNum(v) {
+      return !!v && MEASURE_FIELDS.some(function(f) { return v[f.k] != null && isFinite(v[f.k]); });
+    }
+    function calcAgeFromBirth(iso) {
+      if (!isIsoDate(iso)) return null;
+      var t = todayIso();
+      var y = parseInt(t.slice(0, 4), 10) - parseInt(iso.slice(0, 4), 10);
+      if (t.slice(5) < iso.slice(5)) y--;
+      return (y >= 0 && y <= 120) ? y : null;
+    }
+    function builderIsFem() {
+      var g = document.getElementById('clientGender');
+      if (g && g.value === 'a') return true;
+      return !!(typeof FICHA !== 'undefined' && FICHA.extra && FICHA.extra.genero === 'a');
+    }
+    function builderAge() {
+      var el = document.getElementById('m_edad');
+      var n = el ? parseNum(el.value) : null;
+      if (n !== null && isFinite(n) && n > 0 && n <= 120) return n;
+      return calcAgeFromBirth(typeof FICHA !== 'undefined' && FICHA.extra && FICHA.extra.cum);
+    }
+    function athleteAge(st) {
+      var ct = null, fcd = null;
+      try { ct = isCoachView() ? remoteContact() : contactLoad(); } catch (e) {}
+      try { fcd = fichaCliData(); } catch (e) {}
+      var a = calcAgeFromBirth(ct && ct.cum);
+      if (a !== null) return a;
+      a = calcAgeFromBirth(fcd && fcd.p && fcd.p.cum);
+      if (a !== null) return a;
+      var n = parseNum(fcd && fcd.p && fcd.p.edad);
+      if (n !== null && isFinite(n) && n > 0 && n <= 120) return n;
+      n = parseNum(st && st.measures && st.measures.m_edad);
+      return (n !== null && isFinite(n) && n > 0 && n <= 120) ? n : null;
+    }
+    function syncFemFields(pre) {
+      var cw = document.getElementById(pre + 'ciclo_wrap'), ew = document.getElementById(pre + 'etapa_wrap');
+      var cs = document.getElementById(pre === 'm_' ? 'm_ciclo' : pre + 'm_ciclo');
+      var es = document.getElementById(pre === 'm_' ? 'm_etapa' : pre + 'm_etapa');
+      if (!cw || !ew) return;
+      var fem = (pre === 'm_') ? builderIsFem() : !!(athleteActiveState && athleteActiveState.clientGender === 'a');
+      var age = (pre === 'm_') ? builderAge() : athleteAge(athleteActiveState);
+      var showB = fem && age !== null && age >= 40;
+      var etVal = (showB && es) ? String(es.value || '') : '';
+      var showA = fem && etVal !== 'meno';
+      cw.style.display = showA ? '' : 'none';
+      ew.style.display = showB ? '' : 'none';
+      if (!fem) { if (cs) cs.value = ''; if (es) es.value = ''; }
+    }
+    function readFemFields(pre, dst) {
+      syncFemFields(pre);
+      var cw = document.getElementById(pre + 'ciclo_wrap'), ew = document.getElementById(pre + 'etapa_wrap');
+      var cs = document.getElementById(pre === 'm_' ? 'm_ciclo' : pre + 'm_ciclo');
+      var es = document.getElementById(pre === 'm_' ? 'm_etapa' : pre + 'm_etapa');
+      var showB = !!(ew && ew.style.display !== 'none');
+      var showA = !!(cw && cw.style.display !== 'none');
+      var et = (showB && es) ? String(es.value || '') : '';
+      if (ETAPA_LABELS[et]) dst.m_etapa = et;
+      var ci = (showA && et !== 'meno' && cs) ? String(cs.value || '') : '';
+      if (CICLO_LABELS[ci]) dst.m_ciclo = ci;
+    }
+    function femTagsHtml(v) {
+      if (!v) return '';
+      var tags = [];
+      if (v.m_etapa && ETAPA_LABELS[v.m_etapa]) tags.push('<span class="med-tag med-tag-et">' + escHtml(ETAPA_LABELS[v.m_etapa]) + '</span>');
+      if (v.m_ciclo && CICLO_LABELS[v.m_ciclo] && v.m_etapa !== 'meno') tags.push('<span class="med-tag">' + escHtml(CICLO_LABELS[v.m_ciclo]) + '</span>');
+      return tags.length ? '<div class="med-tags">' + tags.join('') + '</div>' : '';
+    }
     var measureLog = [];     // constructor: mediciones guardadas [{ d: 'AAAA-MM-DD', v: { m_peso_kg: 78.5, ... } }]
     var athMedKey = '';      // medida que se grafica en la vista del atleta
 
@@ -1983,14 +2075,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return (d > 0 ? '▲ +' : '▼ −') + fmtNum(Math.abs(d)) + (unit === '%' ? ' pts' : (unit ? ' ' + unit : ''));
     }
 
-    // Deja solo mediciones válidas, con números, ordenadas por fecha
+    // Deja solo mediciones válidas, con números (y marcas opcionales de ciclo/etapa), ordenadas por fecha
     function normalizeMeasureLog(arr) {
       var out = [];
       (Array.isArray(arr) ? arr : []).forEach(function(e) {
         if (!e || !isIsoDate(e.d) || !e.v) return;
-        var v = {};
-        MEASURE_FIELDS.forEach(function(f) { var n = parseNum(e.v[f.k]); if (n !== null && isFinite(n)) v[f.k] = n; });
-        if (Object.keys(v).length) out.push({ d: e.d, v: v });
+        var v = {}, hasNum = false;
+        MEASURE_FIELDS.forEach(function(f) { var n = parseNum(e.v[f.k]); if (n !== null && isFinite(n)) { v[f.k] = n; hasNum = true; } });
+        if (!hasNum) return;
+        copyFemMeta(e.v, v);
+        out.push({ d: e.d, v: v });
       });
       out.sort(byDate);
       return out;
@@ -2098,7 +2192,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           ? (fichaCanEdit(e.d) ? '<td><button type="button" class="med-x" title="Editar" onclick="editMeasureEntry(\'' + e.d + '\')">✏️</button><button type="button" class="med-x" title="Borrar" onclick="deleteMeasureEntry(\'' + e.d + '\')">🗑</button></td>' : '<td title="La registró otro coach: solo esa persona la edita">🔒</td>')
           : '';
         var by = e.src === 'a' ? 'Cliente' : (e.by || '');
-        return '<tr><td>' + fmtDateTable(e.d) + mark + del + (by ? '<br><small style="color:var(--muted);">' + escHtml(by) + '</small>' : '') + '</td>' + cells + acts + '</tr>';
+        return '<tr><td>' + fmtDateTable(e.d) + mark + del + (by ? '<br><small style="color:var(--muted);">' + escHtml(by) + '</small>' : '') + femTagsHtml(e.v) + '</td>' + cells + acts + '</tr>';
       }).join('');
       return '<div class="med-table-wrap"><table class="med-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
     }
@@ -2107,6 +2201,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function initMeasureForm() {
       var f = document.getElementById('m_fecha');
       if (f && !f.value) f.value = todayIso();
+      syncFemFields('m_');
       renderMeasureLog();
     }
     function readMeasureForm() {
@@ -2116,6 +2211,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var n = el ? parseNum(el.value) : null;
         if (n !== null) v[f.k] = n;
       });
+      readFemFields('m_', v);
       return v;
     }
     async function saveMeasureEntry() {
@@ -2123,7 +2219,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var d = document.getElementById('m_fecha').value;
       if (!isIsoDate(d)) { await appAlert('Elige la fecha de la medición.'); return; }
       var v = readMeasureForm();
-      if (!Object.keys(v).length) { await appAlert('Escribe al menos una medida (por ejemplo el peso) antes de guardar.'); return; }
+      if (!hasMeasureNum(v)) { await appAlert('Escribe al menos una medida (por ejemplo el peso) antes de guardar.'); return; }
       if (!fichaCanEdit(d)) { await appAlert(fichaLockMsg(d)); return; }
       var i = indexOfDate(measureLog, d);
       if (i >= 0 && !sameValues(measureLog[i].v, v) && !(await appConfirm('Ya hay una medición del ' + fmtDate(d) + '. ¿Reemplazarla con estos valores?'))) return;
@@ -2251,7 +2347,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var el = document.getElementById('m_fecha');
       if (!el) return;
       var d = el.value, v = readMeasureForm();
-      if (!isIsoDate(d) || !Object.keys(v).length) return;
+      if (!isIsoDate(d) || !hasMeasureNum(v)) return;
       var i = indexOfDate(measureLog, d);
       if (i >= 0 && sameValues(measureLog[i].v, v)) return;
       if (!fichaCanEdit(d)) return;
@@ -2272,6 +2368,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var n = measureLog[i].v[f.k];
         document.getElementById(f.k).value = (n == null) ? '' : withUnit(n, f.unit);
       });
+      var ee = document.getElementById('m_etapa'), ce = document.getElementById('m_ciclo');
+      if (ee) ee.value = measureLog[i].v.m_etapa || '';
+      if (ce) ce.value = (measureLog[i].v.m_etapa === 'meno') ? '' : (measureLog[i].v.m_ciclo || '');
+      syncFemFields('m_');
       var ntE = document.getElementById('m_nota'); if (ntE) ntE.value = FICHA.notes[d] || '';
       var st = document.getElementById('med_status');
       if (st) st.innerText = '✏️ Editando la medición del ' + fmtDate(d) + '. Cambia lo que necesites y toca "Guardar".';
@@ -2415,6 +2515,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function renderMeasureLog() { try { renderMeasureLog0(); } finally { try { cliViewPaint(); } catch (e) {} } }
     function renderMeasureLog0() {
+      syncFemFields('m_');
       var box = document.getElementById('measureLogList');
       if (!box) return;
       var cnt = document.getElementById('med_count');
@@ -2477,6 +2578,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }
         h += '<div><label class="med-lbl">' + f.label + (f.unit && f.unit !== 'nivel' ? ' (' + f.unit + ')' : '') + '</label>' + measureInputHtml(f, pre) + '</div>';
       });
+      h += '<div id="' + pre + 'ciclo_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Momento del ciclo ese día</label><select class="med-in" id="' + pre + 'm_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select></div>' +
+        '<div id="' + pre + 'etapa_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Etapa</label><select class="med-in" id="' + pre + 'm_etapa" onchange="syncFemFields(\'' + pre + '\')"><option value="">Sin marcar</option><option value="premeno">Premenopausia</option><option value="meno">Menopausia</option></select></div>';
       return h;
     }
     function ensureAddForm() {
@@ -2537,6 +2640,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { fichaCliRefresh(); } catch (e) {}
       try { if (isCoachView() && COACH) fichaFromClient(st); } catch (e) {}
       ensureAddForm();
+      syncFemFields('med_new_');
       try {   // en modo coach, la medición se guarda en la rutina del cliente (se conserva y se suma a la del inicio)
         var cvOn = coachMeasureOn(), t1 = document.getElementById('med_add_sum'), t2 = document.getElementById('med_add_note'), b1 = document.getElementById('med_btn_save'), b2 = document.getElementById('med_btn_wa');
         if (t1) t1.innerText = cvOn ? '➕ Agregar medición de seguimiento' : '➕ Agregar una medición';
@@ -2572,20 +2676,23 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!st) return;
       var d = document.getElementById('med_new_date').value;
       if (!isIsoDate(d)) { await appAlert('Elige la fecha de la medición.'); return; }
-      var v = {};
+      var v = {}, numKeys = [];
       MEASURE_FIELDS.forEach(function(f) {
         var n = parseNum(document.getElementById('med_new_' + f.k).value);
-        if (n !== null) v[f.k] = n;
+        if (n !== null) { v[f.k] = n; numKeys.push(f.k); }
       });
-      var keys = Object.keys(v);
-      if (!keys.length) { await appAlert('Escribe al menos una medida (por ejemplo tu peso).'); return; }
+      if (!numKeys.length) { await appAlert('Escribe al menos una medida (por ejemplo tu peso).'); return; }
+      readFemFields('med_new_', v);
       var own = loadOwnMeasures(st.clientName), i = indexOfDate(own, d);
-      if (i >= 0) { Object.keys(v).forEach(function(k) { own[i].v[k] = v[k]; }); } else { own.push({ d: d, v: v }); }
+      if (i >= 0) { Object.keys(v).forEach(function(k) { own[i].v[k] = v[k]; }); if (own[i].v.m_etapa === 'meno') delete own[i].v.m_ciclo; } else { own.push({ d: d, v: v }); }
       own.sort(byDate);
       saveOwnMeasures(st.clientName, own);
       MEASURE_FIELDS.forEach(function(f) { document.getElementById('med_new_' + f.k).value = ''; });
+      var mc = document.getElementById('med_new_m_ciclo'), me = document.getElementById('med_new_m_etapa');
+      if (mc) mc.value = ''; if (me) me.value = '';
+      syncFemFields('med_new_');
       document.getElementById('med_add').open = false;
-      athMedKey = keys[0];
+      athMedKey = numKeys[0];
       renderAthleteMeasures();
       measurePush();   // el coach la ve en su ficha sin que el cliente tenga que enviar nada
       if (sendToCoach) sendMeasureToCoach(st, d, v);
@@ -2626,19 +2733,24 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!st || !coachMeasureOn()) return;
       var d = document.getElementById('med_new_date').value;
       if (!isIsoDate(d)) { await appAlert('Elige la fecha de la medición.'); return; }
-      var v = {};
-      MEASURE_FIELDS.forEach(function(f) { var n = parseNum(document.getElementById('med_new_' + f.k).value); if (n !== null) v[f.k] = n; });
-      if (!Object.keys(v).length) { await appAlert('Escribe al menos una medida (por ejemplo el peso).'); return; }
+      var v = {}, numKeys = [];
+      MEASURE_FIELDS.forEach(function(f) { var n = parseNum(document.getElementById('med_new_' + f.k).value); if (n !== null) { v[f.k] = n; numKeys.push(f.k); } });
+      if (!numKeys.length) { await appAlert('Escribe al menos una medida (por ejemplo el peso).'); return; }
+      readFemFields('med_new_', v);
       if (!fichaCanEdit(d)) { await appAlert(fichaLockMsg(d)); return; }
       var log = coachMeasureBase(st), i = indexOfDate(log, d);
       if (i >= 0) {
         if (!(await appConfirm('Ya hay una medición del ' + fmtDate(d) + '. ¿Actualizarla con lo que escribiste? (lo que dejes en blanco se conserva)'))) return;
         Object.keys(v).forEach(function(k) { log[i].v[k] = v[k]; });
+        if (log[i].v.m_etapa === 'meno') delete log[i].v.m_ciclo;
       } else log.push({ d: d, v: v });
       log.sort(byDate);
       MEASURE_FIELDS.forEach(function(f) { document.getElementById('med_new_' + f.k).value = ''; });
+      var mc = document.getElementById('med_new_m_ciclo'), me = document.getElementById('med_new_m_etapa');
+      if (mc) mc.value = ''; if (me) me.value = '';
+      syncFemFields('med_new_');
       var det = document.getElementById('med_add'); if (det) det.open = false;
-      athMedKey = Object.keys(v)[0];
+      athMedKey = numKeys[0];
       coachPersistMeasures(st, log, '✅ Medición del ' + fmtDate(d) + ' guardada en la rutina de ' + (st.clientName || 'el cliente') + '.', '', d);
     }
     async function coachDeleteMeasure(d) {
@@ -2653,6 +2765,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function sendMeasureToCoach(st, d, v) {
       var lines = ['*Medidas - ' + st.clientName + '*', 'Coach: ' + athleteCoachName, 'Fecha: ' + fmtDate(d), ''];
       MEASURE_FIELDS.forEach(function(f) { if (v[f.k] != null) lines.push('• ' + f.label + ': ' + withUnit(v[f.k], f.unit)); });
+      if (v.m_etapa && ETAPA_LABELS[v.m_etapa]) lines.push('• Etapa: ' + ETAPA_LABELS[v.m_etapa]);
+      if (v.m_ciclo && CICLO_LABELS[v.m_ciclo] && v.m_etapa !== 'meno') lines.push('• Momento del ciclo: ' + CICLO_LABELS[v.m_ciclo]);
       window.open('https://wa.me/' + athleteCoachPhone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
     }
     async function deleteOwnMeasure(d) {
@@ -5710,6 +5824,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       document.getElementById('m_estatura').value = '';
       document.getElementById('m_edad').value = '';
       MEASURE_FIELDS.forEach(function(f) { document.getElementById(f.k).value = ''; });
+      var rc = document.getElementById('m_ciclo'), re = document.getElementById('m_etapa');
+      if (rc) rc.value = ''; if (re) re.value = '';
       measureLog = []; try { fichaClearForm(); } catch (e) {}
       var fechaEl = document.getElementById('m_fecha');
       if (fechaEl) fechaEl.value = todayIso();
@@ -5776,6 +5892,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (/^(descanso|sueno)/.test(key)) return one('m_descanso');
       if (/^neat/.test(key)) return nivel('m_neat');
       if (/^estres/.test(key)) return nivel('m_estres');
+      if (/^(momento del )?ciclo/.test(key)) {
+        var cw = importNorm(val);
+        if (/pre/.test(cw)) { out.m_ciclo = 'pre'; return true; }
+        if (/post/.test(cw)) { out.m_ciclo = 'post'; return true; }
+        if (/periodo|menstru/.test(cw)) { out.m_ciclo = 'per'; return true; }
+        return false;
+      }
+      if (/^etapa/.test(key)) {
+        var ew = importNorm(val);
+        if (/premeno/.test(ew)) { out.m_etapa = 'premeno'; return true; }
+        if (/meno/.test(ew)) { out.m_etapa = 'meno'; return true; }
+        return false;
+      }
       return false;
     }
     // Guarda las medidas importadas como una medición con fecha (en el historial) y las deja en el formulario
@@ -5787,17 +5916,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var d = isIsoDate(dateIso) ? dateIso : todayIso();
       if (!fichaCanEdit(d)) { try { showToastTop('⚠️ La medición del ' + fmtDate(d) + ' es de otro coach: no se cambió'); } catch (e) {} return 0; }
       var v = {};
-      keys.forEach(function(k) { if (isFinite(meas[k])) v[k] = meas[k]; });
+      keys.forEach(function(k) { if (fieldInfo(k) && isFinite(meas[k])) v[k] = meas[k]; });
+      if (!hasMeasureNum(v)) return 0;
+      copyFemMeta(meas, v);
       MEASURE_FIELDS.forEach(function(f) {
         var el = document.getElementById(f.k);
         if (el) el.value = (v[f.k] == null) ? '' : withUnit(v[f.k], f.unit);
       });
+      var ee = document.getElementById('m_etapa'), ce = document.getElementById('m_ciclo');
+      if (ee) ee.value = v.m_etapa || '';
+      if (ce) ce.value = v.m_ciclo || '';
       var fe = document.getElementById('m_fecha'); if (fe) fe.value = d;
       var i = indexOfDate(measureLog, d);
       if (i >= 0) measureLog[i] = { d: d, v: v }; else measureLog.push({ d: d, v: v });
       measureLog.sort(byDate);
       renderMeasureLog();
-      return keys.length;
+      return Object.keys(v).length;
     }
 
     function parseAndLoadImportData() {
@@ -6087,8 +6221,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         histMeas.forEach(function(hm) {
           if (!isIsoDate(hm.d)) return;
           var hv = {}, hk = 0;
-          Object.keys(hm.v).forEach(function(k) { if (k.indexOf('__') !== 0 && isFinite(hm.v[k])) { hv[k] = hm.v[k]; hk++; } });
+          Object.keys(hm.v).forEach(function(k) { if (k.indexOf('__') !== 0 && fieldInfo(k) && isFinite(hm.v[k])) { hv[k] = hm.v[k]; hk++; } });
           if (!hk) return;
+          copyFemMeta(hm.v, hv);
           if (!fichaCanEdit(hm.d)) return;
           var hi = indexOfDate(measureLog, hm.d);
           if (hi >= 0) measureLog[hi] = { d: hm.d, v: hv }; else measureLog.push({ d: hm.d, v: hv });
@@ -6155,6 +6290,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var log = normalizeMeasureLog(measureLog), last = log.length ? log[log.length - 1] : null;
       var formVals = {};
       MEASURE_FIELDS.forEach(function(f) { var n = parseNum(g(f.k)); if (n !== null) formVals[f.k] = n; });
+      if (Object.keys(formVals).length) readFemFields('m_', formVals);
       var mVals = null, mDate = '';
       if (Object.keys(formVals).length) { mVals = formVals; mDate = (last && sameValues(last.v, formVals)) ? last.d : (g('m_fecha') || todayIso()); }
       else if (last) { mVals = last.v; mDate = last.d; }
@@ -6173,6 +6309,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var EXP_LABELS = { m_peso_kg: 'Peso', m_grasa: 'Grasa', m_musculo: 'Musculo', m_visceral: 'Visceral', m_edad_meta: 'Edad metabolica', m_espalda: 'Espalda', m_cintura1: 'Cintura 1', m_cintura2: 'Cintura 2', m_cadera: 'Cadera', m_muslo_der: 'Muslo D', m_muslo_izq: 'Muslo I', m_pant_der: 'Pantorrilla D', m_pant_izq: 'Pantorrilla I', m_pecho: 'Pecho', m_brazo_der: 'Brazo D', m_brazo_izq: 'Brazo I', m_agua: 'Agua', m_descanso: 'Descanso', m_neat: 'Neat', m_estres: 'Estres', m_kcal: 'Kcal', m_imc: 'IMC' };
     function expMeasureLines(L, vals) {
       MEASURE_FIELDS.forEach(function(f) { if (vals[f.k] != null && EXP_LABELS[f.k]) L.push(EXP_LABELS[f.k] + ': ' + withUnit(vals[f.k], f.unit)); });
+      if (vals.m_etapa && ETAPA_LABELS[vals.m_etapa]) L.push('Etapa: ' + ETAPA_LABELS[vals.m_etapa]);
+      if (vals.m_ciclo && CICLO_LABELS[vals.m_ciclo] && vals.m_etapa !== 'meno') L.push('Ciclo: ' + CICLO_LABELS[vals.m_ciclo]);
     }
     // Mediciones anteriores: un bloque [MEDICION AAAA-MM-DD] por cada una (la más reciente va en [ATLETA]); el importador las vuelve a leer
     function expHistoryBlocks(L, entries, skipDate, notes, authors) {
@@ -6522,7 +6660,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         full.coachName || '',
         '',
         (full.measureLog || []).map(function(e) {
-          return [e.d].concat(MEASURE_FIELDS.map(function(f) { return e.v[f.k] == null ? '' : e.v[f.k]; }));
+          var row = [e.d].concat(MEASURE_FIELDS.map(function(f) { return e.v[f.k] == null ? '' : e.v[f.k]; }));
+          if (e.v.m_ciclo || e.v.m_etapa) { row.push(e.v.m_ciclo || ''); if (e.v.m_etapa) row.push(e.v.m_etapa); }
+          return row;
         })
       ];
       // Rutina en espera (posición 12): la próxima rutina del cliente, con su propia fecha de inicio. Sin ella, el enlace queda igual que siempre.
@@ -6575,8 +6715,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         pes: (Array.isArray(c[15]) && isIsoDate(String(c[15][0])) && isIsoDate(String(c[15][1]))) ? { d: String(c[15][0]), r: String(c[15][1]) } : null,
         msgs: Array.isArray(c[14]) ? c[14].filter(Array.isArray).map(function(x) { return { id: String(x[0] || ''), t: String(x[1] || ''), text: String(x[2] || ''), coach: String(x[3] || '') }; }) : [],
         measureLog: normalizeMeasureLog((Array.isArray(c[11]) ? c[11] : []).filter(Array.isArray).map(function(r) {
-          var v = {};
+          var v = {}, ci = MEASURE_FIELDS.length + 1;
           MEASURE_FIELDS.forEach(function(f, i) { if (r[i + 1] !== '' && r[i + 1] != null) v[f.k] = r[i + 1]; });
+          if (r[ci]) v.m_ciclo = r[ci];
+          if (r[ci + 1]) v.m_etapa = r[ci + 1];
           return { d: r[0], v: v };
         })),
         configFeatures: { nutrition: feats[0] === 1, demos: feats[1] === 1, uso: feats[2] === 1 ? 'c' : (feats[2] === 2 ? 'rc' : 'r'), classId: String(feats[3] || ''), tour: parseInt(feats[4], 10) || 0, guiado: feats[5] === 1 },
@@ -8111,6 +8253,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-12-08-boton-iniciar', title: '▶ Botón «Iniciar» más grande y redondo', text: 'Al abrir un bloque, el botón «▶ INICIAR» de la franja de arriba ahora es redondo y más grande, para tocarlo con más comodidad.' },
+      { id: '2026-12-08-medidas-ciclo', title: '📅 Ciclo en tus mediciones', text: 'En fichas de mujeres, al registrar una medición en «Datos y asistencia» ahora puedes marcar opcionalmente el momento del ciclo ese día (y la etapa a partir de los 40 años). Queda como etiqueta en el historial de mediciones.' },
       { id: '2026-11-30-animaciones-clases', title: '🎞 Animaciones también en las clases', text: 'Si entras a «Clases» desde tu rutina, el temporizador de la clase muestra la animación del ejercicio junto al nombre. Tócala para verla en grande. El video sigue igual, más abajo.' },
       { id: '2026-11-30-datos-ranking', title: '📏 Todo tu avance en un solo lugar', text: 'El «Ranking del mes» ahora está dentro de «Datos y asistencia», debajo del calendario. En el calendario, cada día que entrenaste sale marcado.' },
       { id: '2026-11-29-ranking', title: '🏆 Ranking con los socios del gym', text: 'En «Ranking del mes» ahora aparecen los socios del gym que han venido en el último mes, con su nombre y la inicial del apellido.' },
@@ -8247,7 +8391,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       'blk-anim':   { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.anim-thumb'); }, title: '🎞 Animación', text: 'Muestra cómo se mueve el ejercicio. Tócala para verla en grande.' },
       'blk-demo':   { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.btn-yt-demo'); }, title: '🎥 Ver demostración', text: 'Mira aquí cómo se hace el ejercicio antes de empezar. Es el botón resaltado.' },
       'blk-marcas': { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.set-open-btn'); }, title: '📝 Marcas anteriores', text: 'Aquí anotas el peso y las repeticiones de cada serie y ves lo que hiciste la última vez para superarlo.' },
-      'blk-timer':  { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.gd-start') || r.querySelector('.sr-btn'); }, title: '⏱ Temporizador', text: 'Toca este botón para empezar. Te dice cuándo trabajar y cuándo descansar, con voz y sonido.' },
+      'blk-timer':  { ctx: 'block',   v: 2, sel: function(r) { return r.querySelector('.gd-start') || r.querySelector('.sr-btn'); }, title: '⏱ Temporizador', text: 'Toca este botón redondo «▶ INICIAR» para empezar. Te dice cuándo trabajar y cuándo descansar, con voz y sonido.' },
       'win-marcas': { ctx: 'marcas',  v: 1, sel: function(r) { return r.querySelector('.sf-go') || r.querySelector('.sf-prev'); }, title: '⤴️ Montar marca anterior', text: 'Con este botón copias tu marca anterior a las series de hoy. Luego solo ajustas lo que cambie.' },
       'win-desglose': { ctx: 'desglose', v: 1, sel: function(r) { return r.querySelector('.bd-in'); }, title: '📝 Anota tus cargas', text: 'Escribe aquí el peso y las repeticiones que hiciste. Es opcional: si lo dejas vacío no pasa nada.' },
       'win-salud':  { ctx: 'salud',   v: 1, sel: function(r) { return r.querySelector('#tc_al'); }, title: '🩺 Tu ficha de salud', text: 'Anota alergias, medicamentos y a quién llamar en una emergencia. Al final toca «Guardar». Solo la ven tú y los coaches.' },
@@ -14430,9 +14574,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var names = [].map.call(el.querySelectorAll('.exercise-item-box:not(.alt-off) .ex-name'), function(n) { return n.innerText.replace(/^[A-C1-9]\s/, '').trim(); }).filter(Boolean).join(' + ') || b.name;
         var gst = gdStore(dayId), nDone = gst.n[b.key] || 0, stK = gst.s[b.key] || 0, rr = SR[b.srId];
         var startBtn = !isHere && inProc && s !== 'done' && !!el.querySelector('.sr-btn'), pill = isHere ? '📍 EN CURSO' : inProc ? '▶ INICIAR' : s === 'done' ? '✔ COMPLETADA' : (s === 'pend' ? (rr && stK > 0 ? '⏳ FALTA TERMINAR · ' + (rr.label || 'Ronda').toLowerCase() + ' ' + (nDone + 1) + ', ej. ' + (stK + 1) : (nDone > 0 && rr ? '⏳ FALTA TERMINAR · ' + nDone + ' de ' + rr.base : '⏳ PENDIENTE')) : (isHere ? '📍 EN CURSO' : (i === goIdx ? (anyProgress ? '👉 SIGUE AQUÍ' : '👉 INICIA AQUÍ') : '')));
-        var head = document.createElement('div'); head.className = 'gd-head';
+        var head = document.createElement('div'); head.className = 'gd-head' + (startBtn ? ' gd-has-start' : '');
         // 13/11/2026: pestaña más alta (fácil de acertar con el dedo), con el número del paso a la izquierda (✔ si ya está hecho). El parpadeo sigue igual: es lo que devuelve a la persona a donde iba.
-        head.innerHTML = '<span class="gd-num" aria-hidden="true">' + (s === 'done' ? '✔' : (i + 1)) + '</span><span class="gd-mid">' + (pill ? (startBtn ? '<button type="button" class="gd-pill gd-start">' + pill + '</button>' : '<span class="gd-pill">' + pill + '</span>') : '') + '<span class="gd-names">' + escHtml(names) + '</span></span>' + ((s === 'pend' && !isHere && collapsed) ? '<button type="button" class="gd-ok">✅ Completado</button>' : '') + (isHere ? '' : '<span class="gd-chev">' + (collapsed ? '▼' : '▲') + '</span>');
+        head.innerHTML = '<span class="gd-num" aria-hidden="true">' + (s === 'done' ? '✔' : (i + 1)) + '</span><span class="gd-mid">' + (pill && !startBtn ? '<span class="gd-pill">' + pill + '</span>' : '') + '<span class="gd-names">' + escHtml(names) + '</span></span>' + (startBtn ? '<button type="button" class="gd-pill gd-start" aria-label="Iniciar bloque"><span class="gd-st-ic" aria-hidden="true">▶</span><span class="gd-st-tx">INICIAR</span></button>' : '') + ((s === 'pend' && !isHere && collapsed) ? '<button type="button" class="gd-ok">✅ Completado</button>' : '') + (isHere ? '' : '<span class="gd-chev">' + (collapsed ? '▼' : '▲') + '</span>');
         if (s === 'done' && !isHere) {   // 02/12/2026: botón redondo verde al inicio del bloque completado para reiniciarlo (vuelve a quedar pendiente de hacer)
           var rdBtn = document.createElement('button'); rdBtn.type = 'button'; rdBtn.className = 'gd-redo'; rdBtn.setAttribute('aria-label', 'Reiniciar este bloque'); rdBtn.title = 'Reiniciar este bloque'; rdBtn.innerText = '↺';
           rdBtn.onclick = function(ev) { ev.stopPropagation(); gdRedo(dayId, b); };
@@ -17321,6 +17465,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!tel && !cum && !les && !enf) return bad('Escribe al menos tu teléfono, tu cumpleaños o una nota.');
       var old = contactLoad(), changed = !old || old.tel !== tel || old.cum !== cum || (old.les || '') !== les || (old.enf || '') !== enf;
       try { localStorage.setItem(tk(CONTACT_KEY), JSON.stringify({ tel: tel, cum: cum, les: les, enf: enf, t: new Date().toISOString() })); } catch (e) {}
+      try { syncFemFields('med_new_'); } catch (e) {}
       if (changed) {
         try { measurePush(); } catch (e) {}
         try { remQueue('datos', 'Teléfono: ' + (contactFmtTel(tel) || '—') + ' · Cumpleaños: ' + (contactFmtBirthday(cum) || '—') + (les ? ' · Lesiones: ' + les : '') + (enf ? ' · Enfermedades/cirugías: ' + enf : '')); } catch (e) {}
@@ -17562,8 +17707,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { rankBoxOpen(); } catch (e) {}
       try { nucPaintClient(); } catch (e) {}
       try { contactBoxPaint(); } catch (e) {}
+      try { syncFemFields('med_new_'); } catch (e) {}
       openModal('ath_modal_medidas');
-      if (isCoachView()) setTimeout(function() { try { contactBoxPaint(); asistBoxPaint(); datosExtraPaint(); nucPaintClient(); } catch (e) {} }, 2500);   // el historial del cliente baja en segundo plano
+      if (isCoachView()) setTimeout(function() { try { contactBoxPaint(); asistBoxPaint(); datosExtraPaint(); nucPaintClient(); syncFemFields('med_new_'); } catch (e) {} }, 2500);   // el historial del cliente baja en segundo plano
     }
     function coachOpenDatos(id, medir) {   // medir: abre de una vez el formulario «Agregar una medición» con la fecha de hoy
       if (!COACH) { showToastTop('Entra primero a "Mis clientes" con tu PIN.'); return; }
@@ -19588,7 +19734,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra tu sesión en este dispositivo.' },
       { t: 'Dentro de un día: el objetivo', x: 'Lo primero que ves es «💡 Objetivo de este entreno»: qué vas a trabajar hoy y para qué te sirve.' },
       { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día.' },
-      { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
+      { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca el botón redondo «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
       { t: 'Dentro de un día: reiniciar un bloque', x: 'Cuando un bloque ya está completado (✔), a la izquierda de su franja aparece un botón redondo verde «↺». Tócalo y confirma para hacer ese bloque de nuevo; tus marcas guardadas no se borran.' },
       { t: 'Dentro de un día: registrar tus series', x: 'Cada ejercicio dice cuántas series y repeticiones hacer y qué tan pesado ir, por ejemplo «3 series × 14 reps · peso moderado». En cada ejercicio toca el botoncito «📝 Marcas anteriores»: se abre una ventana para anotar el peso y las repeticiones de cada serie. Arriba de esa ventana ves tu «Marca anterior» con su fecha y el botón «⤴️ Montar marca anterior» para llenarla con un toque. La app guarda lo que anotas para el próximo entreno. En el temporizador, bajo el ejercicio, ves tu «Marca anterior» de esa serie (por ejemplo «30 lbs × 8 reps»); si al anotar la superas, aparece una celebración corta 🏆.' },
       { t: 'Dentro de un día: «Ver demostración»', x: 'Cada ejercicio tiene su video. Si el video no se ve, toca «¿El video no se ve? Avisar al coach», debajo del ejercicio o en la ventana del video, y se le avisa automáticamente.' },
@@ -19841,13 +19987,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var log = [], notes = {}, texts = {}, authors = {};
         (Array.isArray(o.m) ? o.m : []).forEach(function(e) {
           if (!e || !isIsoDate(e.d)) return;
-          var v = {};
-          Object.keys(e.v || {}).forEach(function(k) { if (fieldInfo(k)) { var n = parseNum(e.v[k]); if (n !== null && isFinite(n)) v[k] = n; } });
+          var v = {}, hasNum = false;
+          Object.keys(e.v || {}).forEach(function(k) { if (fieldInfo(k)) { var n = parseNum(e.v[k]); if (n !== null && isFinite(n)) { v[k] = n; hasNum = true; } } });
           if (e.x) {
-            if (e.x.kcal != null && isFinite(e.x.kcal) && v.m_kcal == null) v.m_kcal = +e.x.kcal;
-            if (e.x.imc != null && isFinite(e.x.imc) && v.m_imc == null) v.m_imc = +e.x.imc;
+            if (e.x.kcal != null && isFinite(e.x.kcal) && v.m_kcal == null) { v.m_kcal = +e.x.kcal; hasNum = true; }
+            if (e.x.imc != null && isFinite(e.x.imc) && v.m_imc == null) { v.m_imc = +e.x.imc; hasNum = true; }
           }
-          if (Object.keys(v).length) log.push({ d: e.d, v: v });
+          if (hasNum) { copyFemMeta(e.v, v); log.push({ d: e.d, v: v }); }
           if (e.n) notes[e.d] = String(e.n);
           if (e.o) authors[e.d] = String(e.o).slice(0, 40);
           if (e.t && typeof e.t === 'object') texts[e.d] = e.t;
@@ -19923,14 +20069,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return out;
     }
     function fichaHistLine(h) {
-      function vs(v) { return Object.keys(v || {}).map(function(k) { var f = fieldInfo(k); return f ? f.short + ' ' + withUnit(v[k], f.unit) : ''; }).filter(Boolean).join(', '); }
+      function femFmt(k, val) { return k === 'm_ciclo' ? (CICLO_LABELS[val] || '') : (k === 'm_etapa' ? (ETAPA_LABELS[val] || '') : ''); }
+      function vs(v) { return Object.keys(v || {}).map(function(k) { var f = fieldInfo(k); if (f) return f.short + ' ' + withUnit(v[k], f.unit); var fm = femFmt(k, v[k]); return fm ? (k === 'm_etapa' ? 'Etapa ' : 'Ciclo ') + fm : ''; }).filter(Boolean).join(', '); }
       var when = String(h.t || '').replace('T', ' ').slice(5, 16), dd = fmtDate(h.d);
       if (h.a === 'b') return when + ' · ' + escHtml(h.w || '') + ' borró la medición del ' + dd + ' (' + escHtml(vs(h.p)) + ')';
       var ch = [];
       Object.keys(Object.assign({}, h.p, h.n)).forEach(function(k) {
-        var f = fieldInfo(k); if (!f) return;
+        var f = fieldInfo(k);
         var a = h.p ? h.p[k] : null, b = h.n ? h.n[k] : null;
-        if (a !== b) ch.push(f.short + ' ' + (a == null ? '—' : withUnit(a, f.unit)) + ' → ' + (b == null ? '—' : withUnit(b, f.unit)));
+        if (f) {
+          if (a !== b) ch.push(f.short + ' ' + (a == null ? '—' : withUnit(a, f.unit)) + ' → ' + (b == null ? '—' : withUnit(b, f.unit)));
+        } else if (k === 'm_ciclo' || k === 'm_etapa') {
+          if ((a || '') !== (b || '')) ch.push((k === 'm_etapa' ? 'Etapa ' : 'Ciclo ') + (femFmt(k, a) || '—') + ' → ' + (femFmt(k, b) || '—'));
+        }
       });
       return when + ' · ' + escHtml(h.w || '') + ' corrigió la del ' + dd + ': ' + escHtml(ch.join(', '));
     }
@@ -19962,6 +20113,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       function setv(id, v) { var e = document.getElementById(id); if (e) e.value = (v == null ? '' : v); }
       setv('m_objetivo', p.objetivo); setv('m_estatura', p.estatura); setv('m_edad', p.edad);
       setv('f_frecuencia', p.frecuencia); setv('f_lesiones', p.lesiones); setv('f_enfermedades', p.enfermedades); setv('f_experiencia', p.experiencia); setv('f_notas', p.notas); setv('f_tel', p.tel);
+      try { syncFemFields('m_'); } catch (e) {}
     }
     // Un solo WhatsApp por cliente: lo que se escribe en «Datos del Atleta» o en el perfil de la ficha llena el otro.
     // Solo si la ficha abierta es la misma persona del constructor (nunca se mezclan los teléfonos de dos clientes).
@@ -20130,6 +20282,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var cn = document.getElementById('clientName'); if (cn && !cn.value.trim()) cn.value = FICHA.name;
         var fe = document.getElementById('m_fecha'); if (fe) fe.value = todayIso();
         MEASURE_FIELDS.forEach(function(f) { var el = document.getElementById(f.k); if (el) el.value = ''; });
+        var fc = document.getElementById('m_ciclo'), fe2 = document.getElementById('m_etapa');
+        if (fc) fc.value = ''; if (fe2) fe2.value = '';
         var nt = document.getElementById('m_nota'); if (nt) nt.value = '';
         var telNuevo = telFill(mismo);
         renderMeasureLog(); fichaRenderPanel(); fichaSuggest();
@@ -20418,8 +20572,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       out.entries = out.entries.filter(function(e) {
         if (e.v.__estatura) out.perfil.estatura = e.v.__estatura;
         if (e.v.__edad) out.perfil.edad = e.v.__edad;
-        Object.keys(e.v).forEach(function(k) { if (k.indexOf('__') === 0 || !isFinite(e.v[k])) delete e.v[k]; });
-        return isIsoDate(e.d) && Object.keys(e.v).length;
+        var clean = {};
+        Object.keys(e.v).forEach(function(k) { if (k.indexOf('__') !== 0 && fieldInfo(k) && isFinite(e.v[k])) clean[k] = e.v[k]; });
+        if (!hasMeasureNum(clean)) return false;
+        copyFemMeta(e.v, clean);
+        e.v = clean;
+        return isIsoDate(e.d);
       });
       return out;
     }
@@ -20430,7 +20588,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       P.entries = P.entries.filter(function(e) { if (fichaCanEdit(e.d)) return true; blocked.push(e.d); return false; });
       P.entries.forEach(function(e) {
         var i = indexOfDate(measureLog, e.d);
-        if (i >= 0) { var cv = JSON.parse(JSON.stringify(measureLog[i].v)); Object.keys(e.v).forEach(function(k) { cv[k] = e.v[k]; }); measureLog[i] = { d: e.d, v: cv }; }
+        if (i >= 0) { var cv = JSON.parse(JSON.stringify(measureLog[i].v)); Object.keys(e.v).forEach(function(k) { cv[k] = e.v[k]; }); if (cv.m_etapa === 'meno') delete cv.m_ciclo; measureLog[i] = { d: e.d, v: cv }; }
         else measureLog.push({ d: e.d, v: e.v });
         delete FICHA.deleted[e.d];
         if (e.n) FICHA.notes[e.d] = e.n;
@@ -20694,7 +20852,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           log = JSON.parse(JSON.stringify(log || [])); notes = notes || {}; au = au || {}; dcs = (dcs || []).slice();
           P.entries.forEach(function(e) {
             var i = indexOfDate(log, e.d);
-            if (i >= 0) { Object.keys(e.v).forEach(function(k) { log[i].v[k] = e.v[k]; }); } else log.push({ d: e.d, v: e.v });
+            if (i >= 0) { Object.keys(e.v).forEach(function(k) { log[i].v[k] = e.v[k]; }); if (log[i].v.m_etapa === 'meno') delete log[i].v.m_ciclo; } else log.push({ d: e.d, v: e.v });
             if (e.n) notes[e.d] = e.n;
             au[e.d] = e.by || fichaStampName(au[e.d], who);
             dcs = dcs.filter(function(x) { return x !== e.d; });
@@ -20843,7 +21001,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             if ((d.dc || []).indexOf(e.d) >= 0) return;   // el coach la borró: no se vuelve a traer
             var i = indexOfDate(log, e.d);
             if (i < 0) { log.push({ d: e.d, v: e.v }); au[e.d] = 'Cliente'; changed = true; }
-            else if (au[e.d] === 'Cliente' && !sameValues(log[i].v, e.v)) { var v2 = JSON.parse(JSON.stringify(log[i].v)); Object.keys(e.v).forEach(function(k) { v2[k] = e.v[k]; }); log[i] = { d: e.d, v: v2 }; changed = true; }
+            else if (au[e.d] === 'Cliente' && !sameValues(log[i].v, e.v)) { var v2 = JSON.parse(JSON.stringify(log[i].v)); Object.keys(e.v).forEach(function(k) { v2[k] = e.v[k]; }); if (v2.m_etapa === 'meno') delete v2.m_ciclo; log[i] = { d: e.d, v: v2 }; changed = true; }
           });
           log.sort(byDate);
           var pf = JSON.parse(JSON.stringify(d.p)), stamp = ct && ct.t ? String(ct.t).slice(0, 19) : '';
@@ -20861,7 +21019,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
     function fichaClearForm() {
       fichaUnlink();
-      ['f_frecuencia', 'f_lesiones', 'f_enfermedades', 'f_experiencia', 'f_notas', 'f_tel', 'm_nota', 'm_kcal', 'm_imc', 'ficha_q'].forEach(function(id) { var e = document.getElementById(id); if (e) e.value = ''; });
+      ['f_frecuencia', 'f_lesiones', 'f_enfermedades', 'f_experiencia', 'f_notas', 'f_tel', 'm_nota', 'm_kcal', 'm_imc', 'm_ciclo', 'm_etapa', 'ficha_q'].forEach(function(id) { var e = document.getElementById(id); if (e) e.value = ''; });
+      try { syncFemFields('m_'); } catch (e) {}
       FICHA.q = ''; fichaSuggest();
     }
 
