@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -5981,16 +5981,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }
         if (curSection === 'ATLETA') {
           var lineLower = line.toLowerCase();
-          if (lineLower.indexOf('nombre:') === 0) document.getElementById('clientName').value = line.split(':')[1].trim();
+          if (lineLower.indexOf('nombre:') === 0) document.getElementById('clientName').value = line.substring(line.indexOf(':') + 1).trim();
           if (lineLower.indexOf('genero:') === 0 || lineLower.indexOf('género:') === 0) {
-            var g = line.split(':')[1].trim().toLowerCase();
+            var g = line.substring(line.indexOf(':') + 1).trim().toLowerCase();
             document.getElementById('clientGender').value = (g === 'f' || g === 'mujer' || g === 'a') ? 'a' : 'o';
           }
-          if (lineLower.indexOf('fecha:') === 0) document.getElementById('startDate').value = line.split(':')[1].trim();
-          if (lineLower.indexOf('semanas:') === 0) document.getElementById('durationWeeks').value = line.split(':')[1].trim();
+          if (lineLower.indexOf('fecha:') === 0) document.getElementById('startDate').value = line.substring(line.indexOf(':') + 1).trim();
+          if (lineLower.indexOf('semanas:') === 0) document.getElementById('durationWeeks').value = line.substring(line.indexOf(':') + 1).trim();
           if (/^fases:/.test(lineLower)) { BUILDER_PHASES = phasesParse(line.substring(line.indexOf(':') + 1)); continue; }
-          if (/^modo guiado:/.test(lineLower)) { var fgI = document.getElementById('featureGuiado'); if (fgI) fgI.checked = /^(si|sí|s|1|x|on|activo|activado)\b/.test(line.split(':')[1].trim().toLowerCase()); continue; }
-          if (lineLower.indexOf('objetivo:') === 0) document.getElementById('m_objetivo').value = line.split(':')[1].trim();
+          if (/^modo guiado:/.test(lineLower)) { var fgI = document.getElementById('featureGuiado'); if (fgI) fgI.checked = /^(si|sí|s|1|x|on|activo|activado)\b/.test(line.substring(line.indexOf(':') + 1).trim().toLowerCase()); continue; }
+          if (lineLower.indexOf('objetivo:') === 0) document.getElementById('m_objetivo').value = line.substring(line.indexOf(':') + 1).trim();
           if (/^fecha (de la )?medici[oó]n:/.test(lineLower)) { importMeasDate = line.substring(line.indexOf(':') + 1).trim(); continue; }
           if (/^nota (de la )?medici[oó]n:/.test(lineLower)) { importNote = line.substring(line.indexOf(':') + 1).trim(); continue; }
           if (/^registrada por:/.test(lineLower)) { importBy = line.substring(line.indexOf(':') + 1).trim(); continue; }
@@ -6049,10 +6049,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           }
           if (dLower.indexOf('vigencia:') === 0) {
             var rawVig = line.substring(line.indexOf(':') + 1).trim().toLowerCase();
-            var mR = rawVig.match(/semanas?\s*(\d+)\s*-\s*(\d+)/i);
+            var mR = rawVig.match(/semanas?\s*(\d+)\s*[-–]\s*(\d+)/i);
             var mP = rawVig.match(/semanas?\s*(\d+)\s*\+/i);
-            if (mR) pendingVigencia = { desde: parseInt(mR[1]), hasta: parseInt(mR[2]) };
-            else if (mP) pendingVigencia = { desde: parseInt(mP[1]), hasta: null };
+            var mS = rawVig.match(/semanas?\s*(\d+)\b/i);
+            if (mR) pendingVigencia = { desde: parseInt(mR[1], 10), hasta: parseInt(mR[2], 10) };
+            else if (mP) pendingVigencia = { desde: parseInt(mP[1], 10), hasta: null };
+            else if (mS) pendingVigencia = { desde: parseInt(mS[1], 10), hasta: parseInt(mS[1], 10) };
             else pendingVigencia = { desde: 1, hasta: null };
             continue;
           }
@@ -6545,7 +6547,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function getBuilderState() {
       var cName = document.getElementById('clientName').value.trim() || 'Atleta Benessere';
       var cGender = document.getElementById('clientGender').value;
-      var sDate = document.getElementById('startDate').value || new Date().toISOString().split('T')[0];
+      var sDate = document.getElementById('startDate').value || todayIso();
       var dWeeks = parseInt(document.getElementById('durationWeeks').value) || 4;
       var msgTitle = document.getElementById('coachMsgTitle').value.trim() || 'Nota del Coach';
       var msgBody = document.getElementById('coachMsgBody').value.trim() || 'Sigue las pautas del plan y anota tus cargas en cada sesión.';
@@ -7777,10 +7779,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function calculateWeek(sDate, totalWeeks) {
       var cur = 1;
       if (sDate && sDate !== 'Fecha no especificada') {
-        var start = new Date(sDate);
-        var now = new Date();
-        var diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-        cur = diffDays < 0 ? 1 : Math.floor(diffDays / 7) + 1;
+        var diffDays = isIsoDate(sDate)
+          ? Math.floor(dayNum(todayIso()) - dayNum(sDate))
+          : Math.floor((new Date() - new Date(sDate)) / 86400000);
+        if (!isNaN(diffDays)) cur = diffDays < 0 ? 1 : Math.floor(diffDays / 7) + 1;
       }
       var effectiveWeek = Math.min(Math.max(cur, 1), totalWeeks || 4);
       ATH_WEEK = effectiveWeek;
