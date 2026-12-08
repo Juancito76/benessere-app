@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -5553,10 +5553,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               }];
             }
             return {
-              type: item.type === 'b' ? 'biserie' : (item.type === 't' ? 'triserie' : (item.type || 'normal')),
+              type: item.type === 'b' ? 'biserie' : (item.type === 't' ? 'triserie' : (item.type === 'c' ? 'circuito' : (item.type || 'normal'))),
               slot: item.slot || item.sl || (itIdx + 1),
               vigenciaDesde: item.vigenciaDesde || item.vd || 1,
               vigenciaHasta: item.vigenciaHasta !== undefined ? item.vigenciaHasta : (item.vh !== undefined ? item.vh : null),
+              rest: item.rest || '',
               sub: subList,
               circ: item.circ
             };
@@ -5812,7 +5813,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       document.getElementById('clientGender').value = 'o';
       document.getElementById('startDate').value = '';
       document.getElementById('durationWeeks').value = '4';
+      var sm3 = document.getElementById('sessionMin'); if (sm3) sm3.value = '';
       BUILDER_PHASES = [];
+      BUILDER_TOUR = 0;
       document.getElementById('coachMsgTitle').value = '';
       document.getElementById('coachMsgBody').value = '';
       document.getElementById('featureNutrition').checked = false;
@@ -5824,8 +5827,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       document.getElementById('m_estatura').value = '';
       document.getElementById('m_edad').value = '';
       MEASURE_FIELDS.forEach(function(f) { document.getElementById(f.k).value = ''; });
-      var rc = document.getElementById('m_ciclo'), re = document.getElementById('m_etapa');
-      if (rc) rc.value = ''; if (re) re.value = '';
+      var rc = document.getElementById('m_ciclo'), re = document.getElementById('m_etapa'), mn3 = document.getElementById('m_nota');
+      if (rc) rc.value = ''; if (re) re.value = ''; if (mn3) mn3.value = '';
       measureLog = []; try { fichaClearForm(); } catch (e) {}
       var fechaEl = document.getElementById('m_fecha');
       if (fechaEl) fechaEl.value = todayIso();
@@ -6826,7 +6829,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function payloadWithNext(p, nextArr) {
       var sp = payloadSplit(p); if (!sp) return null;
       if (nextArr) { while (sp.arr.length < PEND_IDX) sp.arr.push(''); sp.arr[PEND_IDX] = nextArr; }
-      else if (sp.arr.length > PEND_IDX) sp.arr.length = PEND_IDX;
+      else if (sp.arr.length > PEND_IDX) {
+        sp.arr[PEND_IDX] = null;
+        while (sp.arr.length > PEND_IDX && sp.arr[sp.arr.length - 1] == null) sp.arr.pop();
+      }
       return payloadJoin(sp);
     }
     // ¿Ya llegó el día de inicio de la rutina en espera?
@@ -6849,8 +6855,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function pendBase(curP) {
       var sp = payloadSplit(curP), cur = decodePayload('q', curP);
       if (!sp || !cur) return null;
-      var arr = sp.arr.slice(0, PEND_IDX);
+      var arr = sp.arr.slice();
       if (pendDue(cur)) arr = buildUltraCompactState(pendPromote(cur));   // la que estaba en espera ya empezó: esa es la actual
+      else if (arr.length > PEND_IDX) arr[PEND_IDX] = null;
+      while (arr.length < PEND_IDX) arr.push('');
       return { off: sp.off, arr: arr };
     }
     function pendOverlay(id, html) {
@@ -10798,7 +10806,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var ct0 = contactLoad(); if (ct0) s.ct = ct0;
         if (rec.kcal || rec.pasos || rec.agua || rec.sueno || (rec.act && rec.act.length)) s.g = rec;   // sin metas del día no se pone "g" para no tapar las metas anteriores
         var pq0 = pregDe(today); if (pq0) s.pq = pq0;
-        var a = loadSessions().filter(function(x) { return !(isMetaSess(x) && x.d === today); });
+        var a = loadSessions().filter(function(x) { return !(x && x.k === 'meta' && x.d === today); });
         a.push(s);
         try { localStorage.setItem(sessKey(), JSON.stringify(recortarSesiones(a))); } catch (e) {}
         pushSession(s);
@@ -10823,7 +10831,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var s = { d: today, t: new Date().toISOString(), k: 'meta', ex: [], g: rec };
         var pq1 = pregDe(today); if (pq1) s.pq = pq1;
         if (COACH) s.o = COACH.name; else { s.md = ownMeasuresPayload(); var ct1 = contactLoad(); if (ct1) s.ct = ct1; }   // las mediciones propias y los datos de contacto del cliente viajan en el mismo registro (el coach los ve)
-        var a = loadSessions().filter(function(x) { return !(isMetaSess(x) && x.d === today); });   // en el celular solo queda el último del día
+        var a = loadSessions().filter(function(x) { return !(x && x.k === 'meta' && x.d === today); });   // en el celular solo queda el último del día
         a.push(s);
         try { localStorage.setItem(sessKey(), JSON.stringify(recortarSesiones(a))); } catch (e) {}
         pushSession(s);
@@ -10904,7 +10912,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function actSave() {
       var T = actType(ACT.type); if (!T) return;
       var g = function(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
-      var today = actDate(), rec = dailyLocal(today);
+      var today = actDate(), rec = JSON.parse(JSON.stringify(dailyFor(today) || {}));
       if (T.k === 'pasos') {
         var v = parseSteps(g('act_steps')); if (!(v > 0)) { wkToast('Escribe cuántos pasos llevas.'); return; }
         rec.pasos = { v: v, t: (rec.pasos && rec.pasos.t) || null };
@@ -10923,7 +10931,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       wkToast('✅ Actividad guardada.');
     }
     function actDelete(id) {
-      var today = actDate(), rec = dailyLocal(today);
+      var today = actDate(), rec = JSON.parse(JSON.stringify(dailyFor(today) || {}));
       if (!Array.isArray(rec.act)) return;
       rec.act = rec.act.filter(function(a) { return a.id !== id; });
       if (!rec.act.length) delete rec.act;
@@ -17071,18 +17079,28 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var payloadText = '';
       try {
         payloadText = encodePayload(buildUltraCompactState(state));
-        if (!editWaiting && editingRoutine.nextRaw) payloadText = payloadWithNext(payloadText, editingRoutine.nextRaw) || payloadText;   // la rutina en espera se conserva
       } catch (eP) { await appAlert('No se pudo preparar el cambio.'); return; }
       var btn = document.getElementById('btn_update_routine');
       btn.disabled = true; btn.innerText = 'Actualizando…';
-      // Editando la que está en espera: se parte de lo último que tiene el cliente en la hoja y solo se cambia la rutina en espera
-      var prep = !editWaiting ? Promise.resolve(payloadText) : fetchRoutine(editingRoutine.id).then(function(jj) {
+      // Siempre se parte de lo último que hay en la hoja para preservar rutina en espera, fases, mensajes directos y pesaje
+      var prep = fetchRoutine(editingRoutine.id).then(function(jj) {
         if (!jj || !jj.ok || !jj.p) throw new Error('respuesta');
-        // La fecha de inicio de la rutina en espera NO se toca al editarla: se conserva la que ya tenía (si no, tomaba la «Fecha» del texto o del formulario y se adelantaba)
-        try { var cur0 = decodePayload('q', jj.p); if (cur0 && cur0.next && isIsoDate(cur0.next.startDate)) state.startDate = cur0.next.startDate; } catch (eK) {}
-        var np = payloadWithNext(jj.p, buildUltraCompactState(state));
-        if (!np) throw new Error('respuesta');
-        return np;
+        if (editWaiting) {
+          // La fecha de inicio de la rutina en espera NO se toca al editarla: se conserva la que ya tenía (si no, tomaba la «Fecha» del texto o del formulario y se adelantaba)
+          try { var cur0 = decodePayload('q', jj.p); if (cur0 && cur0.next && isIsoDate(cur0.next.startDate)) state.startDate = cur0.next.startDate; } catch (eK) {}
+          var np = payloadWithNext(jj.p, buildUltraCompactState(state));
+          if (!np) throw new Error('respuesta');
+          return np;
+        }
+        var spOld = payloadSplit(jj.p), spNew = payloadSplit(payloadText);
+        if (!spOld || !spNew) return payloadText;
+        var curOld = decodePayload('q', jj.p), wasDue = !!(curOld && pendDue(curOld));
+        var keepNext = !wasDue ? (Array.isArray(spOld.arr[PEND_IDX]) ? spOld.arr[PEND_IDX] : editingRoutine.nextRaw) : null;
+        if (keepNext) { while (spNew.arr.length < PEND_IDX) spNew.arr.push(''); spNew.arr[PEND_IDX] = keepNext; }
+        if (!wasDue && !Array.isArray(spNew.arr[13]) && Array.isArray(spOld.arr[13])) { while (spNew.arr.length < 13) spNew.arr.push(null); spNew.arr[13] = spOld.arr[13]; }
+        if (Array.isArray(spOld.arr[14]) && spOld.arr[14].length) { while (spNew.arr.length < 14) spNew.arr.push(null); spNew.arr[14] = spOld.arr[14]; }
+        if (!wasDue && Array.isArray(spOld.arr[15]) && curOld && curOld.startDate === state.startDate) { while (spNew.arr.length < 15) spNew.arr.push(null); spNew.arr[15] = spOld.arr[15]; }
+        return payloadJoin(spNew);
       });
       prep.then(function(finalP) {
         if (finalP.length > PEND_MAX) { var er = new Error('grande'); er.big = true; throw er; }
@@ -18440,19 +18458,20 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
 
     // Constructor: editor de anuncios
+    var ANN_OK = false;
     async function openAnnounceEditor() {
       if (!COACH) { await appAlert('Primero entra a "👥 Mis clientes" con tu PIN.'); openCoachClients(); return; }
       var m = document.getElementById('ann_edit_modal');
       if (!m) { m = document.createElement('div'); m.id = 'ann_edit_modal'; m.className = 'modal-overlay ex-edit-modal'; m.style.zIndex = '100004'; document.body.appendChild(m); }
-      ANN_LIST = []; FR_LIST = [];
+      ANN_LIST = []; FR_LIST = []; ANN_OK = false;
       renderAnnEditor('Cargando…');
       openModal('ann_edit_modal');
       var id = annId();
-      if (!id) { renderAnnEditor('Todavía no hay anuncios publicados.'); return; }
+      if (!id) { ANN_OK = true; renderAnnEditor('Todavía no hay anuncios publicados.'); return; }
       fetchRoutine(id).then(function(j) {
         var all = (j && j.ok && j.p) ? annDecodeAll(j.p) : null;
-        ANN_LIST = all ? all.a : []; FR_LIST = all ? all.f : []; ANN_S = all ? (all.s || {}) : {};
-        renderAnnEditor(all ? '' : 'No se pudieron leer los anuncios actuales.');
+        if (all) { ANN_LIST = all.a; FR_LIST = all.f; ANN_S = all.s || {}; ANN_OK = true; }
+        renderAnnEditor(all ? '' : 'No se pudieron leer los anuncios actuales. Revisa la conexión y ábrelo otra vez.');
       }).catch(function() { renderAnnEditor('Sin conexión: no se pudieron leer los anuncios actuales.'); });
     }
 
@@ -18608,11 +18627,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var msg = document.getElementById('fr_msg'), btn = document.getElementById('fr_pub');
       if (!FR_OK) { msg.style.color = '#ff6b6b'; msg.innerText = 'No se pudieron leer las frases y anuncios actuales; ciérralo y ábrelo otra vez para no borrarlos.'; return; }
       frReadForm();
-      var payloadText = annEncode(ANN_LIST, FR_LIST), id = annId();
+      var id = annId();
       btn.disabled = true; btn.innerText = 'Publicando…'; msg.style.color = ''; msg.innerText = '';
       var p;
-      if (id) p = postJson({ a: 'actualizar', id: id, p: payloadText, pin: COACH.pin });
-      else p = fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__ANUNCIOS__' }) }, 25000);
+      if (id) {
+        p = fetchRoutine(id).then(function(j0) {   // relee el registro antes de guardar para no pisar anuncios ni asistencias recientes
+          var fresh = (j0 && j0.ok && j0.p) ? annDecodeAll(j0.p) : null;
+          if (!fresh) throw new Error('respuesta');
+          ANN_LIST = fresh.a; ANN_S = fresh.s || {};
+          return postJson({ a: 'actualizar', id: id, p: annEncode(fresh.a, FR_LIST, fresh.s), pin: COACH.pin });
+        });
+      } else {
+        p = fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: annEncode(ANN_LIST, FR_LIST), coach: COACH.name, atleta: '__ANUNCIOS__' }) }, 25000);
+      }
       p.then(function(j) {
         if (j && j.ok) {
           var newId = id || j.id;
@@ -18654,16 +18681,25 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function annDelete(k) { annReadForm(); ANN_LIST.splice(k, 1); renderAnnEditor(''); }
     async function annPublish() {
       if (!COACH) { await appAlert('Primero entra a "👥 Mis clientes" con tu PIN.'); return; }
+      var msg = document.getElementById('ann_msg'), btn = document.getElementById('ann_pub');
+      if (!ANN_OK) { msg.style.color = '#ff6b6b'; msg.innerText = 'No se pudieron leer los anuncios actuales; ciérralo y ábrelo otra vez para no borrar las frases ni las asistencias.'; return; }
       annReadForm();
       ANN_LIST = ANN_LIST.filter(function(a) { return a.m || a.t; }).map(function(a) { if (!a.m) { a.m = a.t; a.t = ''; } return a; });
       var bad = ANN_LIST.filter(function(a) { return a.d && a.h && a.h < a.d; });
-      var msg = document.getElementById('ann_msg'), btn = document.getElementById('ann_pub');
       if (bad.length) { msg.style.color = '#ff6b6b'; msg.innerText = 'Revisa las fechas: "Hasta" no puede ser antes de "Desde".'; return; }
-      var payloadText = annEncode(ANN_LIST, FR_LIST), id = annId();
+      var id = annId();
       btn.disabled = true; btn.innerText = 'Publicando…'; msg.style.color = ''; msg.innerText = '';
       var p;
-      if (id) p = postJson({ a: 'actualizar', id: id, p: payloadText, pin: COACH.pin });
-      else p = fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__ANUNCIOS__' }) }, 25000);
+      if (id) {
+        p = fetchRoutine(id).then(function(j0) {   // relee el registro antes de guardar para no pisar frases ni asistencias recientes
+          var fresh = (j0 && j0.ok && j0.p) ? annDecodeAll(j0.p) : null;
+          if (!fresh) throw new Error('respuesta');
+          FR_LIST = fresh.f; ANN_S = fresh.s || {};
+          return postJson({ a: 'actualizar', id: id, p: annEncode(ANN_LIST, fresh.f, fresh.s), pin: COACH.pin });
+        });
+      } else {
+        p = fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: annEncode(ANN_LIST, FR_LIST), coach: COACH.name, atleta: '__ANUNCIOS__' }) }, 25000);
+      }
       p.then(function(j) {
         btn.disabled = false; btn.innerText = '📤 Publicar';
         if (j && j.ok) {
@@ -20369,10 +20405,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var st = (jt && jt.ok && jt.p) ? decodePayload('q', jt.p) : null;
         if (!st) throw new Error('rutina');
         if (st.coachMsgTitle === '__CLASES__') return 'clases';
+        var isOff = String(jt.p).indexOf(OFF_PREFIX) === 0;
         var cur = coachMeasureBase(st), merged = fichaUnion(normalizeMeasureLog(measureLog), cur);
         if (JSON.stringify(merged) === JSON.stringify(cur)) return 'igual';
         st.measureLog = merged;
-        var p = encodePayload(buildUltraCompactState(st));
+        var p = (isOff ? OFF_PREFIX : '') + encodePayload(buildUltraCompactState(st));
         return postJson({ a: 'actualizar', id: id, p: p, pin: pin }).then(function(j) {
           if (j && j.ok) { try { coachCacheSet(id, p); } catch (e) {} return 'ok'; }
           throw new Error((j && j.error) || 'actualizar');
