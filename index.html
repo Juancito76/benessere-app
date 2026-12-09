@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -12021,10 +12021,45 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function recMD(b) { return b ? b.slice(3, 5) + '/' + b.slice(0, 2) : ''; }   // 'MM-DD' -> 'dd/mm'
     function recParseMD(s) { var m = /^\s*(\d{1,2})[\/\-.](\d{1,2})/.exec(String(s || '')); if (!m) return ''; var d = +m[1], mo = +m[2]; if (mo > 12 && d <= 12) { var t = d; d = mo; mo = t; } if (d < 1 || d > 31 || mo < 1 || mo > 12) return ''; return pad2(mo) + '-' + pad2(d); }
-    function recSendContact(k) {
-      if (!recUrl() || !REC.pin) return;
+    function recSendContact(k, silent) {
+      if (!recUrl() || !REC.pin) return Promise.resolve(false);
       var c = REC.contacts[k] || {}, p = REC.people[k];
-      recPost({ a: 'rec_contacto', pin: REC.pin, k: k, n: (p ? p.n : c.n) || '', t: c.t || '', b: c.b || '' }).then(function(j) { if (!(j && j.ok)) showToastTop('No se pudo guardar el contacto en el servicio.'); }).catch(function() { showToastTop('Sin conexión: el contacto quedó solo en este dispositivo.'); });
+      return recPost({ a: 'rec_contacto', pin: REC.pin, k: k, n: (p ? p.n : c.n) || '', t: c.t || '', b: c.b || '' }).then(function(j) {
+        var ok = !!(j && j.ok);
+        if (!ok && !silent) showToastTop('No se pudo guardar el contacto en el servicio.');
+        return ok;
+      }).catch(function() {
+        if (!silent) showToastTop('Sin conexión: el contacto quedó solo en este dispositivo.');
+        return false;
+      });
+    }
+    var REC_CQ = [], REC_CINQ = {}, REC_CBUSY = false, REC_CFAIL = 0;
+    function recDrainContacts() {
+      if (REC_CBUSY || !REC_CQ.length || !recUrl() || !REC.pin) return;
+      REC_CBUSY = true; REC_CFAIL = 0;
+      function sendOne(k) {
+        return recSendContact(k, true).then(function(ok) {
+          if (ok) return true;
+          return new Promise(function(res) { setTimeout(res, 800); }).then(function() { return recSendContact(k, true); });
+        }).then(function(ok) { if (!ok) REC_CFAIL++; });
+      }
+      function worker() {
+        if (!REC_CQ.length) return Promise.resolve();
+        var k = REC_CQ.shift();
+        delete REC_CINQ[k];
+        return sendOne(k).then(worker);
+      }
+      Promise.all([worker(), worker()]).then(function() {
+        var fails = REC_CFAIL;
+        REC_CBUSY = false;
+        if (REC_CQ.length) { recDrainContacts(); return; }
+        if (fails) showToastTop('⚠️ ' + fails + ' contacto' + (fails === 1 ? '' : 's') + ' no se ' + (fails === 1 ? 'pudo' : 'pudieron') + ' guardar en el servicio (quedaron en este dispositivo).', 6000);
+      });
+    }
+    function recQueueContacts(keys) {
+      if (!recUrl() || !REC.pin || !keys || !keys.length) return;
+      keys.forEach(function(k) { if (!k || REC_CINQ[k]) return; REC_CINQ[k] = 1; REC_CQ.push(k); });
+      recDrainContacts();
     }
     function recSetContact(k, field, val) {
       var c = REC.contacts[k] || (REC.contacts[k] = { n: (REC.people[k] || {}).n || '', t: '', b: '' });
@@ -12058,7 +12093,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (tel) c.t = tel; if (md) c.b = md; ok++; changed[k] = 1;
       });
       recSaveLocal();
-      if (recUrl() && REC.pin) Object.keys(changed).forEach(function(k) { recSendContact(k); });
+      if (recUrl() && REC.pin) recQueueContacts(Object.keys(changed));
       return { ok: ok, unk: unk };
     }
     function recImportPaste() {
@@ -12265,22 +12300,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function recSetFilter(f) { REC.filt = f; REC.lim = 60; REC.open = ''; recRender(); }
     function recMore() { REC.lim += 60; recRender(); }
-    function recSearch(v) { REC.q = v; REC.lim = 60; recRender(); var e = document.getElementById('rec_q'); if (e) { e.focus(); try { e.setSelectionRange(v.length, v.length); } catch (x) {} } }
-    function recNuevosSet() { var m = {}, c = new Date(); c.setMonth(c.getMonth() - 3); var ci = isoOfDate(c); (REC.nuevos || []).forEach(function(x) { if (x && x.k && x.f >= ci && REC.people[x.k]) m[x.k] = 1; }); return m; }   // dura 3 meses desde que entró a la lista
-    function recNuevosVisto() { REC.nuevos = []; if (REC.filt === 'nuevos') REC.filt = 'todos'; recSaveLocal(); recRender(); }
-    function recBuildList() {
-      var ref = (REC.meta.to && REC.meta.to > (REC.meta.rep || '')) ? REC.meta.to : (REC.meta.rep || REC.meta.to || todayIso()), out = [], P = recRecientes();
-      Object.keys(P).forEach(function(k) {
-        var p = P[k], st = attStats(p, ref), kd = recKind(st, k); out.push({ k: k, p: p, st: st, kd: kd });
-      });
-      // contactos con cumpleaños de gente que aún no aparece en el reporte
-      Object.keys(REC.contacts).forEach(function(k) { if (!P[k] && REC.contacts[k].b) { var p = { n: REC.contacts[k].n || k, d: [] }, st = attStats(p, ref); out.push({ k: k, p: p, st: st, kd: { base: 'gone', bd: recBdayDelta(REC.contacts[k].b) } }); } });
-      return { all: out, ref: ref };
-    }
-    function recRender() {
-      var v = recEl(), B = recBuildList(), all = B.all, ref = B.ref, hasData = Object.keys(REC.people).length > 0;
-      var cnt = { out: 0, out1: 0, out2: 0, out3: 0, low: 0, mid: 0, great: 0, gone: 0, cumple: 0, sintel: 0, denied: 0, nuevos: 0 }, nuevosSet = recNuevosSet();
-      all.forEach(function(o) { cnt[o.kd.base]++; if (o.kd.ow) cnt['out' + o.kd.ow]++; if (o.kd.bd <= 7) cnt.cumple++; if (o.kd.denied) cnt.denied++; if (nuevosSet[o.k]) cnt.nuevos++; var c = REC.contacts[o.k]; if (!c || cleanPhone(c.t).length < 10) cnt.sintel++; });
+    var REC_SEARCH_T = null;
+    function recFilterItems(all, nuevosSet) {
       var f = REC.filt, q = attKey(REC.q), items = all.filter(function(o) {
         if (q && attKey(o.p.n).indexOf(q) < 0) return false;
         if (f === 'todos') return o.kd.base !== 'gone' || q;
@@ -12293,6 +12314,43 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       });
       var rank = { out: 0, low: 1, mid: 2, great: 3, gone: 4 };
       items.sort(function(a, b) { if (f === 'cumple') return a.kd.bd - b.kd.bd; if (f === 'nuevos') return attKey(a.p.n) < attKey(b.p.n) ? -1 : 1; if (f === 'denied') return (b.kd.lastX > a.kd.lastX) ? 1 : -1; var d = rank[a.kd.base] - rank[b.kd.base]; if (d) return d; if (a.kd.base === 'out') return b.st.ago - a.st.ago; if (a.kd.base === 'low' || a.kd.base === 'mid') return b.st.ago - a.st.ago; return attKey(a.p.n) < attKey(b.p.n) ? -1 : 1; });
+      return items;
+    }
+    function recListBodyHtml(items, ref) {
+      var h = '';
+      if (!items.length) h += '<div style="font-size:0.82rem; color:var(--muted); padding:12px 2px;">No hay nadie en esta lista.</div>';
+      else h += '<div style="display:flex; gap:6px; margin-bottom:8px;"><button type="button" onclick="recCheckAll(true)" style="background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:8px; padding:6px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">☑ Marcar a los ' + items.length + ' de esta lista</button></div>';
+      items.slice(0, REC.lim).forEach(function(o, i) { h += recRowHtml(o, i); });
+      if (items.length > REC.lim) h += '<button type="button" onclick="recMore()" style="width:100%; margin:6px 0; background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:10px; padding:10px; font-weight:800; cursor:pointer;">Ver más (' + (items.length - REC.lim) + ')</button>';
+      h += recSendBarHtml();
+      h += '<div style="font-size:0.68rem; color:var(--muted); line-height:1.5; margin-top:10px;">Cuenta días distintos con entrada (varias entradas el mismo día cuentan 1). Solo aparece quien entró (o intentó entrar) al menos una vez en los reportes cargados. «Denegados» = el sistema le marcó acceso denegado en los últimos 7 días (igual cuenta como asistencia, porque casi siempre entra; sirve para recordarle renovar). Cada persona está en una sola lista: «Sin venir» = ni un día en los últimos 7 (de 7 a 29 días desde su última entrada; con 30 o más pasa a «30+ días»); «Poco» = 1 día en los últimos 7; «Normal» = 2; «Impecable» = 3 o más. Reporte calculado al ' + fmtDate(ref) + '.</div>';
+      return h;
+    }
+    function recRenderListOnly() {
+      var box = document.getElementById('rec_list_box');
+      if (!box) { recRender(); return; }
+      var B = recBuildList(), items = recFilterItems(B.all, recNuevosSet());
+      REC.list = items;
+      box.innerHTML = recListBodyHtml(items, B.ref);
+    }
+    function recSearch(v) { REC.q = v; REC.lim = 60; clearTimeout(REC_SEARCH_T); REC_SEARCH_T = setTimeout(recRenderListOnly, 120); }
+    function recNuevosSet() { var m = {}, c = new Date(); c.setMonth(c.getMonth() - 3); var ci = isoOfDate(c); (REC.nuevos || []).forEach(function(x) { if (x && x.k && x.f >= ci && REC.people[x.k]) m[x.k] = 1; }); return m; }   // dura 3 meses desde que entró a la lista
+    function recNuevosVisto() { REC.nuevos = []; if (REC.filt === 'nuevos') REC.filt = 'todos'; recSaveLocal(); recRender(); }
+    function recBuildList() {
+      var ref = (REC.meta.to && REC.meta.to > (REC.meta.rep || '')) ? REC.meta.to : (REC.meta.rep || REC.meta.to || todayIso()), out = [], P = recRecientes();
+      Object.keys(P).forEach(function(k) {
+        var p = P[k], st = attStats(p, ref), kd = recKind(st, k); out.push({ k: k, p: p, st: st, kd: kd });
+      });
+      // contactos con cumpleaños de gente que aún no aparece en el reporte
+      Object.keys(REC.contacts).forEach(function(k) { if (!P[k] && REC.contacts[k].b) { var p = { n: REC.contacts[k].n || k, d: [] }, st = attStats(p, ref); out.push({ k: k, p: p, st: st, kd: { base: 'gone', bd: recBdayDelta(REC.contacts[k].b) } }); } });
+      return { all: out, ref: ref };
+    }
+    function recRender() {
+      clearTimeout(REC_SEARCH_T);
+      var v = recEl(), B = recBuildList(), all = B.all, ref = B.ref, hasData = Object.keys(REC.people).length > 0;
+      var cnt = { out: 0, out1: 0, out2: 0, out3: 0, low: 0, mid: 0, great: 0, gone: 0, cumple: 0, sintel: 0, denied: 0, nuevos: 0 }, nuevosSet = recNuevosSet();
+      all.forEach(function(o) { cnt[o.kd.base]++; if (o.kd.ow) cnt['out' + o.kd.ow]++; if (o.kd.bd <= 7) cnt.cumple++; if (o.kd.denied) cnt.denied++; if (nuevosSet[o.k]) cnt.nuevos++; var c = REC.contacts[o.k]; if (!c || cleanPhone(c.t).length < 10) cnt.sintel++; });
+      var f = REC.filt, items = recFilterItems(all, nuevosSet);
       REC.list = items;
       var h = '<div style="max-width:680px; margin:0 auto;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="font-size:1.15rem; font-weight:900; color:var(--primary);">🚪 Recepción</div>' +
@@ -12357,12 +12415,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           h += '</div>';
         }
         h += '<input type="search" id="rec_q" value="' + escHtml(REC.q) + '" oninput="recSearch(this.value)" placeholder="Buscar por nombre…" style="width:100%; box-sizing:border-box; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:0.85rem; margin-bottom:8px;">';
-        if (!items.length) h += '<div style="font-size:0.82rem; color:var(--muted); padding:12px 2px;">No hay nadie en esta lista.</div>';
-        else h += '<div style="display:flex; gap:6px; margin-bottom:8px;"><button type="button" onclick="recCheckAll(true)" style="background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:8px; padding:6px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">☑ Marcar a los ' + items.length + ' de esta lista</button></div>';
-        items.slice(0, REC.lim).forEach(function(o, i) { h += recRowHtml(o, i); });
-        if (items.length > REC.lim) h += '<button type="button" onclick="recMore()" style="width:100%; margin:6px 0; background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:10px; padding:10px; font-weight:800; cursor:pointer;">Ver más (' + (items.length - REC.lim) + ')</button>';
-        h += recSendBarHtml();
-        h += '<div style="font-size:0.68rem; color:var(--muted); line-height:1.5; margin-top:10px;">Cuenta días distintos con entrada (varias entradas el mismo día cuentan 1). Solo aparece quien entró (o intentó entrar) al menos una vez en los reportes cargados. «Denegados» = el sistema le marcó acceso denegado en los últimos 7 días (igual cuenta como asistencia, porque casi siempre entra; sirve para recordarle renovar). Cada persona está en una sola lista: «Sin venir» = ni un día en los últimos 7 (de 7 a 29 días desde su última entrada; con 30 o más pasa a «30+ días»); «Poco» = 1 día en los últimos 7; «Normal» = 2; «Impecable» = 3 o más. Reporte calculado al ' + fmtDate(ref) + '.</div>';
+        h += '<div id="rec_list_box">' + recListBodyHtml(items, ref) + '</div>';
       }
       h += '</div>';
       var oldIn = v.scrollTop; v.innerHTML = h; v.scrollTop = oldIn;
@@ -13619,7 +13672,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (CT.vidId === id && !force && box.querySelector('iframe')) { box.style.display = 'block'; return; }   // mismo video: no se reinicia (si la caja está vacía, se vuelve a cargar)
       if (LITE && !(CT.vidTap && CT.vidTap[id])) {   // modo ligero: el video no arranca solo (es lo que más calienta el celular); se carga al tocar
         if (CT.vidId === id && box.querySelector('#tm_vlite')) { box.style.display = 'block'; return; }
-        CT.vidId = id; clearTimeout(CT.vidWatch); clearTimeout(CT.vidWatch2);
+        CT.vidId = id; clearTimeout(CT.vidWatch); clearTimeout(CT.vidWatch2); clearTimeout(CT.vidWatch3);
         box.style.display = 'block';
         box.innerHTML = '<button type="button" id="tm_vlite" style="position:absolute; inset:0; width:100%; height:100%; background:#111; color:#fff; border:2px solid #ffd60a; border-radius:12px; font-size:1.05rem; font-weight:800;">▶ Ver demostración</button>';
         document.getElementById('tm_vlite').onclick = function() { CT.vidTap = CT.vidTap || {}; CT.vidTap[id] = true; ctVidSync(true); };
@@ -13631,13 +13684,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       box.innerHTML = '<iframe id="tm_vframe" title="Demostración" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none;" src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1' + (tmStartS ? '&start=' + tmStartS : '') + (tmEndS ? '&end=' + tmEndS : '') + ytOriginParam() + '"></iframe>' +
         '<button type="button" id="tm_vsnd" aria-label="Sonido del video" style="position:absolute; left:8px; bottom:8px; height:36px; border-radius:18px; background:rgba(0,0,0,0.72); color:#fff; border:1px solid #aaa; font-size:0.82rem; font-weight:800; line-height:1; padding:0 14px; z-index:2;">🔇 Activar sonido</button>';
       var fr = document.getElementById('tm_vframe');
-      document.getElementById('tm_vsnd').onclick = function() {   // activar/quitar el audio del video (por defecto va en silencio)
+      function toggleSound() {   // activar/quitar el audio del video (por defecto va en silencio)
         CT.vidMuted = !CT.vidMuted;
         try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: CT.vidMuted ? 'mute' : 'unMute', args: [] }), '*'); if (!CT.vidMuted) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (e) {}
         this.innerText = CT.vidMuted ? '🔇 Activar sonido' : '🔊 Silenciar';
-      };
+      }
+      document.getElementById('tm_vsnd').onclick = toggleSound;
       fr.onload = function() { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {} };
-      CT.vidOk = false; CT.vidState = -9; clearTimeout(CT.vidWatch); clearTimeout(CT.vidWatch2);
+      CT.vidOk = false; CT.vidState = -9; clearTimeout(CT.vidWatch); clearTimeout(CT.vidWatch2); clearTimeout(CT.vidWatch3);
       function demoFallback() {   // el video no arrancó: se quita la caja vacía y queda el botón «Ver demostración»
         box.style.display = 'none'; box.innerHTML = '';
         vidGiveUp(id);
@@ -13650,10 +13704,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       CT.vidWatch2 = setTimeout(function() {   // el reproductor respondió pero no está reproduciendo (autoplay bloqueado por el celular)
         if (!CT.active || CT.vidId !== id || !CT.vidOk || CT.vidState === 1) return;
         try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (e) {}
-        setTimeout(function() {
+        CT.vidWatch3 = setTimeout(function() {
           if (!CT.active || CT.vidId !== id || CT.vidState === 1) return;
           fr.style.pointerEvents = 'auto';   // un toque sobre el video lo arranca (el celular lo permite si lo toca la persona)
-          var sb = document.getElementById('tm_vsnd'); if (sb) { sb.innerText = '▶ Toca el video para verlo'; sb.onclick = function() { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (e) {} fr.style.pointerEvents = 'none'; this.innerText = '🔇 Activar sonido'; }; }
+          var sb = document.getElementById('tm_vsnd'); if (sb) { sb.innerText = '▶ Toca el video para verlo'; sb.onclick = function() { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (e) {} fr.style.pointerEvents = 'none'; this.innerText = CT.vidMuted ? '🔇 Activar sonido' : '🔊 Silenciar'; this.onclick = toggleSound; }; }
           vidGiveUp(id, true);
         }, 2500);
       }, 5000);
@@ -13676,7 +13730,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var VID_CHK = {};
     function vidIsInput(t) {
       if (!t || t.tagName !== 'INPUT') return false;
-      return /_video$/.test(t.id || '') || /^clsV_/.test(t.id || '') || /\.video\s*=/.test(t.getAttribute('oninput') || '');
+      return /_video$/.test(t.id || '') || /^clsV_/.test(t.id || '') || /\.(?:video|altVideo)\s*=/.test(t.getAttribute('oninput') || '');
     }
     function vidBadge(inp) {
       var b = inp._vb;
@@ -13771,11 +13825,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var id = ytIdStrict(url); var raw = String(url || '').trim();
         if (!raw) return;
         var key = id || raw;
-        if (seen[key]) { if (where && seen[key].where.indexOf(where) === -1) seen[key].where.push(where); return; }
-        seen[key] = { id: id, url: raw, names: [name], where: where ? [where] : [] }; out.push(seen[key]);
-        if (seen[key].names.indexOf(name) === -1) seen[key].names.push(name);
+        if (seen[key]) {
+          if (name && seen[key].names.indexOf(name) === -1) seen[key].names.push(name);
+          if (where && seen[key].where.indexOf(where) === -1) seen[key].where.push(where);
+          return;
+        }
+        seen[key] = { id: id, url: raw, names: name ? [name] : [], where: where ? [where] : [] }; out.push(seen[key]);
       }
-      try { (routineDays || []).forEach(function(d, di) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) { if (sb && sb.video) add(sb.name || 'Ejercicio', sb.video, 'Día ' + (di + 1)); }); }); }); } catch (e) {}
+      try { (routineDays || []).forEach(function(d, di) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) { if (sb && sb.video) add(sb.name || 'Ejercicio', sb.video, 'Día ' + (di + 1)); if (sb && sb.altVideo) add((sb.alt || sb.name || 'Ejercicio') + ' (alt.)', sb.altVideo, 'Día ' + (di + 1)); }); }); }); } catch (e) {}
       try { var lib = getVideoLibrary(); Object.keys(lib).forEach(function(n) { add(n, lib[n], ''); }); } catch (e) {}
       return out;
     }
@@ -15107,6 +15164,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       ctRepsJumpClear();
       ctGuideClear(); CT.guide = null; CT.cls = false;
       CT.active = false; CT.done = false;
+      clearTimeout(CT.vidWatch); clearTimeout(CT.vidWatch2); clearTimeout(CT.vidWatch3);
       if (CT.tick) { clearInterval(CT.tick); CT.tick = null; }
       var o = document.getElementById('tm_overlay'); if (o) o.remove();
       document.body.classList.remove('tm-extra-open');
@@ -15288,6 +15346,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<div style="font-size:0.85rem; font-weight:900; color:#ff9a93; margin-bottom:6px;">🔔 Avisos de los clientes (' + groups.length + ')</div>' +
         groups.map(function(g) {
           var r = g.rep, i = (VREP_INBOX.indexOf(g.rep) >= 0 ? VREP_INBOX.indexOf(g.rep) : g.idxs[g.idxs.length - 1]), idxsLit = '[' + g.idxs.join(',') + ']';   // «Reemplazar» usa el aviso más reciente (el que se muestra), no el último de la lista
+          var rid = r.id || r.rid || '';
           var cntTag = g.idxs.length > 1 ? ' <span style="background:#8a3b30; color:#fff; border-radius:999px; padding:1px 7px; font-size:0.68rem; font-weight:900;">×' + g.idxs.length + '</span>' : '';
           var when = ''; try { when = new Date(r.t).toLocaleString('es-CR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
           if (r.tipo === 'datos') {
@@ -15296,7 +15355,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               '<div style="color:#ff9a93;">' + escHtml(r.mot || '') + '</div>' +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
               vrepRepliedTag(r) +
-              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="coachOpenDatos(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">📋 Ver datos</button>' : '') +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (rid ? '<button type="button" onclick="coachOpenDatos(\'' + escHtml(rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">📋 Ver datos</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Listo</button></div></div>';
           }
           if (r.tipo === 'sentir') {   // modo guiado: respuesta a «¿Cómo te sentiste?» (solo llegan «regular» y «me costó»)
@@ -15305,7 +15364,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               (r.dia ? '<div style="color:#ff9a93;">' + escHtml(r.dia) + '</div>' : '') +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
               vrepRepliedTag(r) +
-              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
           }
           if (r.tipo === 'pregunta') {   // pregunta del día: molestia, pedido de ayuda o cansancio repetido
@@ -15315,7 +15374,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               '<div style="color:#ff9a93;">' + escHtml(r.mot || '') + '</div>' +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
               vrepRepliedTag(r) +
-              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
           }
           if (r.tipo === 'aviso') {   // ítem 33: aviso libre del cliente (motivo + comentario, con día/ejercicio si lo dio)
@@ -15324,7 +15383,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               '<div style="color:#ff9a93;">' + escHtml(r.mot || '') + '</div>' +
               '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + '</div>' +
               vrepRepliedTag(r) +
-              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (r.rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(r.rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
+              '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' + vrepReplyBtn(r, i) + (rid ? '<button type="button" onclick="openClientRoutine(\'' + escHtml(rid) + '\')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">Abrir cliente</button>' : '') +
               '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Visto</button></div></div>';
           }
           return '<div style="border-top:1px solid #5a2a24; padding:8px 0; font-size:0.82rem; line-height:1.4;">' +
@@ -15335,7 +15394,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             vrepRepliedTag(r) +
             '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; align-items:center;">' + vrepReplyBtn(r, i) +
             (/^https?:\/\//i.test(String(r.url || '')) ? '<a href="' + escHtml(r.url) + '" target="_blank" rel="noopener" style="color:var(--primary); font-weight:800; font-size:0.78rem;">Ver video ↗</a>' : '') +
-            (r.id ? '<button type="button" onclick="vrepOpenFix(' + i + ')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✏️ Reemplazar video</button>' : '') +
+            (rid ? '<button type="button" onclick="vrepOpenFix(' + i + ')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✏️ Reemplazar video</button>' : '') +
             '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Ya lo arreglé</button></div></div>';
         }).join('') + '</div>';
       // Comprobación automática de cada video reportado: dice si hoy sí/no se puede incrustar (una sola vez por grupo, no por duplicado)
@@ -15351,8 +15410,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     // Abre la rutina del cliente y directamente el editor del ejercicio cuyo video falló
     function vrepOpenFix(i) {
-      var r = VREP_INBOX[i]; if (!r || !r.id) return;
-      var id = r.id, tries = 0;
+      var r = VREP_INBOX[i], id = r && (r.id || r.rid); if (!id) return;
+      var tries = 0;
       if (!COACH) { showToastTop('Entra primero a "Mis clientes" con tu PIN.'); return; }
       // Abre YouTube ya buscado con el nombre del ejercicio (en el mismo toque, para que el navegador no lo bloquee) mientras se abre la ventana para cambiar el link
       try { var ytNm = String(r.ej || '').trim(); window.open(ytNm ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytNm + ' ejercicio') : 'https://www.youtube.com/', '_blank', 'noopener'); } catch (e) {}
@@ -15406,9 +15465,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         // cierra los avisos de esos videos cuyas rutinas ya quedaron bien
         try {
           var ri = []; (VREP_INBOX || []).forEach(function(x, xi) {
-            if (!x || vrepIsTask(x) || !x.id) return;
+            var xid = x && (x.id || x.rid);
+            if (!x || vrepIsTask(x) || !xid) return;
             var oid = ytIdStrict(x.url); if (!oid || !swaps.some(function(sw) { return sw.o === oid; })) return;
-            if (okRid[x.id]) ri.push(xi);
+            if (okRid[xid]) ri.push(xi);
           });
           if (ri.length) vrepResolveGroup(ri);
         } catch (e) {}
@@ -15416,20 +15476,23 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       });
     }
     function vrepEditFound(r) {
-      var st = athleteActiveState, want = ytIdStrict(r.url), W = ATH_WEEK, best = null;
+      var st = athleteActiveState, want = ytIdStrict(r.url), rawUrl = String(r.url || '').trim(), W = ATH_WEEK, best = null;
       // El mismo video puede estar en varios ejercicios (se reutilizan links). Se elige el que coincide con el aviso:
       // mismo nombre de ejercicio y mismo día (lo que vio el cliente), luego el que está vigente esta semana.
       var wantEj = normName(r.ej || ''), wantDia = normName(r.dia || '');
       (st.routineDays || []).forEach(function(d, di) { (d.items || []).forEach(function(it, ii) {
         var subHit = null;
         (it.sub || []).forEach(function(sb) {
-          var hit = want ? ytIdStrict(sb.video) === want : String(sb.video || '').trim() === String(r.url || '').trim();
-          if (hit && (!subHit || (wantEj && normName(sb.name || '') === wantEj))) subHit = sb;
+          var hitMain = want ? ytIdStrict(sb.video) === want : (rawUrl && String(sb.video || '').trim() === rawUrl);
+          var hitAlt = want ? ytIdStrict(sb.altVideo) === want : (rawUrl && String(sb.altVideo || '').trim() === rawUrl);
+          if (!hitMain && !hitAlt) return;
+          var exact = !!(wantEj && (normName(sb.name || '') === wantEj || normName(sb.alt || '') === wantEj));
+          if (!subHit || exact) subHit = { sb: sb, exact: exact };
         });
         if (!subHit) return;
         var vd = parseInt(it.vigenciaDesde, 10) || 1, vh = it.vigenciaHasta ? parseInt(it.vigenciaHasta, 10) : 9999;
         var cubre = vd <= W && W <= vh;
-        var score = (wantEj && normName(subHit.name || '') === wantEj ? 4 : 0) + (wantDia && normName(d.title || '') === wantDia ? 2 : 0) + (cubre ? 1 : 0);
+        var score = (subHit.exact ? 4 : 0) + (wantDia && normName(d.title || '') === wantDia ? 2 : 0) + (cubre ? 1 : 0);
         if (!best || score > best.score) best = { di: di, ii: ii, cubre: cubre, score: score };
       }); });
       if (!best) { showToastTop('No encontré ese video en la rutina (quizá ya lo cambiaste). Revisa el ejercicio "' + (r.ej || '') + '".'); return; }
@@ -15889,6 +15952,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           } catch (e) {}
           clientRows = j.rutinas || [];
           renderClientList();
+          try { vrepInboxRefresh(); } catch (e0) {}
           try { attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e) {}
           try { alertsScan(false); } catch (e4) {}
           try { expdAutoSchedule(); } catch (e6) {}
@@ -16695,6 +16759,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       h += '<label>Video (enlace de YouTube, opcional)</label><input type="text" id="edx_' + p + '_' + sIdx + '_video" value="' + edxAttr(sub.video) + '">' +
         '<div style="margin-top:6px;"><button type="button" class="btn-pick-ex" onclick="edxTestVideo(\'edx_' + p + '_' + sIdx + '_video\')" title="Ver este video en la ventana flotante para confirmar que se reproduce">▶ Probar</button> ' +
         '<button type="button" class="btn-pick-ex" onclick="edxOpenYouTube(\'edx_' + p + '_' + sIdx + '_name\')" title="Buscar este ejercicio en YouTube para copiar el link del video de reemplazo">▶️ YouTube</button></div>';
+      if (sub.alt || sub.altVideo) {
+        h += '<label>Video alternativo' + (sub.alt ? ' (' + escHtml(sub.alt) + ')' : '') + ' (YouTube, opcional)</label><input type="text" id="edx_' + p + '_' + sIdx + '_alt_video" value="' + edxAttr(sub.altVideo) + '">' +
+          '<div style="margin-top:6px;"><button type="button" class="btn-pick-ex" onclick="edxTestVideo(\'edx_' + p + '_' + sIdx + '_alt_video\')" title="Ver este video en la ventana flotante para confirmar que se reproduce">▶ Probar</button> ' +
+          '<button type="button" class="btn-pick-ex" onclick="edxOpenYouTube(\'edx_' + p + '_' + sIdx + '_name\')" title="Buscar este ejercicio en YouTube para copiar el link del video de reemplazo">▶️ YouTube</button></div>';
+      }
       h += '<div style="display:flex; gap:14px; margin-top:8px; font-size:0.78rem;">' +
         '<label style="margin:0; text-transform:none; font-size:0.78rem; color:#ddd;"><input type="checkbox" id="edx_' + p + '_' + sIdx + '_uni"' + (subIsUni(sub) ? ' checked' : '') + '> Unilateral</label>' +
         '<label style="margin:0; text-transform:none; font-size:0.78rem; color:#ddd;"><input type="checkbox" id="edx_' + p + '_' + sIdx + '_peso"' + (subUsesWeight(sub) ? ' checked' : '') + '> Usa peso</label></div></div>';
@@ -16768,6 +16837,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var oldVideo = String(sub.video || '').trim();
         sub.video = edxVal('edx_' + p + '_' + k + '_video');
         if (sub.name && sub.video && sub.video !== oldVideo && ytIdStrict(sub.video)) rememberExerciseVideo(sub.name, sub.video);
+        var altVEl = document.getElementById('edx_' + p + '_' + k + '_alt_video');
+        if (altVEl) {
+          var oldAltVideo = String(sub.altVideo || '').trim();
+          sub.altVideo = String(altVEl.value || '').trim();
+          if ((sub.alt || sub.name) && sub.altVideo && sub.altVideo !== oldAltVideo && ytIdStrict(sub.altVideo)) rememberExerciseVideo(sub.alt || sub.name, sub.altVideo);
+        }
         sub.uni = edxChk('edx_' + p + '_' + k + '_uni');
         sub.peso = edxChk('edx_' + p + '_' + k + '_peso');
       });
@@ -16832,6 +16907,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       function edxCollectSwaps(pf, item) { (item.sub || []).forEach(function(sub, k) {
         var o = ytIdStrict(sub.video), nv = edxVal('edx_' + pf + '_' + k + '_video'), n = ytIdStrict(nv);
         if (o && n && o !== n) vidSwaps.push({ o: o, url: nv });
+        if (document.getElementById('edx_' + pf + '_' + k + '_alt_video')) {
+          var oa = ytIdStrict(sub.altVideo), nva = edxVal('edx_' + pf + '_' + k + '_alt_video'), na = ytIdStrict(nva);
+          if (oa && na && oa !== na) vidSwaps.push({ o: oa, url: nva });
+        }
       }); }
       edxCollectSwaps('cur', cur); fut.forEach(function(o, n) { edxCollectSwaps('f' + n, o); });
       if (vd < W) {
