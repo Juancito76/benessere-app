@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -830,10 +830,9 @@
     .tracker-cell label { display: block; font-size: 0.65rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
     .tracker-cell input { width: 100%; background: #202020; border: 1px solid #333; color: #fff; padding: 6px; font-size: 0.82rem; border-radius: 6px; text-align: center; outline: none; }
     .prev-load-badge-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
-    .prev-load-badge { font-size: 0.7rem; color: var(--primary); font-weight: 600; }
     .btn-load-prev { background: #1b282c; border: 1px solid var(--primary); color: var(--primary); font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
     /* «Última vez / Marca anterior» y «Montar» ya no van bajo el ejercicio: viven dentro del botón «📝 Marcas anteriores» */
-    .prev-load-badge, .btn-load-prev { display: none !important; }
+    .btn-load-prev { display: none !important; }
     .prev-load-badge-row:not(:has(.phase-badge)) { display: none; }
     .sf-prev { background: #11191c; border: 1.5px solid var(--primary); border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; text-align: left; }
     .sf-prev .sf-l { font-size: .72rem; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: #8fd3ff; }
@@ -7078,7 +7077,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       window.scrollTo(0, 0);
     }
     function previewExit() {
-      try { if (typeof rtClose === 'function') rtClose(); if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
+      try { if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
       try { if (WK.tick) clearInterval(WK.tick); WK.start = 0; WK.dayId = ''; WK.tick = null; tmrWakeOff(); } catch (e) {}
       document.querySelectorAll('.view-screen.active, .modal-overlay.active').forEach(function(el) { el.classList.remove('active'); });
       var owns = PRUEBA.previewOwns;
@@ -7490,7 +7489,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
               if (!homeOnly) return sr.btn;
               return (isHiit ? '<div style="display:none;">' : '') + '<div class="set-box set-mini" id="setbox_' + key + '">' + sr.home + '</div>' +
                 '<div class="prev-load-badge-row">' +
-                  '<span class="prev-load-badge" id="prev_' + key + '">Marca Anterior: -</span>' +
                   '<button type="button" class="btn-load-prev" id="btn_restore_' + key + '" onclick="restoreSingleLoad(\'' + key + '\')" style="display:none;">⤴️ Montar</button>' +
                 '</div>' + (isHiit ? '</div>' : '');
             }
@@ -9064,7 +9062,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       tabs.innerHTML = '<button type="button" class="med-chip' + (histView === 'date' ? ' active' : '') + '" onclick="setHistView(\'date\')">📅 Por fecha</button>' +
         '<button type="button" class="med-chip' + (histView === 'ex' ? ' active' : '') + '" onclick="setHistView(\'ex\')">📈 Por ejercicio</button>';
       if (!sessions.length && !legacy.length) {
-        container.innerHTML = '<div style="background:var(--card); border:1px dashed #444; border-radius:8px; padding:20px; text-align:center; color:var(--muted); font-size:0.85rem;">Aún no has archivado marcas con el botón <strong>"💾 Guardar Día"</strong>.</div>';
+        container.innerHTML = '<div style="background:var(--card); border:1px dashed #444; border-radius:8px; padding:20px; text-align:center; color:var(--muted); font-size:0.85rem;">Aún no has archivado marcas con el botón <strong>"🏁 Terminar entreno"</strong>.</div>';
         return;
       }
       if (histView === 'ex') renderHistByExercise(container, sessions);
@@ -9152,7 +9150,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
     function renderHistByExercise(container, sessions) {
       if (!sessions.length) {
-        container.innerHTML = '<div class="med-sum">El progreso por ejercicio se arma con las sesiones que guardes desde ahora con "💾 Guardar Día". Tus marcas anteriores están en la pestaña "Por fecha".</div>';
+        container.innerHTML = '<div class="med-sum">El progreso por ejercicio se arma con las sesiones que guardes desde ahora con "🏁 Terminar entreno". Tus marcas anteriores están en la pestaña "Por fecha".</div>';
         return;
       }
       var asc = sessions.slice().reverse();   // de la más antigua a la más reciente
@@ -9388,7 +9386,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       nx.classList.add('pair-b'); nx.style.display = 'none';
       var bd = card.querySelector('.badge-type'); if (bd) { st.badge = bd.innerText; bd.innerText = 'BISERIE (A + B)'; }
       PAIR[sid] = st;
-      try { srEnsureRows(sid, rA.sets); srRender(sid); srMarkRows(sid); } catch (e) {}
+      try { srEnsureRows(sid, rA.sets); srMarkRows(sid); } catch (e) {}
       if (save) { try { localStorage.setItem('bw_pair_' + st.keyA, altToday()); } catch (e) {} }
       pairRefresh(card.parentNode);
       try { guidePaint(card.closest('.view-screen').id); } catch (e) {}
@@ -9407,7 +9405,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       st.bCard.classList.remove('pair-b'); st.bCard.style.display = '';
       var bd = card && card.querySelector('.badge-type'); if (bd && st.badge) bd.innerText = st.badge;
       delete PAIR[sid];
-      try { srRender(sid); } catch (e) {}
       if (save) { try { localStorage.removeItem('bw_pair_' + st.keyA); } catch (e) {} }
       if (card) { pairRefresh(card.parentNode); try { guidePaint(card.closest('.view-screen').id); } catch (e) {} }
     }
@@ -9447,7 +9444,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     var TMR = { ctx: null, wake: null };
     var CT = { active: false, paused: false, phases: [], i: 0, end: 0, remain: 0, lastBeep: '', title: '', rounds: 1, tick: null, done: false };
-    var RT = { active: false, end: 0, total: 0, lastBeep: '', tick: null, hideTimer: null };
 
     // Convierte "30 s", "45", "1 min", "1:30", "1m30s", "90 seg" en segundos (null si no se entiende)
     function parseSecs(txt) {
@@ -9502,60 +9498,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function tmrWakeOff() { try { if (TMR.wake) { TMR.wake.release(); TMR.wake = null; } } catch (e) {} }
     document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible' && (CT.active || RT.active)) { tmrWakeOn(); ctTick(); rtTick(); }
+      if (document.visibilityState === 'visible' && CT.active) { tmrWakeOn(); ctTick(); }
     });
 
-    // ----- Descanso entre series (barra inferior) -----
-    function startRestTimer(sec, onDone) {
-      tmrAudio();
-      if (RT.hideTimer) { clearTimeout(RT.hideTimer); RT.hideTimer = null; }
-      if (RT.active && RT.onDone) { var prevCb = RT.onDone; RT.onDone = null; prevCb(); }   // un descanso previo se da por terminado
-      var bar = document.getElementById('rt_bar');
-      if (!bar) {
-        bar = document.createElement('div');
-        bar.id = 'rt_bar';
-        bar.style.cssText = 'position:fixed; left:0; right:0; bottom:0; z-index:99998; background:#111; border-top:2px solid var(--primary); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; color:#fff;';
-        bar.innerHTML = '<div style="flex:1;"><div style="font-size:0.7rem; color:#aaa; font-weight:700;">⏱ DESCANSO</div><div id="rt_time" style="font-size:1.8rem; font-weight:900; font-variant-numeric:tabular-nums;"></div></div>' +
-          '<button type="button" id="rt_plus" class="rest-btn" style="padding:10px 14px;">+15 s</button>' +
-          '<button type="button" id="rt_close" class="rest-btn" style="padding:10px 14px;">✖</button>';
-        document.body.appendChild(bar);
-        document.getElementById('rt_plus').onclick = function() { if (RT.active) { RT.end += 15000; RT.total += 15; rtTick(); } };
-        document.getElementById('rt_close').onclick = function() { var cb = RT.onDone, was = RT.active; rtClose(); if (was && cb) cb(); };
-      }
-      RT.active = true; RT.total = sec; RT.end = Date.now() + sec * 1000; RT.lastBeep = ''; RT.onDone = onDone || null;
-      document.getElementById('rt_plus').style.display = '';
-      if (RT.tick) clearInterval(RT.tick);
-      RT.tick = setInterval(rtTick, 250);
-      tmrWakeOn();
-      rtTick();
-    }
-    function rtTick() {
-      if (!RT.active) return;
-      var remain = Math.ceil((RT.end - Date.now()) / 1000), el = document.getElementById('rt_time');
-      if (remain <= 0) {
-        RT.active = false; clearInterval(RT.tick); RT.tick = null;
-        if (el) { el.innerText = '¡Listo! 💪'; el.style.color = '#06d6a0'; }
-        var plus = document.getElementById('rt_plus'); if (plus) plus.style.display = 'none';
-        tmrBeep(880, 350, 0); tmrBeep(880, 350, 450); tmrBeep(1175, 600, 900);
-        tmrVibrate([300, 100, 300]);
-        if (!CT.active) tmrWakeOff();
-        RT.hideTimer = setTimeout(rtClose, 6000);
-        var doneCb = RT.onDone; RT.onDone = null;
-        if (doneCb) doneCb();   // "Iniciar serie": al acabar el descanso arranca la siguiente serie sola
-        return;
-      }
-      if (el) { el.innerText = tmrFmt(remain); el.style.color = '#fff'; }
-      if (remain <= 3 && RT.lastBeep !== String(remain)) { RT.lastBeep = String(remain); tmrBeep(660, 150, 0); }
-    }
-    function rtClose() {
-      RT.active = false; RT.onDone = null;
-      if (RT.tick) { clearInterval(RT.tick); RT.tick = null; }
-      if (RT.hideTimer) { clearTimeout(RT.hideTimer); RT.hideTimer = null; }
-      var bar = document.getElementById('rt_bar'); if (bar) bar.remove();
-      if (!CT.active) tmrWakeOff();
-    }
-
-    // ----- Series por reps: botón "Iniciar serie" -> "Descanso" -> (descanso corre) -> la serie siguiente arranca sola -----
+    // ----- Series y bloques: estado compartido con el temporizador de pantalla completa -----
     var SR = {}, athSetSeq = 0;
     // ¿el texto es un tiempo ("30 s", "45 seg", "1 min", "1:30")? Un número solo ("12") son reps, no tiempo.
     function isTimeText(t) {
@@ -9567,33 +9513,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var coachRest = parseInt(defRest, 10) || 0;   // descanso fijado por el coach: queda preseleccionado tal cual
       var startRest = fixedRest || coachRest || 60;
       SR[id] = { sets: sets, base: sets, fixedRest: fixedRest || 0, label: label, cur: 0, state: 'idle', rest: startRest, noPick: !!noPicker, t0: 0 };
-      var isTimed = (timerIdx !== undefined && timerIdx !== null);
-      var html = '<div class="set-runner" id="sr_' + id + '">';
-      if (isTimed) {
-        html += '<button type="button" class="btn-timer sr-btn" onclick="startCircuitTimer(' + timerIdx + ',' + id + ')">⏱ Iniciar temporizador</button>';
-      } else {
-        html += '<div class="sr-info" id="sr_info_' + id + '">' + label + ' 0 de ' + sets + '</div>' +
-          '<div class="sr-clock" id="sr_clock_' + id + '" style="display:none;">0:00</div>' +
-          '<button type="button" class="btn-timer sr-btn" id="sr_btn_' + id + '" onclick="srTap(' + id + ')">▶ Iniciar ' + label.toLowerCase() + '</button>' +
-          '<div id="sr_end_' + id + '" style="display:none; gap:8px; margin:6px 0 4px;"><button type="button" class="tm-btn" onclick="srMore(' + id + ')">➕ 1 ' + label.toLowerCase() + ' más</button><button type="button" class="tm-btn" onclick="srFinish(' + id + ')">✔ Terminar ya</button></div>';
-      }
-      if (!fixedRest && !noPicker && !isTimed) {   // en circuitos el descanso se ajusta dentro del temporizador (−15 / +15)
-        html += '<div class="rest-row"><span>⏱ Descanso entre ' + (label === 'Ronda' ? 'rondas' : 'series') + '</span>' +
-          restOptions(coachRest).map(function(sec) { return '<button type="button" class="rest-btn' + (sec === startRest ? ' sel' : '') + '" data-sr="' + id + '" onclick="srSetRest(' + id + ',' + sec + ')">' + sec + ' s</button>'; }).join('') +
-          '</div>';
-      }
-      return html + '</div>';
-    }
-    // Botones de descanso del cliente: 30/60/90 y, si el coach fijó otro valor (ej. 45 o 120 s), ese valor también
-    function restOptions(coachRest) {
-      var o = [30, 60, 90];
-      if (coachRest > 0 && o.indexOf(coachRest) < 0) { o.push(coachRest); o.sort(function(a, b) { return a - b; }); }
-      return o;
-    }
-    function srSetRest(id, sec) {
-      if (!SR[id]) return;
-      SR[id].rest = sec;
-      document.querySelectorAll('.rest-btn[data-sr="' + id + '"]').forEach(function(b) { b.classList.toggle('sel', b.innerText.trim() === sec + ' s'); });
+      return '<div class="set-runner" id="sr_' + id + '"><button type="button" class="btn-timer sr-btn" onclick="startCircuitTimer(' + timerIdx + ',' + id + ')">⏱ Iniciar temporizador</button></div>';
     }
     function srCard(id) { var box = document.getElementById('sr_' + id); return box && box.closest('.exercise-card'); }
     function srEnsureRows(id, n) {
@@ -9611,49 +9531,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         });
       });
     }
-    // Cronómetro que sube mientras la serie está en curso (también confirma que la app está contando)
-    var SRT = null;
-    function srClockTick() {
-      var any = false;
-      Object.keys(SR).forEach(function(k) {
-        var r = SR[k]; if (!r || r.state !== 'work' || !r.t0) return;
-        any = true;
-        var el = document.getElementById('sr_clock_' + k); if (el) el.innerText = wkFmt((Date.now() - r.t0) / 1000);
-      });
-      if (!any && SRT) { clearInterval(SRT); SRT = null; }
-    }
-    function srClockEnsure() { if (!SRT) SRT = setInterval(srClockTick, 500); srClockTick(); }
-    function srRender(id) {
-      var r = SR[id], btn = document.getElementById('sr_btn_' + id), info = document.getElementById('sr_info_' + id);
-      if (!r || !btn) return;
-      var low = r.label.toLowerCase(), endBox = document.getElementById('sr_end_' + id);
-      btn.style.display = (r.state === 'choose') ? 'none' : ''; if (endBox) endBox.style.display = (r.state === 'choose') ? 'flex' : 'none';
-      btn.className = 'btn-timer sr-btn';
-      if (r.state === 'idle') { info.innerText = r.label + ' 0 de ' + r.sets; btn.innerText = '▶ Iniciar ' + low; }
-      else if (r.state === 'work') { info.innerText = r.label + ' ' + r.cur + ' de ' + r.sets + ' · en curso'; btn.innerText = (r.cur >= r.sets ? '✔ Terminé la última ' + low : '⏱ Descanso'); btn.classList.add('sr-work'); }
-      else if (r.state === 'rest') { info.innerText = r.label + ' ' + r.cur + ' de ' + r.sets + ' hecha · descansando'; btn.innerText = '⏭ Saltar descanso'; btn.classList.add('sr-rest'); }
-      else if (r.state === 'choose') { info.innerText = '¡Completaste las ' + r.sets + ' ' + low + 's! ¿Otra más o terminas?'; }
-      else { info.innerText = '¡' + r.label + 's completas! 💪 (' + r.cur + ')'; btn.innerText = '↺ Reiniciar'; btn.classList.add('sr-done'); }
-      var clk = document.getElementById('sr_clock_' + id); if (clk) clk.style.display = (r.state === 'work') ? '' : 'none';
-      srMarkRows(id);
-    }
-    function srTap(id) {
-      var r = SR[id]; if (!r) return;
-      tmrAudio();
-      if (r.state === 'idle') {
-        r.cur = 1; r.state = 'work'; r.t0 = Date.now(); srRender(id); srClockEnsure();
-      } else if (r.state === 'work') {
-        srFill(id, r.cur);   // confirma la serie recién terminada; las filas de registro se crean solas si hacen falta
-        try { if (!(WK.start && WK.dayId)) recordActivity(dayIdOfEl(srCard(id)), 0); } catch (e) {}   // una serie hecha con el temporizador = día entrenado
-        if (r.cur >= r.sets) { r.state = 'choose'; tmrBeep(880, 300, 0); tmrBeep(1175, 500, 350); tmrVibrate([200, 80, 200]); srRender(id); return; }
-        r.state = 'rest'; srRender(id);
-        startRestTimer(r.rest, function() { srNext(id); });   // al terminar el descanso, la serie siguiente arranca sola
-      } else if (r.state === 'rest') {
-        if (RT.active) { var cb = RT.onDone; rtClose(); if (cb) cb(); } else srNext(id);
-      } else {
-        r.cur = 0; r.sets = r.base; r.state = 'idle'; srRender(id);
-      }
-    }
     // Al terminar la serie n: se aseguran las filas y lo precargado (gris) de esa serie pasa a contar como hecho
     function srFill(id, n) {
       var card = srCard(id);
@@ -9665,22 +9542,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (row) row.querySelectorAll('input').forEach(function(inp) { if (inp.classList.contains('prefilled') && inp.value.trim()) inp.classList.remove('prefilled'); });
       });
       saveTracker();
-    }
-    function srMore(id) {   // "1 serie más": descansa y arranca una serie extra
-      var r = SR[id]; if (!r || r.state !== 'choose') return;
-      tmrAudio();
-      r.sets = r.cur + 1; r.state = 'rest'; srEnsureRows(id, r.sets); srRender(id);
-      startRestTimer(r.rest, function() { srNext(id); });
-    }
-    function srFinish(id) {   // "Terminar ya"
-      var r = SR[id]; if (!r || r.state !== 'choose') return;
-      r.state = 'done'; srRender(id);
-      tmrBeep(1175, 400, 0); tmrVibrate(200);
-    }
-    function srNext(id) {
-      var r = SR[id]; if (!r || r.state !== 'rest') return;
-      r.cur++; r.state = 'work'; r.t0 = Date.now(); srRender(id); srClockEnsure();
-      tmrBeep(1000, 500, 0); tmrVibrate(250);
     }
 
     // ----- Cronómetro del entrenamiento (Iniciar entreno / Final del entrenamiento) -----
@@ -9714,7 +9575,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
       try { localStorage.removeItem(tk(WK_KEY)); localStorage.removeItem(tk('wkdur_' + dayId)); localStorage.removeItem(tk('wklast_' + dayId)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
       try { wkPaint(dayId); } catch (e) {}
-      if (!CT.active && !RT.active) tmrWakeOff();
+      if (!CT.active) tmrWakeOff();
     }
     function wkDayName(id) { var el = document.getElementById(id); return (el && el.getAttribute('data-day-title')) || 'otro día'; }
     // Devuelve false si el cliente cancela (no se inicia nada)
@@ -10558,7 +10419,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
       WK.start = 0; WK.dayId = ''; vivoPing(false, dayId);
       try { localStorage.removeItem(tk(WK_KEY)); } catch (e) {}
-      try { wkPaint(dayId); if (!CT.active && !RT.active) tmrWakeOff(); } catch (e) {}
+      try { wkPaint(dayId); if (!CT.active) tmrWakeOff(); } catch (e) {}
       var st = athleteActiveState; if (!st) return;
       var d0 = new Date(startTs), title = '';
       (st.routineDays || []).forEach(function(x) { if (x.id === dayId) title = x.title || ''; });
@@ -10663,7 +10524,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
       try { localStorage.removeItem(tk(WK_KEY)); localStorage.setItem(tk('wkdur_' + dayId), String(secs)); localStorage.setItem(tk('wklast_' + dayId), String(secs)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
       wkPaint(dayId);
-      if (!CT.active && !RT.active) tmrWakeOff();
+      if (!CT.active) tmrWakeOff();
       tmrBeep(880, 300, 0); tmrBeep(1175, 600, 400); tmrVibrate([200, 80, 200]);
       if (!noSess) wkRecordNoMarks(dayId, secs, silent);
       if (!silent) showWkEnd(dayId, secs);
@@ -10732,7 +10593,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<div style="' + (closing ? 'display:none; ' : '') + 'background:#fff3cd; border:3px solid #ffb703; border-radius:12px; padding:14px 12px; margin-bottom:14px; text-align:center;">' +
           '<div style="font-size:1.6rem; line-height:1;">⚠️</div>' +
           '<div style="font-size:1.05rem; font-weight:900; color:#7a4b00; margin:4px 0; line-height:1.25;">¡No olvides actualizar tus pesos y reps!</div>' +
-          '<div style="font-size:0.88rem; font-weight:700; color:#5c3a00; line-height:1.4;">Anota lo que levantaste en cada ejercicio y toca <span style="background:#ffb703; color:#000; padding:1px 6px; border-radius:6px;">💾 Guardar Día</span> para que tu próxima semana arranque con tus marcas.</div>' +
+          '<div style="font-size:0.88rem; font-weight:700; color:#5c3a00; line-height:1.4;">Anota lo que levantaste en cada ejercicio y toca <span style="background:#ffb703; color:#000; padding:1px 6px; border-radius:6px;">🏁 Terminar entreno</span> para que tu próxima semana arranque con tus marcas.</div>' +
         '</div>' +
         (closing
           ? '<button type="button" class="btn-action-primary" onclick="wkEndSave(\'' + dayId + '\', 1)">✅ Cerrar y salir</button>' +
@@ -11797,7 +11658,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function cwRemind(id) {   // recordatorio por WhatsApp a quien vino al gym pero no anotó en la app
       var r = (CW.rows || []).filter(function(x) { return x.id === id; })[0]; if (!r) return;
       var coach = (COACH && COACH.name) ? COACH.name : 'tu coach';
-      var txt = 'Hola ' + attFirst(r.name) + ' 👋 Soy ' + coach + ' de Benessere Gym. ¡Te vi entrenando esta semana, qué bien! 💪 Recuerda anotar tus marcas y tocar «Guardar día» en tu rutina: así podemos ver tu progreso y ajustarla a ti. ¡Vas muy bien!';
+      var txt = 'Hola ' + attFirst(r.name) + ' 👋 Soy ' + coach + ' de Benessere Gym. ¡Te vi entrenando esta semana, qué bien! 💪 Recuerda anotar tus marcas y tocar «🏁 Terminar entreno» en tu rutina: así podemos ver tu progreso y ajustarla a ti. ¡Vas muy bien!';
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     }
     function attWeekTag(name, id) {   // «Mis clientes»: visitas al gym de esta semana según el reporte
@@ -12771,7 +12632,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (tgt > 1) { built.phases.splice(1, tgt - 1); built.phases[0].st = built.names[startSt]; built.phases[0].si = startSt; }
       }
       tmrAudio();
-      rtClose();
       CT.keys = c.keys || []; CT.acc = {}; CT.cfg = c;   // para anotar los segundos logrados en cada serie (cfg: para poder agregar una ronda más)
       CT.videos = c.videos || []; CT.ci = ci; CT.srId = srId || 0; CT.doneBefore = (extra && srId && SR[srId]) ? (typeof extra === 'number' ? extra : SR[srId].cur) : 0;
       CT.phases = built.phases; CT.rounds = built.rounds; CT.roundLabel = built.label; CT.title = c.nombre || 'Circuito';
@@ -14169,7 +14029,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         built.phases[0].preList = pg.length ? pg : null;
       }
       if (animAuth()) built.names.concat((built.phases[0] && built.phases[0].preList || []).map(function(o) { return o.name; })).forEach(function(n) { animEntry(n); });
-      tmrAudio(); rtClose();
+      tmrAudio();
       CT.cls = true; CT.keys = []; CT.acc = {}; CT.videos = built.videos; CT.repsTxt = built.repsTxt; CT.pyr = built.pyr || null; CT.ci = -1; CT.srId = 0; CT.doneBefore = 0;
       CT.phases = built.phases; CT.rounds = built.rounds; CT.roundLabel = built.label; CT.title = it.circ.nombre || 'Bloque';
       ctGuideClear(); CT.guide = G;
@@ -14587,7 +14447,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     async function gdRedo(dayId, b) {
       if (!(await appConfirm('↺ Reiniciar este bloque\n\nVuelve a quedar pendiente para hacerlo de nuevo. Las marcas que ya guardaste no se borran.\n\n¿Reiniciar?'))) return;
       try {
-        var r = SR[b.srId]; if (r) { r.cur = 0; r.sets = r.base; r.state = 'idle'; r.t0 = 0; srRender(b.srId); }
+        var r = SR[b.srId]; if (r) { r.cur = 0; r.sets = r.base; r.state = 'idle'; r.t0 = 0; }
         var o = gdStore(dayId); delete o.c[b.key]; delete o.p[b.key]; delete o.n[b.key]; delete o.s[b.key];
         try { localStorage.setItem(tk('gdst_' + dayId), JSON.stringify(o)); } catch (e) {}
         try { var L = gdLeftGet(dayId); if (L) { delete L.c[b.key]; delete L.p[b.key]; if (Object.keys(L.p).length) localStorage.setItem(tk('gdleft_' + dayId), JSON.stringify(L)); else localStorage.removeItem(tk('gdleft_' + dayId)); } } catch (e) {}
@@ -15168,7 +15028,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (CT.tick) { clearInterval(CT.tick); CT.tick = null; }
       var o = document.getElementById('tm_overlay'); if (o) o.remove();
       document.body.classList.remove('tm-extra-open');
-      if (!RT.active) tmrWakeOff();
+      tmrWakeOff();
       try { guidePaintAll(); } catch (e) {}   // la lista del día muestra por dónde va
     }
 
@@ -16506,7 +16366,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     async function coachResetSession() {
       if (!(isCoachView() || pruebaAsClient()) || !COACH_SNAP || COACH_SNAP.id !== athleteRoutineId) { showToastTop('No hay nada que reiniciar.'); return; }
       if (!(await appConfirm('↺ Reiniciar rutina\n\nLa rutina vuelve a como estaba cuando la abriste: se borran las marcas, los bloques completados y el cronómetro de esta sesión.\n\n(Lo que ya se haya enviado a la hoja del cliente no se borra desde aquí; para ensayar sin enviar nada usa 🧪 Probar en el perfil del cliente.)\n\n¿Reiniciar?'))) return;
-      try { if (typeof rtClose === 'function') rtClose(); if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
+      try { if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
       if (WK.start) vivoPing(false, WK.dayId);
       try { if (WK.tick) clearInterval(WK.tick); WK.start = 0; WK.dayId = ''; WK.tick = null; tmrWakeOff(); } catch (e) {}
       try {
@@ -16530,7 +16390,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     // Deja la pantalla como el primer día de un ciclo nuevo: sin cronómetro ni bloques completados; las marcas (pesos y reps) se conservan para precargarlas
     function coachCycleApply(id, np) {
-      try { if (typeof rtClose === 'function') rtClose(); if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
+      try { if (typeof ctClose === 'function' && CT.active) ctClose(); } catch (e) {}
       if (WK.start) vivoPing(false, WK.dayId);
       try { if (WK.tick) clearInterval(WK.tick); WK.start = 0; WK.dayId = ''; WK.tick = null; tmrWakeOff(); } catch (e) {}
       try {
@@ -16690,7 +16550,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function exitClientRoutine(noList) {
       document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { el.classList.remove('active'); });
-      try { if (typeof rtClose === 'function') rtClose(); if (typeof ctClose === 'function') ctClose(); } catch (e) {}
+      try { if (typeof ctClose === 'function') ctClose(); } catch (e) {}
       TRK_NS = ''; athleteRoutineId = ''; athleteActiveState = null; PRUEBA.client = false; PRUEBA.queued = false;
       coachOpenClear();   // salió a propósito: ya no se reabre solo
       var pill = document.getElementById('coach_mode_pill'); if (pill) pill.style.display = 'none';
@@ -17564,7 +17424,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!isCoachView() && e && e.length >= 3 && e[0] === asistPrevMonth(todayIso()) && e[2] > 0) ASIST_CUR = e;
       setTimeout(function() { try { wkMondayCheck(); } catch (x) {} }, 1500);
       if (isCoachView() || !e || e.length < 3 || e[0] !== asistPrevMonth(todayIso()) || !(e[2] > 0)) return;
-      ASIST_CUR = e; asistCapsule();
+      ASIST_CUR = e;
       var seen = ''; try { seen = localStorage.getItem(tk(ASIST_SEEN_KEY)) || ''; } catch (x) {}
       if (seen === e[0]) return;
       var tries = 0;   // para no apilar avisos: espera a que no haya otra ventana abierta
@@ -18451,16 +18311,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         of.disabled = true;
         tcPost({ a: 'rank_activar', pin: COACH.pin, v: j.activo === false ? 1 : 0 }).then(function() { if (TC_RANK === R) tcRankLoad(); }).catch(function(e) { of.disabled = false; showToastTop(tcErrText(e)); });
       };
-    }
-
-    function asistCapsule() {
-      return;   // «Tu mes» ya no es una tarjeta aparte: vive dentro de «Datos y asistencia»
-      var g = document.getElementById('ath_capsuleGroup'); if (!g || !ASIST_CUR || document.getElementById('asist_capsule')) return;
-      var mes = ATT_MESES[+ASIST_CUR[0].slice(5, 7) - 1], b = document.createElement('button');
-      b.id = 'asist_capsule'; b.type = 'button'; b.className = 'capsule-btn cap-card'; b.style.setProperty('--c', '#06d6a0');
-      b.innerHTML = '<span class="cap-ic">📊</span><span class="cap-tx"><span class="cap-t">Tu ' + escHtml(mes) + '</span><span class="cap-s">Cuánto viniste al gym</span></span><span class="cap-ch">›</span>';
-      b.onclick = function() { asistShow(true); };
-      g.appendChild(b);
     }
 
     // ================= VENTANA DE LOS LUNES: felicita si la semana pasada se cumplió la rutina; si no, sugiere cómo lograrlo =================
@@ -19903,7 +19753,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Actívalas para que tu celular te avise, aunque la app esté cerrada: mensajes de tu coach, rutina nueva o cambiada, tu día de entreno (a las 7 a. m.) y el pesaje. Toca la tarjeta, «Activar notificaciones» y «Permitir». Ahí mismo las puedes probar o desactivar. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { sel: '#ath_upd_btn', t: 'Actualizar', x: 'Si tu coach cambió algo y no lo ves, toca aquí para traer lo más nuevo.' },
       { sel: '#ath_install_btn', t: 'Instalar la app', x: 'Deja el ícono de Benessere en tu pantalla de inicio para abrirla con un toque, como cualquier app.' },
-      { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra tu sesión en este dispositivo.' },
+      { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra la app cuando termines (tu rutina y tus marcas quedan guardadas en tu celular).' },
       { t: 'Dentro de un día: el objetivo', x: 'Lo primero que ves es «💡 Objetivo de este entreno»: qué vas a trabajar hoy y para qué te sirve.' },
       { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día.' },
       { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca el botón redondo «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
