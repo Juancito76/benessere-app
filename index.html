@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-h';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-i';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1783,7 +1783,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       </div>
       <div id="cl_reports"></div>
       <div id="cl_live"></div>
-      <input type="search" id="cl_search" oninput="renderClientList()" placeholder="Buscar cliente…" style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--border); background:#111; color:#fff; font-size:0.95rem; margin-bottom:6px;">
+      <input type="search" id="cl_search" oninput="renderClientList(true)" placeholder="Buscar cliente…" style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--border); background:#111; color:#fff; font-size:0.95rem; margin-bottom:6px;">
       <div id="cl_status" style="font-size:0.72rem; color:var(--muted); margin-bottom:10px;"></div>
       <div id="cl_list"></div>
     </div>
@@ -2838,11 +2838,31 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // ni espacios de más (p. ej. "Sentadilla Búlgara" y "sentadilla búlgara " son lo mismo).
     function normKey(s) { return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }   // sin mayúsculas, tildes ni espacios de más
 
+    var VID_LIB_CACHE = null, VID_LIB_IDX = null;
     function getVideoLibrary() {
-      try { return JSON.parse(localStorage.getItem(VIDEO_LIBRARY_KEY) || '{}') || {}; } catch (e) { return {}; }
+      if (VID_LIB_CACHE) return VID_LIB_CACHE;
+      try { VID_LIB_CACHE = JSON.parse(localStorage.getItem(VIDEO_LIBRARY_KEY) || '{}') || {}; } catch (e) { VID_LIB_CACHE = {}; }
+      VID_LIB_IDX = null;
+      return VID_LIB_CACHE;
     }
     function setVideoLibrary(lib) {
-      try { localStorage.setItem(VIDEO_LIBRARY_KEY, JSON.stringify(lib)); } catch (e) {}
+      VID_LIB_CACHE = lib || {};
+      VID_LIB_IDX = null;
+      try { localStorage.setItem(VIDEO_LIBRARY_KEY, JSON.stringify(VID_LIB_CACHE)); } catch (e) {}
+    }
+    function getVideoLibraryIndex() {
+      var lib = getVideoLibrary();
+      if (VID_LIB_IDX) return VID_LIB_IDX;
+      var byNorm = Object.create(null), byVs = Object.create(null), bySig = Object.create(null);
+      for (var k in lib) {
+        if (!Object.prototype.hasOwnProperty.call(lib, k)) continue;
+        var val = lib[k];
+        var nk = normKey(k); if (nk && !(nk in byNorm)) byNorm[nk] = val;
+        var vk = vsNorm(k); if (vk && !(vk in byVs)) byVs[vk] = val;
+        var sk = vsSigKey(k); if (sk && !(sk in bySig)) bySig[sk] = val;
+      }
+      VID_LIB_IDX = { byNorm: byNorm, byVs: byVs, bySig: bySig };
+      return VID_LIB_IDX;
     }
     // Guarda o actualiza un par nombre→link. Nombres vacíos o links vacíos no se guardan
     // (evita ensuciar la biblioteca con entradas a medio llenar).
@@ -2906,23 +2926,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var target = normKey(name);
       if (!target) return '';
       if (Object.prototype.hasOwnProperty.call(lib, name)) return lib[name];
-      var k;
-      for (k in lib) {
-        if (Object.prototype.hasOwnProperty.call(lib, k) && normKey(k) === target) return lib[k];
-      }
+      var idx = getVideoLibraryIndex();
+      if (target in idx.byNorm) return idx.byNorm[target];
       // Segunda pasada, más tolerante: sin tildes, signos ni paréntesis (ej. "Sentadilla búlgara" = "Sentadilla bulgara")
       var t2 = vsNorm(name);
       if (!t2) return '';
-      for (k in lib) {
-        if (Object.prototype.hasOwnProperty.call(lib, k) && vsNorm(k) === t2) return lib[k];
-      }
+      if (t2 in idx.byVs) return idx.byVs[t2];
       // Tercera pasada: mismas palabras en cualquier orden y singular/plural (ej. "Remo con mancuernas" = "Remo con mancuerna")
       var sig = vsSigKey(name);
-      if (sig) {
-        for (k in lib) {
-          if (Object.prototype.hasOwnProperty.call(lib, k) && vsSigKey(k) === sig) return lib[k];
-        }
-      }
+      if (sig && (sig in idx.bySig)) return idx.bySig[sig];
       return '';
     }
     // Clave de palabras significativas (sin acentos, sin conectores, en singular aproximado y ordenadas)
@@ -3785,10 +3797,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<div class="security-box"><label style="color:var(--primary); font-weight:800; margin-bottom:6px; display:block;">🛡️ Protocolo de Seguridad</label><input type="text" value="' + escHtml(day.security || '') + '" oninput="routineDays[' + dayIndex + '].security = this.value"></div>' +
         '<div class="diet-box" style="display:' + (showNutri ? 'block' : 'none') + ';"><label style="color:var(--accent); font-weight:800; margin-bottom:8px; display:block;">🥗 Nutrición (Método de la Mano)</label>' +
           '<div class="form-grid">' +
-            '<div class="form-group"><label>🍳 Desayuno</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.desayuno = this.value">' + (day.diet ? day.diet.desayuno || '' : '') + '</textarea></div>' +
-            '<div class="form-group"><label>🍏 Snacks</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.snack = this.value">' + (day.diet ? day.diet.snack || '' : '') + '</textarea></div>' +
-            '<div class="form-group"><label>🍗 Almuerzo</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.almuerzo = this.value">' + (day.diet ? day.diet.almuerzo || '' : '') + '</textarea></div>' +
-            '<div class="form-group"><label>🐟 Cena</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.cena = this.value">' + (day.diet ? day.diet.cena || '' : '') + '</textarea></div>' +
+            '<div class="form-group"><label>🍳 Desayuno</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.desayuno = this.value">' + escHtml(day.diet ? day.diet.desayuno || '' : '') + '</textarea></div>' +
+            '<div class="form-group"><label>🍏 Snacks</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.snack = this.value">' + escHtml(day.diet ? day.diet.snack || '' : '') + '</textarea></div>' +
+            '<div class="form-group"><label>🍗 Almuerzo</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.almuerzo = this.value">' + escHtml(day.diet ? day.diet.almuerzo || '' : '') + '</textarea></div>' +
+            '<div class="form-group"><label>🐟 Cena</label><textarea style="min-height:50px;" oninput="routineDays[' + dayIndex + '].diet.cena = this.value">' + escHtml(day.diet ? day.diet.cena || '' : '') + '</textarea></div>' +
           '</div>' +
         '</div>' +
         '</details>' +
@@ -4584,7 +4596,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             (it.sub || []).forEach(function(sb, ki) {
               if (!sb) return;
               var nm = String(sb.name || '').trim(), v = String(sb.video || '').trim(), L0 = { di: di, ii: ii, k: ki, ti: ti };
-              if (nm) { if (!v) { out.miss.push(nm + ' — ' + dn); out.missLoc.push(L0); } else out.vids.push({ nm: nm, v: v, dn: dn, loc: L0 }); }
+              if (nm) {
+                var effV = v || (sharesVideoWithFirst(d.items, ii, ki) ? slotVideo(d.items, slotNumOf(d.items, ii), ki, nm) : '');
+                if (!effV) { out.miss.push(nm + ' — ' + dn); out.missLoc.push(L0); }
+                else if (v) out.vids.push({ nm: nm, v: v, dn: dn, loc: L0 });
+              }
               var an = String(sb.alt || '').trim(), av = String(sb.altVideo || '').trim(), L1 = { di: di, ii: ii, k: ki, ti: ti, alt: 1 };
               if (an) { if (!av) { out.miss.push('🔁 ' + an + ' (alternativa) — ' + dn); out.missLoc.push(L1); } else out.vids.push({ nm: '🔁 ' + an, v: av, dn: dn, loc: L1 }); }
             });
@@ -5124,14 +5140,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         (d.items || []).forEach(function(it, ii) {
           (it.sub || []).forEach(function(sb, k) {
             if (!sb) return;
-            var id = ytIdStrict(String(sb.video || '').trim()); if (!id) return;
-            var st = VID_CHK[id];
-            if (!st) { if (!VID_TRY[id]) unknown[id] = 1; return; }   // sin resultado y ya intentado (sin conexión): no bloquea
-            if (st === 'noembed' || st === 'missing') {
-              var pos = it.type === 'normal' ? '' : (it.type === 'circuito' ? ' · estación ' + (k + 1) : ' · ejercicio ' + 'ABC'.charAt(k));
-              bad.push({ st: st, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + blockPos(d.items, ii) + pos + (sb.name ? ' — ' + sb.name : '') });
-              markSel.push('input[oninput^="routineDays[' + di + '].items[' + ii + '].sub[' + k + '].video"]');
+            function chk(url, isAlt) {
+              var id = ytIdStrict(String(url || '').trim()); if (!id) return;
+              var st = VID_CHK[id];
+              if (!st) { if (!VID_TRY[id]) unknown[id] = 1; return; }   // sin resultado y ya intentado (sin conexión): no bloquea
+              if (st === 'noembed' || st === 'missing') {
+                var pos = it.type === 'normal' ? '' : (it.type === 'circuito' ? ' · estación ' + (k + 1) : ' · ejercicio ' + 'ABC'.charAt(k));
+                var lblName = isAlt ? (sb.alt || sb.name || '') : (sb.name || '');
+                bad.push({ st: st, label: (d.title || ('Día ' + (di + 1))) + ' · posición ' + blockPos(d.items, ii) + pos + (isAlt ? ' (alternativa)' : '') + (lblName ? ' — ' + lblName : '') });
+                markSel.push('input[oninput^="routineDays[' + di + '].items[' + ii + '].sub[' + k + '].' + (isAlt ? 'altVideo' : 'video') + '"]');
+              }
             }
+            chk(sb.video, false);
+            chk(sb.altVideo, true);
           });
         });
       });
@@ -7928,7 +7949,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var crumbs = document.getElementById('pick_crumbs');
       var searchEl = document.getElementById('pick_search');
       if (!body || !crumbs) return;
-      var query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      var rawQuery = (searchEl ? searchEl.value : '').trim();
+      var query = normKey(rawQuery);
       var cat = pickExState.category;
 
       if (!cat) {
@@ -7936,10 +7958,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         crumbs.innerHTML = '<span style="font-weight:800; color:#fff;">📂 Elige una clasificación</span>';
         searchEl.placeholder = 'Buscar clasificación...';
         var cats = EXERCISE_CATALOG.order.filter(function(c) {
-          return !query || c.toLowerCase().indexOf(query) !== -1;
+          return !query || normKey(c).indexOf(query) !== -1;
         });
         if (cats.length === 0) {
-          body.innerHTML = '<div class="pick-empty">Sin resultados para "' + escHtml(query) + '".</div>';
+          body.innerHTML = '<div class="pick-empty">Sin resultados para "' + escHtml(rawQuery) + '".</div>';
           return;
         }
         var html = '<div class="pick-cat-list">';
@@ -7955,10 +7977,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         crumbs.innerHTML = '<button type="button" onclick="pickExBack()">← Clasificaciones</button><span>/</span><span style="font-weight:800; color:#fff;">' + escHtml(cat) + '</span>';
         searchEl.placeholder = 'Buscar ejercicio en ' + cat + '...';
         var list = (EXERCISE_CATALOG.catalog[cat] || []).filter(function(ex) {
-          return !query || ex.toLowerCase().indexOf(query) !== -1;
+          return !query || normKey(ex).indexOf(query) !== -1;
         });
         if (list.length === 0) {
-          body.innerHTML = '<div class="pick-empty">Sin ejercicios que coincidan con "' + escHtml(query) + '".</div>';
+          body.innerHTML = '<div class="pick-empty">Sin ejercicios que coincidan con "' + escHtml(rawQuery) + '".</div>';
           return;
         }
         var html = '<div class="pick-ex-list">';
@@ -8038,7 +8060,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
 
     // Búsqueda tolerante de ejercicios: sin acentos ni mayúsculas, palabras en cualquier orden y singular/plural (compara las primeras letras de cada palabra)
-    function vsNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+    function vsNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
     function vsStem(t) { return t.length > 5 ? t.slice(0, 5) : t; }
     // Devuelve { names: [...], partial: bool }: primero los que contienen TODAS las palabras; si no hay, los que contienen alguna (los de más coincidencias arriba)
     function vsSearch(names, query) {
@@ -9293,26 +9315,27 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             var tag = it.type === 'circuito' ? ('Circuito · Est. ' + (sIdx + 1)) : it.type === 'normal' ? 'Normal' : (it.type === 'biserie' ? (sIdx === 0 ? 'Biserie A' : 'Biserie B') : ('Triserie ' + ['A','B','C'][sIdx]));
             var videoCell = s.video ? ('<a href="' + escHtml(s.video) + '" style="color:#0645AD; font-size:9px; word-break:break-all;">' + escHtml(s.video) + '</a>') : '-';
             itemsRows += '<tr>' +
-              '<td style="padding:6px; border:1px solid #ccc; font-weight:bold;">' + (s.name || 'Sin especificar') + '</td>' +
+              '<td style="padding:6px; border:1px solid #ccc; font-weight:bold;">' + escHtml(s.name || 'Sin especificar') + '</td>' +
               '<td style="padding:6px; border:1px solid #ccc; text-align:center;">' + tag + ' <small>(' + vigLabel + ')</small></td>' +
-              '<td style="padding:6px; border:1px solid #ccc; text-align:center;">' + (it.type === 'circuito' ? '' : (s.series || '-')) + '</td>' +
-              '<td style="padding:6px; border:1px solid #ccc; text-align:center;">' + (s.reps || '-') + '</td>' +
-              '<td style="padding:6px; border:1px solid #ccc; font-size:11px;">' + (s.notes || '-') + '</td>' +
+              '<td style="padding:6px; border:1px solid #ccc; text-align:center;">' + (it.type === 'circuito' ? '' : escHtml(s.series || '-')) + '</td>' +
+              '<td style="padding:6px; border:1px solid #ccc; text-align:center;">' + escHtml(s.reps || '-') + '</td>' +
+              '<td style="padding:6px; border:1px solid #ccc; font-size:11px;">' + escHtml(s.notes || '-') + '</td>' +
               '<td style="padding:6px; border:1px solid #ccc;">' + videoCell + '</td>' +
             '</tr>';
           });
         });
 
+        var dd = d.diet || {}, dh = d.habits || {};
         var printNutriHtml = showNutri ? (
           '<div style="font-size:10px; color:#444; margin-bottom:8px;">' +
-            '<strong>Nutrición:</strong> Des: ' + (d.diet.desayuno||'-') + ' | Snack: ' + (d.diet.snack||'-') + ' | Alm: ' + (d.diet.almuerzo||'-') + ' | Cena: ' + (d.diet.cena||'-') +
+            '<strong>Nutrición:</strong> Des: ' + escHtml(dd.desayuno || '-') + ' | Snack: ' + escHtml(dd.snack || '-') + ' | Alm: ' + escHtml(dd.almuerzo || '-') + ' | Cena: ' + escHtml(dd.cena || '-') +
           '</div>'
         ) : '';
 
         routinesPrintHtml += '<div style="page-break-inside:avoid; margin-top:14px;">' +
-          '<h3 style="margin-bottom:4px; font-size:13px; text-transform:uppercase; color:#000; border-bottom:1px solid #000;">' + d.title + '</h3>' +
-          '<div style="font-size:10px; color:#444; margin-bottom:4px;"><strong>Seguridad:</strong> ' + (d.security || '-') + '</div>' +
-          '<div style="font-size:10px; color:#444; margin-bottom:4px;"><strong>Hábitos:</strong> Kcal: ' + (d.habits.kcal||'-') + ' | Agua: ' + (d.habits.agua||'-') + ' | Sueño: ' + (d.habits.sueno||'-') + ' | Pasos: ' + (d.habits.pasos||'-') + '</div>' +
+          '<h3 style="margin-bottom:4px; font-size:13px; text-transform:uppercase; color:#000; border-bottom:1px solid #000;">' + escHtml(d.title || '') + '</h3>' +
+          '<div style="font-size:10px; color:#444; margin-bottom:4px;"><strong>Seguridad:</strong> ' + escHtml(d.security || '-') + '</div>' +
+          '<div style="font-size:10px; color:#444; margin-bottom:4px;"><strong>Hábitos:</strong> Kcal: ' + escHtml(dh.kcal || '-') + ' | Agua: ' + escHtml(dh.agua || '-') + ' | Sueño: ' + escHtml(dh.sueno || '-') + ' | Pasos: ' + escHtml(dh.pasos || '-') + '</div>' +
           printNutriHtml +
           '<table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:10px;">' +
             '<thead>' +
@@ -9337,7 +9360,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var pKeys = medKeysWithData(pEntries);
       if (pKeys.length) {
         var pHead = '<tr><th>Fecha</th>' + pKeys.map(function(f) { return '<th>' + f.short + (f.unit ? '<br>' + f.unit : '') + '</th>'; }).join('') + '</tr>';
-        var pRows = pEntries.map(function(e) { return '<tr><td>' + fmtDateTable(e.d) + '</td>' + pKeys.map(function(f) { return '<td>' + (e.v[f.k] != null ? fmtNum(e.v[f.k]) : '–') + '</td>'; }).join('') + '</tr>'; }).join('');
+        var pRows = pEntries.map(function(e) { return '<tr><td>' + fmtDateTable(e.d) + '</td>' + pKeys.map(function(f) { return '<td>' + (e.v[f.k] != null ? (f.unit === 'nivel' ? (NIVEL_TXT[Math.round(e.v[f.k])] || fmtNum(e.v[f.k])) : fmtNum(e.v[f.k])) : '–') + '</td>'; }).join('') + '</tr>'; }).join('');
         var chartKeys = pKeys.filter(function(f) { return medSeries(pEntries, f.k).length >= 2; }).slice(0, 6);
         if (!chartKeys.length) chartKeys = pKeys.slice(0, 1);
         var pCharts = chartKeys.map(function(f) {
@@ -9348,7 +9371,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
 
       var printWin = window.open('', '_blank');
-      var html = '<!DOCTYPE html><html><head><title>Ficha Benessere - ' + state.clientName + '</title><style>body { font-family: Arial, sans-serif; color: #000; padding: 20px; } header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff6d00; padding-bottom: 6px; margin-bottom: 10px; } h1 { margin: 0; font-size: 16px; text-transform: uppercase; } .sub { font-size: 10px; color: #555; } .brand { text-align: right; font-weight: bold; font-size: 15px; color:#000; } .slogan { font-size: 9px; color: #ff6d00; font-style: italic; } .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #f9f9f9; border: 1px solid #ddd; padding: 6px; font-size: 10px; margin-bottom: 10px; } .coach-note { border: 1px solid #ddd; border-left: 4px solid #ff6d00; background: #fff8f0; padding: 8px; font-size: 11px; margin-bottom: 10px; } .med-print { margin-top: 16px; page-break-inside: avoid; } .med-print table { width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 8px; } .med-print th, .med-print td { border: 1px solid #ccc; padding: 3px; text-align: center; } .med-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .med-cell { border: 1px solid #ddd; padding: 6px; } .med-cell-title { font-size: 10px; font-weight: bold; margin-bottom: 2px; } @media print { body { padding: 0; } @page { margin: 1cm; } }</style></head><body><header><div><h1>Ficha de Entrenamiento Benessere Gym</h1><div class="sub">Expediente Oficial | Coach: ' + escHtml(displayCoach(state.coachName)) + '</div></div><div class="brand">BENESSERE GYM<div class="slogan">Juntos somos más fuertes</div></div></header><div class="info-grid"><div><strong>Atleta:</strong> ' + state.clientName + '</div><div><strong>Coach:</strong> ' + escHtml(displayCoach(state.coachName)) + '</div><div><strong>Fecha Inicio:</strong> ' + state.startDate + '</div><div><strong>Duración:</strong> ' + state.durationWeeks + ' Semanas</div><div><strong>Peso:</strong> ' + (state.measures.m_peso_kg||'-') + '</div><div style="grid-column: span 3;"><strong>Objetivo:</strong> ' + (state.measures.m_objetivo||'-') + '</div></div>' + coachNoteHtml + routinesPrintHtml + medPrintHtml + '<script>window.onload = function() { window.print(); };<\/script></body></html>';
+      if (!printWin) { appAlert('El navegador bloqueó la ventana del PDF. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.'); return; }
+      var ms = state.measures || {};
+      var html = '<!DOCTYPE html><html><head><title>Ficha Benessere - ' + escHtml(state.clientName || '') + '</title><style>body { font-family: Arial, sans-serif; color: #000; padding: 20px; } header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff6d00; padding-bottom: 6px; margin-bottom: 10px; } h1 { margin: 0; font-size: 16px; text-transform: uppercase; } .sub { font-size: 10px; color: #555; } .brand { text-align: right; font-weight: bold; font-size: 15px; color:#000; } .slogan { font-size: 9px; color: #ff6d00; font-style: italic; } .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #f9f9f9; border: 1px solid #ddd; padding: 6px; font-size: 10px; margin-bottom: 10px; } .coach-note { border: 1px solid #ddd; border-left: 4px solid #ff6d00; background: #fff8f0; padding: 8px; font-size: 11px; margin-bottom: 10px; } .med-print { margin-top: 16px; page-break-inside: avoid; } .med-print table { width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 8px; } .med-print th, .med-print td { border: 1px solid #ccc; padding: 3px; text-align: center; } .med-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .med-cell { border: 1px solid #ddd; padding: 6px; } .med-cell-title { font-size: 10px; font-weight: bold; margin-bottom: 2px; } @media print { body { padding: 0; } @page { margin: 1cm; } }</style></head><body><header><div><h1>Ficha de Entrenamiento Benessere Gym</h1><div class="sub">Expediente Oficial | Coach: ' + escHtml(displayCoach(state.coachName)) + '</div></div><div class="brand">BENESSERE GYM<div class="slogan">Juntos somos más fuertes</div></div></header><div class="info-grid"><div><strong>Atleta:</strong> ' + escHtml(state.clientName || '') + '</div><div><strong>Coach:</strong> ' + escHtml(displayCoach(state.coachName)) + '</div><div><strong>Fecha Inicio:</strong> ' + escHtml(state.startDate || '') + '</div><div><strong>Duración:</strong> ' + escHtml(state.durationWeeks || '') + ' Semanas</div><div><strong>Peso:</strong> ' + escHtml(ms.m_peso_kg || '-') + '</div><div style="grid-column: span 3;"><strong>Objetivo:</strong> ' + escHtml(ms.m_objetivo || '-') + '</div></div>' + coachNoteHtml + routinesPrintHtml + medPrintHtml + '<script>window.onload = function() { window.print(); };<\/script></body></html>';
       printWin.document.write(html);
       printWin.document.close();
     }
@@ -9419,7 +9444,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var bd = card.querySelector('.badge-type'); if (bd) { st.badge = bd.innerText; bd.innerText = 'BISERIE (A + B)'; }
       PAIR[sid] = st;
       try { srEnsureRows(sid, rA.sets); srMarkRows(sid); } catch (e) {}
-      if (save) { try { localStorage.setItem('bw_pair_' + st.keyA, altToday()); } catch (e) {} }
+      if (save) { try { localStorage.setItem(tk('bw_pair_' + st.keyA), todayIso()); } catch (e) {} }
       pairRefresh(card.parentNode);
       try { guidePaint(card.closest('.view-screen').id); } catch (e) {}
       return true;
@@ -9437,23 +9462,46 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       st.bCard.classList.remove('pair-b'); st.bCard.style.display = '';
       var bd = card && card.querySelector('.badge-type'); if (bd && st.badge) bd.innerText = st.badge;
       delete PAIR[sid];
-      if (save) { try { localStorage.removeItem('bw_pair_' + st.keyA); } catch (e) {} }
+      if (save) { try { localStorage.removeItem(tk('bw_pair_' + st.keyA)); localStorage.removeItem('bw_pair_' + st.keyA); } catch (e) {} }
       if (card) { pairRefresh(card.parentNode); try { guidePaint(card.closest('.view-screen').id); } catch (e) {} }
+    }
+    function bwIsToday(v) {
+      if (!v) return false;
+      if (v === todayIso()) return true;
+      var d = new Date(); return v === (d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate());
     }
     function pairInit() {   // al abrir la app: vuelve a juntar las biseries que se armaron hoy
       PAIR = PAIR || {};
       document.querySelectorAll('.view-screen .exercise-variant.normal').forEach(function(card) {
         if (!pairVisible(card) || card.classList.contains('pair-b')) return;
-        var k = pairKey(card), v = null;
-        try { v = k && localStorage.getItem('bw_pair_' + k); } catch (e) {}
-        if (v === altToday()) pairDo(card, false);
+        var k = pairKey(card), on = false;
+        try {
+          if (k) {
+            var v = localStorage.getItem(tk('bw_pair_' + k));
+            if (bwIsToday(v)) on = true;
+            else if (!isCoachView()) {
+              var old = localStorage.getItem('bw_pair_' + k);
+              if (bwIsToday(old)) { on = true; localStorage.setItem(tk('bw_pair_' + k), todayIso()); localStorage.removeItem('bw_pair_' + k); }
+            }
+          }
+        } catch (e) {}
+        if (on) pairDo(card, false);
       });
       pairRefresh();
     }
     // ----- "¿Máquina ocupada?": alternativa de un ejercicio (se recuerda solo durante el día de hoy) -----
     var ALT_REG = {};   // fieldId -> { ci, k, name, video, key, aName, aVideo, aKey, on }
-    function altToday() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-    function altIsOn(fieldId) { try { return localStorage.getItem('bw_alt_' + fieldId) === altToday(); } catch (e) { return false; } }
+    function altIsOn(fieldId) {
+      try {
+        var v = localStorage.getItem(tk('bw_alt_' + fieldId));
+        if (bwIsToday(v)) return true;
+        if (!isCoachView()) {
+          var old = localStorage.getItem('bw_alt_' + fieldId);
+          if (bwIsToday(old)) { localStorage.setItem(tk('bw_alt_' + fieldId), todayIso()); localStorage.removeItem('bw_alt_' + fieldId); return true; }
+        }
+        return false;
+      } catch (e) { return false; }
+    }
     function altSyncCi(ci) {   // deja el temporizador con el ejercicio (nombre, video y registro) que el cliente tiene a la vista
       var c = athCircuits[ci]; if (!c) return;
       Object.keys(ALT_REG).forEach(function(f) {
@@ -9470,7 +9518,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var a = document.getElementById('exb_' + fieldId), b = document.getElementById('exb_' + r.aKey);
       if (a) { a.classList.toggle('alt-off', r.on); a.style.display = r.on ? 'none' : ''; }
       if (b) { b.classList.toggle('alt-off', !r.on); b.style.display = r.on ? '' : 'none'; }
-      try { if (r.on) localStorage.setItem('bw_alt_' + fieldId, altToday()); else localStorage.removeItem('bw_alt_' + fieldId); } catch (e) {}
+      try { if (r.on) localStorage.setItem(tk('bw_alt_' + fieldId), todayIso()); else { localStorage.removeItem(tk('bw_alt_' + fieldId)); localStorage.removeItem('bw_alt_' + fieldId); } } catch (e) {}
       altSyncCi(r.ci);
       try { refreshSetSummary(r.on ? r.aKey : r.key); } catch (e) {}
     }
@@ -13408,8 +13456,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<div style="position:relative;width:100%;' + (portrait ? 'height:' + Math.min(roomH, Math.round(window.innerWidth * 1.3)) + 'px;' : 'height:' + Math.min(roomH, Math.round(Math.min(window.innerWidth - 16, 960) * 9 / 16)) + 'px;') + 'background:#000;">' +
           '<iframe id="demo_float_iframe" title="Demostración" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0;" src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&enablejsapi=1&playlist=' + id + (startS ? '&start=' + startS : '') + (endS ? '&end=' + endS : '') + ytOriginParam() + '"></iframe>' +
           '<div id="demo_float_rem" style="display:none;position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.72);color:#ffd60a;font-weight:900;font-size:.85rem;padding:5px 12px;border-radius:999px;pointer-events:none;"></div>' +
-        (check ? '<div id="demo_float_st" style="padding:8px 10px;font-size:.78rem;font-weight:700;color:#aaa;">⏳ Revisando si se puede mostrar en la app…</div>' : '') +
         '</div>' +
+        (check ? '<div id="demo_float_st" style="padding:8px 10px;font-size:.78rem;font-weight:700;color:#aaa;">⏳ Revisando si se puede mostrar en la app…</div>' : '') +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#1a1a1a;">' +
           '<span style="display:flex;align-items:center;gap:8px;">' +
           '<button type="button" id="demo_float_speed" title="Reproducir a media velocidad" style="background:transparent;color:#00e5ff;border:1px solid #00e5ff;border-radius:8px;font-weight:800;font-size:.76rem;padding:5px 10px;">🐢 0.5×</button>' +
@@ -15190,7 +15238,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             if (r && r.t && rs[String(r.t)]) { postJson({ a: 'reporte_ok', pin: pin, t: r.t }).catch(function() {}); }
             else keepR.push(r);
           });
-          VREP_INBOX = keepR; vrepBadge(); vrepInboxRender();
+          VREP_INBOX = keepR; try { pesajeAssign(); } catch (e) {} vrepInboxRender();
         }
       }).catch(function() {});
     }
@@ -15206,16 +15254,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Ítem 30/47: el contador separa lo que ya confirmó un reporte del cliente (vrepGroups + tareas con src:'in', sincronizado por la
     // hoja de Google vía a:'reporte'/'reportes'/'reporte_ok') de lo que el coach calculó solo en este dispositivo y el cliente aún no
     // reportó (tareas con src:'al', alertsOpen — ver el comentario junto a ALERTS_KEY sobre por qué eso no viaja entre dispositivos).
-    function vrepBadge() {
+    function vrepBadge(tasksOpt) {
       var b = document.querySelector('.gen-tab-btn[onclick="openCoachClients()"]'); if (!b) return;
-      var tasks = (typeof alertsTasks === 'function') ? alertsTasks() : [];
+      var tasks = Array.isArray(tasksOpt) ? tasksOpt : ((typeof alertsTasks === 'function') ? alertsTasks() : []);
       var cliN = vrepGroups().length + tasks.filter(function(x) { return x.src === 'in'; }).length;
       var coachN = tasks.filter(function(x) { return x.src === 'al'; }).length;
       var n = cliN + coachN;
       if (!n) { b.innerHTML = '👥 Mis clientes'; return; }
       b.innerHTML = '👥 Mis clientes <span class="cl-notif-dot" title="' + cliN + ' avisos de clientes' + (coachN ? ' + ' + coachN + ' calculados por el coach' : '') + '">🔔 ' + cliN + (coachN ? '+' + coachN : '') + '</span>';
     }
-    function vrepInboxRender() { vrepInboxRender0(); try { alertsPaint(); vrepBadge(); } catch (e) {} }
+    function vrepInboxRender() { vrepInboxRender0(); try { var a = alertsPaint(); vrepBadge(a); } catch (e) {} }
     function vrepIsTask(r) { return !!r && (r.tipo === 'pesaje' || r.tipo === 'ciclo'); }   // recordatorios que genera la app sola (no los escribe el cliente)
     // Ítem 31: agrupa reportes repetidos (mismo cliente + tipo + día + ejercicio/motivo) en una sola fila con contador "×N",
     // en vez de una fila por cada aviso idéntico (ej. el cliente toca "¿no se ve?" varias veces sobre el mismo video).
@@ -15501,17 +15549,39 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       pesSetLocal(a, until); pesQueueSet(a.id, a.t, until);
       return true;
     }
-    function pesajeCap(tasks) {
-      var o = alertsLoad(), today = todayIso(), byN = {}, n = 0;
-      o.list.forEach(function(a) { if (a.tipo === 'pesaje') byN[normName(a.name)] = a; });
+    // Asigna los cupos nuevos de pesaje del día (máx. PES_CAP por día) en localStorage y servidor; separado de pesajeCap() para que alertsTasks() sea solo lectura
+    function pesajeAssign() {
+      if (!COACH) return;
+      var o = alertsLoad(), today = todayIso(), n = 0;
       o.list.forEach(function(a) { if (a.tipo === 'pesaje' && !o.done[a.key] && !coachIsOff(a.name) && a.pes && a.pes.d === a.t && a.pes.r === today) n++; });
+      if (n >= PES_CAP) return;
+      var inboxPes = {};
+      (VREP_INBOX || []).forEach(function(r) { if (r && r.tipo === 'pesaje' && !coachIsOff(r.cli)) inboxPes[normName(r.cli)] = 1; });
+      var cands = o.list.filter(function(a) {
+        if (a.tipo !== 'pesaje' || o.done[a.key] || coachIsOff(a.name) || inboxPes[normName(a.name)]) return false;
+        var rel = (a.pes && a.pes.d === a.t) ? a.pes.r : '';
+        return !rel && !!a.id;
+      });
+      cands.sort(function(x, y) { return String(x.t || '').localeCompare(String(y.t || '')) || String(x.name || '').localeCompare(String(y.name || '')); });
+      var changed = false, toQueue = [];
+      cands.forEach(function(a) {
+        if (n >= PES_CAP) return;
+        n++; a.pes = { d: a.t, r: today }; changed = true; toQueue.push(a);
+      });
+      if (changed) {
+        alertsSave(o);
+        toQueue.forEach(function(a) { pesQueueSet(a.id, a.t, today); });
+      }
+    }
+    function pesajeCap(tasks) {
+      var o = alertsLoad(), today = todayIso(), byN = {};
+      o.list.forEach(function(a) { if (a.tipo === 'pesaje') byN[normName(a.name)] = a; });
       tasks.sort(function(x, y) { return String(x.d).localeCompare(String(y.d)) || String(x.name).localeCompare(String(y.name)); });
       var keep = [];
       tasks.forEach(function(x) {
         var a = byN[normName(x.name)], rel = (a && a.pes && a.pes.d === a.t) ? a.pes.r : '';
         if (rel && rel > today) return;                 // pospuesto, o con un día futuro
-        if (x.src === 'in' || rel) { keep.push(x); return; }   // el cliente ya avisó, o ya le tocó
-        if (a && a.id && n < PES_CAP) { n++; pesSetLocal(a, today); pesQueueSet(a.id, a.t, today); keep.push(x); }
+        if (x.src === 'in' || rel) keep.push(x);        // el cliente ya avisó, o ya le tocó
       });
       return keep;
     }
@@ -15536,7 +15606,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function alertsScan(force) {
       if (!COACH || ALERTS_BUSY) return;
       var o = alertsLoad();
-      if (!force && Date.now() - o.ts < 30 * 60 * 1000) { alertsPaint(); return; }
+      if (!force && Date.now() - o.ts < 30 * 60 * 1000) { pesajeAssign(); var a0 = alertsPaint(); vrepBadge(a0); return; }
       ALERTS_BUSY = true;
       var clients = attClients(true), list = [], i = 0, running = 0, offChanged = false;
       function one(c) {
@@ -15552,7 +15622,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       Promise.all([worker(), worker(), worker(), worker()]).then(function() {
         var fresh = alertsLoad(); fresh.list = list; fresh.ts = Date.now();
         var keep = {}; list.forEach(function(a) { if (fresh.done[a.key]) keep[a.key] = fresh.done[a.key]; }); fresh.done = keep;   // se olvidan los atendidos que ya no aplican
-        alertsSave(fresh); ALERTS_BUSY = false; vrepBadge(); alertsPaint();
+        alertsSave(fresh); ALERTS_BUSY = false; pesajeAssign(); var a1 = alertsPaint(); vrepBadge(a1);
         if (offChanged) { try { vrepInboxRender(); renderClientList(); } catch (e6) {} }
       }).catch(function() { ALERTS_BUSY = false; });
     }
@@ -15587,7 +15657,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function alertsPaint() {
       var box = document.getElementById('cl_reports'); if (!box) return;
       var old = document.getElementById('cl_alerts'); if (old) old.remove();
-      var a = alertsTasks(); ALERTS_TASKS = a; if (!a.length) return;
+      var a = alertsTasks(); ALERTS_TASKS = a; if (!a.length) return a;
       var pes = a.filter(function(x) { return x.tipo === 'pesaje'; }), cic = a.filter(function(x) { return x.tipo === 'ciclo'; });
       function row(x) {
         var gi = a.indexOf(x), ago = alertsAgo(x.d);
@@ -15611,6 +15681,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var d = document.createElement('div'); d.id = 'cl_alerts';
       d.innerHTML = sect('⚖️ Pesajes pendientes', pes) + sect('⏰ Fin de ciclo', cic);
       box.appendChild(d);
+      return a;
     }
     // «📋 Medir» abre al cliente directo en el formulario de medición; «Abrir» (fin de ciclo) abre su rutina
     function alertsGo(gi) {
@@ -15681,7 +15752,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" class="pend-btn pend-ok" id="pes_post_x" style="margin-top:8px;">Cancelar</button>');
       document.getElementById('pes_post_x').onclick = function() { pendCloseOverlay('pes_post'); };
       document.querySelectorAll('#pes_post [data-d]').forEach(function(b) {
-        b.onclick = function() { var okP = pesPostpone(x, parseInt(b.getAttribute('data-d'), 10)); pendCloseOverlay('pes_post'); if (!okP) { showToastTop('No pude posponerlo: actualiza las alertas e intenta de nuevo.'); return; } showToastTop('⏭ Pospuesto: vuelve a tocar el ' + fechaLargaEs(addDaysIso(todayIso(), parseInt(b.getAttribute('data-d'), 10))) + '.'); alertsPaint(); };
+        b.onclick = function() { var okP = pesPostpone(x, parseInt(b.getAttribute('data-d'), 10)); pendCloseOverlay('pes_post'); if (!okP) { showToastTop('No pude posponerlo: actualiza las alertas e intenta de nuevo.'); return; } showToastTop('⏭ Pospuesto: vuelve a tocar el ' + fechaLargaEs(addDaysIso(todayIso(), parseInt(b.getAttribute('data-d'), 10))) + '.'); pesajeAssign(); var aP = alertsPaint(); vrepBadge(aP); };
       });
     }
     function alertsTaskDone(gi) {
@@ -15698,6 +15769,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         else keep.push(r);
       });
       VREP_INBOX = keep;
+      if (tipo === 'pesaje') { try { pesajeAssign(); } catch (e) {} }
       vrepInboxRender();
     }
 
@@ -15877,7 +15949,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { localStorage.removeItem(COACH_PIN_KEY); } catch (e) {}
       showClientLogin('');
     }
-    function renderClientList() {
+    function renderClientList(fromSearch) {
       document.getElementById('cl_login').style.display = 'none';
       document.getElementById('cl_body').style.display = 'block';
       var q = normName(document.getElementById('cl_search').value);
@@ -15892,12 +15964,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       });
       order.sort(function(a, b) { return groups[a].name.toLowerCase() < groups[b].name.toLowerCase() ? -1 : 1; });
       var shown = order.filter(function(k) { return !q || k.indexOf(q) !== -1; });
-      var offSet0 = coachOffGet();
+      var offSet = coachOffGet();
       pruebaLabel();
       document.getElementById('cl_who').innerText = (COACH.todos ? 'Todos los clientes' : 'Tus clientes') + ' · ' + COACH.name;
-      document.getElementById('cl_status').innerText = shown.filter(function(k) { return !offSet0[k]; }).length + ' de ' + order.filter(function(k) { return !offSet0[k]; }).length + ' clientes';
+      document.getElementById('cl_status').innerText = shown.filter(function(k) { return !offSet[k]; }).length + ' de ' + order.filter(function(k) { return !offSet[k]; }).length + ' clientes';
       var html = '', htmlOff = '', nOff = 0;
-      var offSet = coachOffGet();
       shown.forEach(function(k) {
         var g = groups[k], last = g.list[0], isOff = !!offSet[k];
         var htmlMain = html; if (isOff) { html = ''; nOff++; }   // los desconectados van aparte, en «🔌 Desconectados»
@@ -15925,7 +15996,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (nOff) html += '<details style="margin-top:14px;"' + (q ? ' open' : '') + '><summary style="cursor:pointer; color:#8d99ae; font-weight:800; font-size:0.85rem; padding:6px 2px;">🔌 Desconectados (' + nOff + ') — no aparecen en avisos ni reportes</summary><div style="opacity:0.85; margin-top:8px;">' + htmlOff + '</div></details>';
       if (!shown.length) html = '<div style="text-align:center; color:var(--muted); font-size:0.85rem; padding:24px 8px;">' + (order.length ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no hay rutinas enviadas' + (COACH.todos ? '.' : ' a tu nombre.')) + '</div>';
       document.getElementById('cl_list').innerHTML = html;
-      vrepInboxRender();
+      if (!fromSearch) vrepInboxRender();
     }
 
     // ================= VISOR DEL CLIENTE (solo ver): links, semanas e historial =================
@@ -16182,11 +16253,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
     // ----- Desconectar / Reconectar clientes (los que ya no están en el gym) -----
     // La rutina de la hoja se guarda con el prefijo "OFF_" (la original queda debajo). El cliente, al abrir la app o recibir la actualización, ve solo un mensaje de despedida.
-    var COACH_OFF_KEY = 'benessere_off_clients';
-    function coachOffGet() { try { return JSON.parse(localStorage.getItem(COACH_OFF_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    var COACH_OFF_KEY = 'benessere_off_clients', COACH_OFF_CACHE = null;
+    function coachOffGet() {
+      if (COACH_OFF_CACHE) return COACH_OFF_CACHE;
+      try { COACH_OFF_CACHE = JSON.parse(localStorage.getItem(COACH_OFF_KEY) || '{}') || {}; } catch (e) { COACH_OFF_CACHE = {}; }
+      return COACH_OFF_CACHE;
+    }
     // ¿Este cliente está desconectado? Un cliente desconectado desaparece de todas las listas y avisos (menos de «🔌 Desconectados» en Mis clientes, para poder reconectarlo)
     function coachIsOff(name) { try { var k = normName(name); return !!k && !!coachOffGet()[k]; } catch (e) { return false; } }
-    function coachOffSet(k, on) { try { var o = coachOffGet(); if (on) o[k] = 1; else delete o[k]; localStorage.setItem(COACH_OFF_KEY, JSON.stringify(o)); } catch (e) {} }
+    function coachOffSet(k, on) { try { var o = coachOffGet(); if (on) o[k] = 1; else delete o[k]; COACH_OFF_CACHE = o; localStorage.setItem(COACH_OFF_KEY, JSON.stringify(o)); } catch (e) {} }
     // ----- Menú «Opciones»: agrupa los botoncitos en una ventana flotante (general y por cliente) -----
     var CLMENU = {}, CLMENU_ACT = [];
     function optMenuShow(title, sub, items) {
