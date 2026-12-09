@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-l';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-m';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -2737,6 +2737,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!base.length) { var b0 = legacyBaseline(st); if (b0) base = [b0]; }
       return base.map(function(e) { return { d: e.d, v: JSON.parse(JSON.stringify(e.v)) }; });
     }
+    function rerenderKeepingScroll(state, afterRender) {
+      var openIds = [];
+      document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { if (el.id) openIds.push(el.id); });
+      var scrollY = window.scrollY || 0;
+      try {
+        renderAthleteApp(state);
+        if (afterRender) afterRender();
+        openIds.forEach(function(oid) { var el = document.getElementById(oid); if (el) el.classList.add('active'); });
+        window.scrollTo(0, scrollY);
+        return true;
+      } catch (e) { console.error(e); return false; }
+    }
     function coachPersistMeasures(st, newLog, okMsg, delDate, savedDate) {
       var oldLog = st.measureLog;
       st.measureLog = newLog;
@@ -2748,11 +2760,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           coachCacheSet(athleteRoutineId, payloadText);
           try { fichaSyncFromRoutine(st.clientName, newLog, delDate, savedDate); } catch (e) {}
           try { if (savedDate) alertsCloseFor('pesaje', st.clientName, athleteRoutineId); } catch (e) {}   // medición guardada: su aviso «Toca pesaje» se cierra solo
-          var openIds = []; document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { if (el.id) openIds.push(el.id); });
-          var scrollY = window.scrollY || 0;
-          renderAthleteApp(st);
-          openIds.forEach(function(oid) { var el = document.getElementById(oid); if (el) el.classList.add('active'); });
-          window.scrollTo(0, scrollY);
+          rerenderKeepingScroll(st);
           showToastTop(okMsg);
         } else {
           st.measureLog = oldLog;
@@ -7620,7 +7628,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '</div>' +
         nutritionSectionHtml +
         '<div class="day-bottom-bar" id="day_bar_' + d.id + '" style="display:none;">' +
-          '<button type="button" class="btn-action-primary day-bar-end" id="day_bar_end_' + d.id + '" onclick="dayCloseAndReport(\'' + d.id + '\')">🏁 Terminar entreno</button>' +
+          '<button type="button" class="btn-action-primary day-bar-end" id="day_bar_end_' + d.id + '" onclick="dayClose(\'' + d.id + '\')">🏁 Terminar entreno</button>' +
         '</div>';
 
         if (isRest) {
@@ -11599,7 +11607,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       return h + '</div>';
     }
-    var ATT_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
     function attFirst(name) { var f = String(name || '').trim().split(/\s+/)[0] || ''; return f ? f.charAt(0).toUpperCase() + f.slice(1).toLowerCase() : ''; }
     function attMsgText(c, st) {
       var goal = cwGoalFor(c.id), coach = (COACH && COACH.name) ? COACH.name : 'tu coach';
@@ -11666,7 +11673,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         : '<b>' + st.w7 + '</b> ' + (st.w7 === 1 ? 'día' : 'días') + ' en los últimos 7 · última: ' + (st.ago === 0 ? 'hoy' : (st.ago === 1 ? 'ayer' : 'hace ' + st.ago + ' días'));
       var h = '<div style="background:var(--card); border:1px solid var(--border); border-left:4px solid ' + col + '; border-radius:10px; padding:9px 10px; margin-bottom:6px;">' +
         '<div style="display:flex; gap:8px; align-items:center;"><div style="flex:1; min-width:0;"><div style="font-weight:800; color:#fff; font-size:0.88rem;">' + escHtml(c.name) + '</div>' +
-        '<div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">' + info + ' · <b>' + st.month + '</b> en ' + ATT_MESES[+ref.slice(5, 7) - 1] + '</div></div>' +
+        '<div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">' + info + ' · <b>' + st.month + '</b> en ' + PEND_MESES[+ref.slice(5, 7) - 1] + '</div></div>' +
         (st.kind !== 'ok' ? '<button type="button" onclick="attOpenMsg(' + i + ')" style="background:#06d6a0; color:#000; border:none; border-radius:8px; padding:6px 10px; font-weight:900; font-size:0.72rem; cursor:pointer;">📲 Mensaje</button>' : '') + '</div>' + attStrip(st, ref);
       if (ATT.open === c.key && st.kind !== 'ok') {
         var txt = ATT.msgs[c.key] != null ? ATT.msgs[c.key] : attMsgText(c, st);
@@ -11773,7 +11780,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       if (st.kind === 'out') tag = ' · <b style="color:#ff8a8a;">' + (st.ago < 0 ? 'sin entradas' : st.ago + ' días sin ir') + '</b>';
       else if (st.kind === 'low') tag = ' · <b style="color:#ffd166;">viene poco</b>';
-      return '<div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">🚪 Gym: <b>' + st.wk + '</b> ' + (st.wk === 1 ? 'día' : 'días') + ' esta semana · <b>' + st.month + '</b> en ' + ATT_MESES[+ref.slice(5, 7) - 1] + tag +
+      return '<div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">🚪 Gym: <b>' + st.wk + '</b> ' + (st.wk === 1 ? 'día' : 'días') + ' esta semana · <b>' + st.month + '</b> en ' + PEND_MESES[+ref.slice(5, 7) - 1] + tag +
         (st.kind !== 'ok' ? ' · <a href="#" onclick="openAttendance(' + jsArg(c.key) + '); return false;" style="color:#06d6a0; font-weight:800;">📲 mensaje</a>' : '') + '</div>' + cxHtml + attStrip(st, ref);
     }
     function attCounts() { var ref = attRef(), n = { out: 0, low: 0, ok: 0 }; attClients().forEach(function(c) { var m = attMatch(c); if (m && m.p) n[attStats(m.p, ref).kind]++; }); return n; }
@@ -12443,10 +12450,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function recStaffEdit() { REC.staffEdit = !REC.staffEdit; recRender(); }
     function recNiceName(n) { return String(n || '').trim().toLowerCase().split(/\s+/).map(function(w, i) { return (i && /^(de|del|la|las|los|y)$/.test(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
     function recDM(iso) { return (+iso.slice(8)) + ' ' + REC_MES[+iso.slice(5, 7) - 1]; }
-    function recIsoAdd(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOfDate(d); }
     function recBestData(year) {
       var ref = recRefDate(), first = year + '-01-01', last = year + '-12-31', end = ref < last ? ref : last, cov = {}, mine = {};
-      var desde = recIsoAdd(ref, -REC_DIAS_ACTIVO), activo = function(d) { return d >= desde; };
+      var desde = addDaysIso(ref, -REC_DIAS_ACTIVO), activo = function(d) { return d >= desde; };
       Object.keys(REC.people).forEach(function(k) {
         var p = REC.people[k], set = {}, n = 0;
         (p.d || []).concat(p.x || []).forEach(function(d) { if (d >= first && d <= end && !set[d]) { set[d] = 1; cov[d] = 1; n++; } });
@@ -12455,13 +12461,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       // semanas (lunes a domingo) ya terminadas y con datos de al menos 5 de sus días
       var weeks = [], mon = attWeekOf(first).from, guard = 0;
       while (mon <= end && guard++ < 60) {
-        var days = []; for (var i = 0; i < 7; i++) { var d = recIsoAdd(mon, i); if (d >= first && d <= last) days.push(d); }
+        var days = []; for (var i = 0; i < 7; i++) { var d = addDaysIso(mon, i); if (d >= first && d <= last) days.push(d); }
         if (days.length && days[days.length - 1] <= end && days.filter(function(d) { return cov[d]; }).length >= 5) weeks.push(days);
-        mon = recIsoAdd(mon, 7);
+        mon = addDaysIso(mon, 7);
       }
       // tramos sin ningún dato (2 días o más; un día suelto suele ser feriado)
       var gaps = [], g = null;
-      for (var c = first; c <= end; c = recIsoAdd(c, 1)) {
+      for (var c = first; c <= end; c = addDaysIso(c, 1)) {
         if (!cov[c]) { if (g) g.to = c; else g = { from: c, to: c }; } else { if (g && g.to > g.from) gaps.push(g); g = null; }
       }
       if (g && g.to > g.from) gaps.push(g);
@@ -12783,8 +12789,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       o.classList.add('tm-min'); document.body.classList.remove('tm-full-open'); ctMiniSync(o); ctMiniPos(o);
       try {   // además de la burbuja, el tiempo sigue en la ventana flotante del celular si la soporta (así te acompaña aunque salgas de la app)
         if (ctPipSupported() && !PIP.on) {
-          var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (/Macintosh/i.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
-          if (ios) { ctPipToggle(); PIP.fromMin = true; }   // en iPhone solo se abre con un toque tuyo: este es ese toque
+          if (isIosDevice()) { ctPipToggle(); PIP.fromMin = true; }   // en iPhone solo se abre con un toque tuyo: este es ese toque
           else { if (!PIP.prep) ctPipPrepare(); wkToast('Si sales de la app, el tiempo sigue en una ventana flotante.'); }   // en Android se abre sola al salir
         }
       } catch (e) {}
@@ -12815,10 +12820,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         else ctMiniExpand();   // un toque sin arrastrar: se abre grande otra vez
       };
       o.addEventListener('pointerup', end); o.addEventListener('pointercancel', function() { down = false; });
-      var iv = setInterval(function() {
-        if (!document.body.contains(o)) { clearInterval(iv); return; }
-        if (o.classList.contains('tm-min')) { if (CT.done) ctMiniExpand(); else ctMiniSync(o); }   // al terminar el bloque se abre sola para anotar las cargas
-      }, 250);
     }
     function ctOpen() {
       CT.rKey = ''; CT.prevCache = {};   // pantalla nueva: se pinta completa la primera vez y se vuelve a buscar la marca anterior
@@ -13419,6 +13420,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       try { if (!CT.tourT || Date.now() - CT.tourT > 1500) { CT.tourT = Date.now(); tourTry('timer', document.getElementById('tm_overlay')); } } catch (eTr) {}
       if (PIP.prep) ctPipDraw(col, labels[ph.t], stationTxt, el('tm_time').innerText, el('tm_round').innerText, repsStr, isOpen ? 0 : Math.max(0, Math.min(1, 1 - remain / ph.d)));
+      var _mo = document.getElementById('tm_overlay'); if (_mo && _mo.classList.contains('tm-min')) ctMiniSync(_mo);
     }
 
 
@@ -13856,6 +13858,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       ctPipStop();
       ctRepsJumpClear();
       CT.done = true;
+      var _mo = document.getElementById('tm_overlay'); if (_mo && _mo.classList.contains('tm-min')) ctMiniExpand();
       try { var ck0 = (CT.keys || [])[0], ch0 = ck0 ? document.querySelector('.set-rows[data-key="' + ck0 + '"]') : null; if (!(WK.start && WK.dayId)) recordActivity(dayIdOfEl(ch0), 0); } catch (e) {}   // temporizador de circuito terminado = día entrenado
       ctVidSync(true);
       if (CT.tick) { clearInterval(CT.tick); CT.tick = null; }
@@ -14096,11 +14099,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       items.forEach(function(it, i) { if (it.circ.tipo !== 'pausa') { n++; if (i <= G.pos) cur = n - 1; } });
       return { n: Math.max(1, n), cur: Math.max(0, cur) };
     }
+    function clsMakeGuide(clase, pos, rs) {
+      return { cls: true, clase: clase, blocks: clase.items.map(function(it, i) { return { name: it.circ.nombre || ('Bloque ' + (i + 1)), tipo: it.circ.tipo }; }), pos: pos || 0, t0: (rs && rs.t0) || Date.now(), results: (rs && rs.res) || [], times: (rs && rs.tm) || [] };
+    }
     function clsPlay(clase, pos) {
       if (!clase || !clase.items || !clase.items.length) return;
       pos = (pos > 0 && clase.items[pos] && clase.items[pos].circ.tipo !== 'pausa') ? pos : 0;
-      var G = { cls: true, clase: clase, blocks: clase.items.map(function(it, i) { return { name: it.circ.nombre || ('Bloque ' + (i + 1)), tipo: it.circ.tipo }; }), pos: 0, t0: Date.now(), results: [], times: [] };
-      clsRunBlock(G, pos);
+      clsRunBlock(clsMakeGuide(clase, 0), pos);
     }
     function clsGo() { var G = CT.guide; ctGuideClear(); if (!G || !G.cls) return; clsRunBlock(G, G.pos + 1, null, true); }   // viene de la pantalla de «Bloque listo»: sin el «Prepárate» de 5 s
     async function clsRunBlock(G, pos, resume, noReady) {
@@ -14174,13 +14179,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function clsResumeAt() {   // desde el aviso "Continuar": empezar en el bloque que se elija (ej. saltar el calentamiento ya hecho)
       var rs = resumeLoad('c'), sel = document.getElementById('cls_rs_pos'); if (!rs || !sel) return;
       var pos = parseInt(sel.value, 10); if (!(pos >= 0) || !rs.clase.items[pos]) return;
-      var G = { cls: true, clase: rs.clase, blocks: rs.clase.items.map(function(it, i) { return { name: it.circ.nombre || ('Bloque ' + (i + 1)), tipo: it.circ.tipo }; }), pos: pos, t0: rs.t0 || Date.now(), results: rs.res || [], times: rs.tm || [] };
-      clsRunBlock(G, pos);
+      clsRunBlock(clsMakeGuide(rs.clase, pos, rs), pos);
     }
     function clsResume() {
       var rs = resumeLoad('c'); if (!rs) return;
-      var G = { cls: true, clase: rs.clase, blocks: rs.clase.items.map(function(it, i) { return { name: it.circ.nombre || ('Bloque ' + (i + 1)), tipo: it.circ.tipo }; }), pos: rs.pos, t0: rs.t0 || Date.now(), results: rs.res || [], times: rs.tm || [] };
-      clsRunBlock(G, rs.pos, rs);
+      clsRunBlock(clsMakeGuide(rs.clase, rs.pos, rs), rs.pos, rs);
     }
     function clsPhaseDone(ph) {   // aquí solo se guardan resultados de la clase (AMRAP y por tiempo), nada del historial
       var G = CT.guide; if (!G) return;
@@ -14298,6 +14301,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var G = CT.guide; if (!G) return;
       var tbF = G.times && G.times[G.pos]; if (tbF && tbF.total == null) tbF.total = Math.round((Date.now() - tbF.t0) / 1000);
       ctPipStop(); CT.done = true; ctVidSync(true);
+      var _mo = document.getElementById('tm_overlay'); if (_mo && _mo.classList.contains('tm-min')) ctMiniExpand();
       if (CT.tick) { clearInterval(CT.tick); CT.tick = null; }
       var it = G.clase.items[G.pos], next = G.clase.items[G.pos + 1];
       if (it.circ.tipo === 'pausa') { if (next) { clsGo(); return; } }
@@ -14438,10 +14442,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (!((WK.start && WK.dayId === dayId) || dayHasMarks(dayId))) return;
         dayClose(dayId);
       } catch (e) { console.error(e); }
-    }
-    // Botón único de la barra fija: cierra el entreno (ya no se envía reporte por WhatsApp; el coach ve las marcas en la hoja)
-    async function dayCloseAndReport(dayId) {
-      await dayClose(dayId);
     }
     function dayCloseNoMarks(dayId) {   // "Guardar Día" sin ninguna marca anotada: cierra el cronómetro y el entreno quedan cerrados, sin pedir pesos
       CLOSE_PENDING = dayId;
@@ -15007,7 +15007,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     // Detección de iPhone/iPad/iPod (y Mac táctil): se usa para el tip de PiP y para decidir cuándo preparar el video flotante
     function isIosDevice() {
-      try { return /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (/Macintosh/i.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1); } catch (e) { return false; }
+      try { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || 'ontouchend' in document)); } catch (e) { return false; }
     }
     function ctPipInit() {
       var b = document.getElementById('tm_pip');
@@ -16020,7 +16020,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // ================= VISOR DEL CLIENTE (solo ver): links, semanas e historial =================
     var CV = { k: '', rows: [], state: null, week: 1, which: 'cur' };
     function cvLink(id) { return getAppBaseUrl() + '#i=' + id; }
-    function cvEsc(t) { return escHtml(String(t == null ? '' : t)); }
     function cvOpen(k) {
       if (!COACH) return;
       var rows = (clientRows || []).filter(function(r) { return r && r.id && normName(r.atleta) === k; });
@@ -16071,19 +16070,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var h = '<div style="border-left:3px solid ' + (editing ? '#4d8bff' : (isNew ? '#ffd60a' : '#333')) + ';padding:4px 0 4px 9px;margin:6px 0;">';
       if (badge || isNew || canEdit) h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="font-size:.66rem;font-weight:800;color:' + (isNew ? '#ffd60a' : '#8d99ae') + ';">' + badge + (badge && isNew ? ' · ' : '') + (isNew ? '🆕 cambia esta semana' : '') + '</div>' + ((canEdit && !editing && !removing) ? '<span style="display:flex;gap:5px;"><button type="button" onclick="cvEdit(' + di + ',' + ii + ')" style="background:transparent;border:1px solid #4d8bff;color:#4d8bff;border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:800;">✏️ Editar</button><button type="button" onclick="cvRemoveAsk(' + di + ',' + ii + ')" title="Quitar este bloque de la rutina" style="background:transparent;border:1px solid #ff5252;color:#ff5252;border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:800;">🗑️ Quitar</button></span>' : '') + '</div>';
       if (it.circ && (it.circ.nombre || it.circ.rondas)) {
-        if (editing) h += '<div style="font-size:.76rem;color:#cfd6e0;margin:4px 0;">' + cvEsc(it.circ.nombre || '') + ' · rondas: <input id="cve_rondas" value="' + cvEsc(it.circ.rondas || '') + '" style="' + inp + 'width:70px;"></div>';
-        else h += '<div style="font-size:.76rem;color:#cfd6e0;">' + cvEsc(it.circ.nombre || '') + (it.circ.rondas ? ' · ' + cvEsc(it.circ.rondas) + ' rondas' : '') + (it.circ.trabajo ? ' · ' + cvEsc(it.circ.trabajo) + ' trabajo' : '') + (it.circ.descanso ? ' / ' + cvEsc(it.circ.descanso) + ' descanso' : '') + '</div>';
+        if (editing) h += '<div style="font-size:.76rem;color:#cfd6e0;margin:4px 0;">' + escHtml(it.circ.nombre || '') + ' · rondas: <input id="cve_rondas" value="' + escHtml(it.circ.rondas || '') + '" style="' + inp + 'width:70px;"></div>';
+        else h += '<div style="font-size:.76rem;color:#cfd6e0;">' + escHtml(it.circ.nombre || '') + (it.circ.rondas ? ' · ' + escHtml(it.circ.rondas) + ' rondas' : '') + (it.circ.trabajo ? ' · ' + escHtml(it.circ.trabajo) + ' trabajo' : '') + (it.circ.descanso ? ' / ' + escHtml(it.circ.descanso) + ' descanso' : '') + '</div>';
       }
       (it.sub || []).forEach(function(sb, i) {
         var lt = (it.type === 'normal') ? '' : (it.type === 'circuito' ? (i + 1) + '. ' : ['A', 'B', 'C'][i] + '. ');
-        h += '<div style="font-size:.84rem;color:#fff;"><b>' + lt + cvEsc(sb.name || '(sin nombre)') + '</b>';
+        h += '<div style="font-size:.84rem;color:#fff;"><b>' + lt + escHtml(sb.name || '(sin nombre)') + '</b>';
         if (editing) {
-          h += '<div style="display:flex;gap:6px;margin:4px 0;align-items:center;"><input id="cve_s' + i + '" value="' + cvEsc(sb.series || '') + '" placeholder="series" style="' + inp + 'width:60px;"> × <input id="cve_r' + i + '" value="' + cvEsc(sb.reps || '') + '" placeholder="reps" style="' + inp + 'width:70px;"></div><input id="cve_n' + i + '" value="' + cvEsc(sb.notes || '') + '" placeholder="notas" style="' + inp + 'width:100%;margin-bottom:4px;">';
+          h += '<div style="display:flex;gap:6px;margin:4px 0;align-items:center;"><input id="cve_s' + i + '" value="' + escHtml(sb.series || '') + '" placeholder="series" style="' + inp + 'width:60px;"> × <input id="cve_r' + i + '" value="' + escHtml(sb.reps || '') + '" placeholder="reps" style="' + inp + 'width:70px;"></div><input id="cve_n' + i + '" value="' + escHtml(sb.notes || '') + '" placeholder="notas" style="' + inp + 'width:100%;margin-bottom:4px;">';
         } else {
-          h += ((sb.series || sb.reps) ? ' <span style="color:#06d6a0;">' + cvEsc(sb.series || '-') + ' × ' + cvEsc(sb.reps || '-') + '</span>' : '') + (sb.video ? ' <span title="Tiene video" style="font-size:.7rem;">🎥</span>' : '');
+          h += ((sb.series || sb.reps) ? ' <span style="color:#06d6a0;">' + escHtml(sb.series || '-') + ' × ' + escHtml(sb.reps || '-') + '</span>' : '') + (sb.video ? ' <span title="Tiene video" style="font-size:.7rem;">🎥</span>' : '');
         }
         h += '</div>';
-        if (sb.notes && !editing) h += '<div style="font-size:.72rem;color:#8d99ae;">' + cvEsc(sb.notes) + '</div>';
+        if (sb.notes && !editing) h += '<div style="font-size:.72rem;color:#8d99ae;">' + escHtml(sb.notes) + '</div>';
       });
       if (editing) h += '<div style="font-size:.74rem;color:#cfd6e0;margin:6px 0;"><label style="display:block;margin-bottom:3px;"><input type="radio" name="cve_scope" value="from" checked> Esta semana (' + CV.week + ') <b>en adelante</b></label><label><input type="radio" name="cve_scope" value="only"> Solo la semana ' + CV.week + '</label></div><div style="display:flex;gap:6px;"><button type="button" onclick="cvSave()" style="flex:1;background:#06d6a0;color:#000;border:0;border-radius:8px;padding:8px;font-weight:800;font-size:.8rem;">💾 Guardar</button><button type="button" onclick="cvCancelEdit()" style="background:transparent;color:#aaa;border:1px solid #555;border-radius:8px;padding:8px 12px;font-weight:800;font-size:.8rem;">Cancelar</button></div>';
       if (removing) h += '<div style="font-size:.74rem;color:#ffb3b3;margin:6px 0;background:#2a1212;border:1px solid #5a2323;border-radius:8px;padding:8px;"><b>¿Quitar este bloque?</b><label style="display:block;margin:6px 0 3px;color:#cfd6e0;"><input type="radio" name="cvr_scope" value="only" checked> Solo la semana ' + CV.week + '</label><label style="display:block;margin-bottom:6px;color:#cfd6e0;"><input type="radio" name="cvr_scope" value="from"> Desde la semana ' + CV.week + ' <b>en adelante</b></label><div style="display:flex;gap:6px;"><button type="button" onclick="cvRemoveSave()" style="flex:1;background:#ff5252;color:#000;border:0;border-radius:8px;padding:8px;font-weight:800;font-size:.8rem;">🗑️ Quitar</button><button type="button" onclick="cvRemoveCancel()" style="background:transparent;color:#aaa;border:1px solid #555;border-radius:8px;padding:8px 12px;font-weight:800;font-size:.8rem;">Cancelar</button></div></div>';
@@ -16109,17 +16108,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       return st;
     }
-    async function cvRemoveSave() {
-      if (!CV.rem || !CV.state || CV.busy) return;
-      var di = CV.rem.di, ii = CV.rem.ii, w = CV.week;
-      var it0 = CV.state.routineDays[di].items[ii];
-      var nm = (it0.sub || []).map(function(s) { return s.name || ''; }).filter(Boolean).join(' + ') || 'este bloque';
-      var scopeEl = document.querySelector('input[name=cvr_scope]:checked'), scope = scopeEl ? scopeEl.value : 'only';
-      if (!(await appConfirm('Quitar «' + nm + '» de la rutina de ' + CV.name + ':\n\n' + (scope === 'only' ? 'Solo la semana ' + w : 'Desde la semana ' + w + ' en adelante') + '\n\nSe actualiza su mismo link y lo verá la próxima vez que abra la app. Si te equivocas, puedes deshacerlo desde este visor.'))) return;
+    async function cvCommitChange(mutator, clearField, okMsg) {
       var np, ns;
       try {
         ns = decodePayload('q', CV.raw); if (!ns) throw new Error('x');
-        cvApplyRemove(ns, di, ii, w, scope);
+        mutator(ns);
         np = encodePayload(buildUltraCompactState(ns));
         var chk = decodePayload('q', np); if (!chk || !(chk.routineDays || []).length) throw new Error('x');
       } catch (e) { console.error(e); await appAlert('No se pudo preparar el cambio. No se guardó nada.'); return; }
@@ -16129,12 +16122,21 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         return postJson({ a: 'actualizar', id: CV.id, p: np, pin: COACH.pin });
       }).then(function(r2) {
         if (!r2 || !r2.ok) { if (r2 && r2.error === 'pin') { COACH = null; try { localStorage.removeItem(COACH_PIN_KEY); } catch (e) {} } throw new Error((r2 && r2.error) || 'guardado'); }
-        CV.undoP = CV.raw; CV.raw = np; CV.state = decodePayload('q', np); CV.rem = null; CV.busy = false;
-        coachCacheSet(CV.id, np); showToastTop('✅ Bloque quitado. Link actualizado.'); cvRender(); pushAvisarToast(CV.id, { que: 'rutina' });
+        CV.undoP = CV.raw; CV.raw = np; CV.state = decodePayload('q', np); CV[clearField] = null; CV.busy = false;
+        coachCacheSet(CV.id, np); showToastTop(okMsg); cvRender(); pushAvisarToast(CV.id, { que: 'rutina' });
       }).catch(async function(e) {
         CV.busy = false; cvRender();
         await appAlert((e && e.message === 'cambio') ? 'Esa rutina cambió mientras la editabas (otro coach o una actualización). No se guardó nada: ciérrala y ábrela de nuevo.' : 'No se pudo guardar: ' + updateErrorText(e && e.message));
       });
+    }
+    async function cvRemoveSave() {
+      if (!CV.rem || !CV.state || CV.busy) return;
+      var di = CV.rem.di, ii = CV.rem.ii, w = CV.week;
+      var it0 = CV.state.routineDays[di].items[ii];
+      var nm = (it0.sub || []).map(function(s) { return s.name || ''; }).filter(Boolean).join(' + ') || 'este bloque';
+      var scopeEl = document.querySelector('input[name=cvr_scope]:checked'), scope = scopeEl ? scopeEl.value : 'only';
+      if (!(await appConfirm('Quitar «' + nm + '» de la rutina de ' + CV.name + ':\n\n' + (scope === 'only' ? 'Solo la semana ' + w : 'Desde la semana ' + w + ' en adelante') + '\n\nSe actualiza su mismo link y lo verá la próxima vez que abra la app. Si te equivocas, puedes deshacerlo desde este visor.'))) return;
+      await cvCommitChange(function(ns) { cvApplyRemove(ns, di, ii, w, scope); }, 'rem', '✅ Bloque quitado. Link actualizado.');
     }
     // Aplica el cambio a una copia del estado: parte el ejercicio en tramos de vigencia (antes / esta semana / después) y vuelve a unir los iguales
     function cvApplyEdit(st, di, ii, w, scope, patch) {
@@ -16171,25 +16173,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!changed) { showToastTop('No cambiaste nada.'); return; }
       var scopeEl = document.querySelector('input[name=cve_scope]:checked'), scope = scopeEl ? scopeEl.value : 'from';
       if (!(await appConfirm('Guardar el cambio para ' + CV.name + ':\n\n' + (scope === 'only' ? 'Solo la semana ' + w : 'Desde la semana ' + w + ' en adelante') + '\n\nSe actualiza su mismo link y lo verá la próxima vez que abra la app. Si te equivocas, puedes deshacerlo desde este visor.'))) return;
-      var np, ns;
-      try {
-        ns = decodePayload('q', CV.raw); if (!ns) throw new Error('x');
-        cvApplyEdit(ns, di, ii, w, scope, patch);
-        np = encodePayload(buildUltraCompactState(ns));
-        var chk = decodePayload('q', np); if (!chk || !(chk.routineDays || []).length) throw new Error('x');
-      } catch (e) { console.error(e); await appAlert('No se pudo preparar el cambio. No se guardó nada.'); return; }
-      CV.busy = true; showToastTop('Guardando…'); cvRender();
-      fetchRoutine(CV.id).then(function(j) {   // si alguien cambió la rutina mientras tanto, no se pisa
-        if (!j || !j.ok || j.p !== CV.raw) throw new Error('cambio');
-        return postJson({ a: 'actualizar', id: CV.id, p: np, pin: COACH.pin });
-      }).then(function(r2) {
-        if (!r2 || !r2.ok) { if (r2 && r2.error === 'pin') { COACH = null; try { localStorage.removeItem(COACH_PIN_KEY); } catch (e) {} } throw new Error((r2 && r2.error) || 'guardado'); }
-        CV.undoP = CV.raw; CV.raw = np; CV.state = decodePayload('q', np); CV.edit = null; CV.busy = false;
-        coachCacheSet(CV.id, np); showToastTop('✅ Guardado. Link actualizado.'); cvRender(); pushAvisarToast(CV.id, { que: 'rutina' });
-      }).catch(async function(e) {
-        CV.busy = false; cvRender();
-        await appAlert((e && e.message === 'cambio') ? 'Esa rutina cambió mientras la editabas (otro coach o una actualización). No se guardó nada: ciérrala y ábrela de nuevo.' : 'No se pudo guardar: ' + updateErrorText(e && e.message));
-      });
+      await cvCommitChange(function(ns) { cvApplyEdit(ns, di, ii, w, scope, patch); }, 'edit', '✅ Guardado. Link actualizado.');
     }
     async function cvUndo() {
       if (!CV.undoP || CV.busy) return;
@@ -16205,9 +16189,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (pendDue(st)) { try { src = pendPromote(decodePayload('q', CV.raw)) || st; } catch (e) { src = st; } }   // ya empezó la rutina que estaba en espera: esa es la actual
       if (st.next && st.next.routineDays && !pendDue(st)) waiting = st.next;
       var h = '';
-      if (st.next && st.next.routineDays && CV.id) h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:.76rem;color:#ffb703;">⏳ Rutina en espera: inicia ' + cvEsc(fechaLargaEs(st.next.startDate)) + (pendDue(st) ? ' (ya empezó)' : '') + ' <button type="button" onclick="pendChangeDateModal(CV.id, cvAfterDate)" style="padding:6px 10px;border-radius:8px;font-weight:800;font-size:.74rem;border:1px solid #ffb703;background:transparent;color:#ffb703;">📅 Cambiar fecha</button></div>';
-      if (waiting) h += '<div style="display:flex;gap:6px;margin-bottom:8px;"><button type="button" onclick="cvSetWhich(\'cur\')" style="flex:1;padding:8px;border-radius:8px;font-weight:800;font-size:.78rem;border:1px solid #06d6a0;background:' + (CV.which === 'cur' ? '#06d6a0' : 'transparent') + ';color:' + (CV.which === 'cur' ? '#000' : '#06d6a0') + ';">Rutina actual</button><button type="button" onclick="cvSetWhich(\'next\')" style="flex:1;padding:8px;border-radius:8px;font-weight:800;font-size:.78rem;border:1px solid #ffb703;background:' + (CV.which === 'next' ? '#ffb703' : 'transparent') + ';color:' + (CV.which === 'next' ? '#000' : '#ffb703') + ';">⏳ En espera · inicia ' + cvEsc(fechaLargaEs(waiting.startDate)) + '</button></div>';
-      else if (st.next && st.next.startDate) h += '<div style="font-size:.74rem;color:#ffb703;margin-bottom:8px;">⏳ Tiene una rutina en espera (inicia ' + cvEsc(fechaLargaEs(st.next.startDate)) + '), pero el visor no pudo leer su contenido.</div>';
+      if (st.next && st.next.routineDays && CV.id) h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:.76rem;color:#ffb703;">⏳ Rutina en espera: inicia ' + escHtml(fechaLargaEs(st.next.startDate)) + (pendDue(st) ? ' (ya empezó)' : '') + ' <button type="button" onclick="pendChangeDateModal(CV.id, cvAfterDate)" style="padding:6px 10px;border-radius:8px;font-weight:800;font-size:.74rem;border:1px solid #ffb703;background:transparent;color:#ffb703;">📅 Cambiar fecha</button></div>';
+      if (waiting) h += '<div style="display:flex;gap:6px;margin-bottom:8px;"><button type="button" onclick="cvSetWhich(\'cur\')" style="flex:1;padding:8px;border-radius:8px;font-weight:800;font-size:.78rem;border:1px solid #06d6a0;background:' + (CV.which === 'cur' ? '#06d6a0' : 'transparent') + ';color:' + (CV.which === 'cur' ? '#000' : '#06d6a0') + ';">Rutina actual</button><button type="button" onclick="cvSetWhich(\'next\')" style="flex:1;padding:8px;border-radius:8px;font-weight:800;font-size:.78rem;border:1px solid #ffb703;background:' + (CV.which === 'next' ? '#ffb703' : 'transparent') + ';color:' + (CV.which === 'next' ? '#000' : '#ffb703') + ';">⏳ En espera · inicia ' + escHtml(fechaLargaEs(waiting.startDate)) + '</button></div>';
+      else if (st.next && st.next.startDate) h += '<div style="font-size:.74rem;color:#ffb703;margin-bottom:8px;">⏳ Tiene una rutina en espera (inicia ' + escHtml(fechaLargaEs(st.next.startDate)) + '), pero el visor no pudo leer su contenido.</div>';
       if (waiting && CV.which === 'next') src = waiting;
       var days = (src.routineDays || []).map(function(d, di) { d._di = di; return d; }).filter(function(d) { return !d.rest; });
       var canEdit = cvEditable(src), wNow = cvWeekNow(src);
@@ -16228,7 +16212,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (CV.week > 1) (d.items || []).filter(function(it) { return cvActive(it, CV.week - 1); }).forEach(function(it) { prevSigs[cvItemSig(it)] = true; });
         var nNew = 0, body = '';
         cur.forEach(function(it, ci) { var isNew = CV.week > 1 && !prevSigs[cvItemSig(it)]; if (isNew) nNew++; body += cvItemHtml(it, isNew, d._di, curIdx[ci], canEdit); });
-        h += '<div style="background:#161616;border:1px solid #2c2c2c;border-radius:10px;padding:10px;margin-bottom:8px;"><div style="font-weight:800;color:#fff;font-size:.9rem;">' + cvEsc(ctShort(d.title)) + ' <span style="font-weight:600;color:#8d99ae;font-size:.74rem;">· ' + cur.length + ' bloque' + (cur.length === 1 ? '' : 's') + (nNew ? ' · <span style="color:#ffd60a;">' + nNew + ' con cambio</span>' : '') + '</span></div>' + (body || '<div style="color:#8d99ae;font-size:.78rem;">Sin ejercicios esta semana.</div>') + '</div>';
+        h += '<div style="background:#161616;border:1px solid #2c2c2c;border-radius:10px;padding:10px;margin-bottom:8px;"><div style="font-weight:800;color:#fff;font-size:.9rem;">' + escHtml(ctShort(d.title)) + ' <span style="font-weight:600;color:#8d99ae;font-size:.74rem;">· ' + cur.length + ' bloque' + (cur.length === 1 ? '' : 's') + (nNew ? ' · <span style="color:#ffd60a;">' + nNew + ' con cambio</span>' : '') + '</span></div>' + (body || '<div style="color:#8d99ae;font-size:.78rem;">Sin ejercicios esta semana.</div>') + '</div>';
       });
       return h;
     }
@@ -16237,19 +16221,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var rows = CV.rows, act = rows[0];
       var sec = function(t) { return '<div style="font-weight:800;color:#06d6a0;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;margin:16px 0 6px;">' + t + '</div>'; };
       var btn = 'background:transparent;border-radius:8px;padding:7px 10px;font-weight:800;font-size:.76rem;cursor:pointer;';
-      var h = '<div style="max-width:720px;margin:0 auto;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-weight:800;color:#fff;font-size:1.05rem;">🔎 ' + cvEsc(CV.name) + '</div><div style="font-size:.72rem;color:#8d99ae;">Coach: ' + cvEsc(displayCoach(act.coach)) + ' · los links, el historial y las semanas pasadas son solo para ver</div></div><button type="button" onclick="cvClose()" style="background:#ff1744;color:#fff;border:0;border-radius:8px;font-weight:800;padding:8px 12px;">✖ Cerrar</button></div>';
+      var h = '<div style="max-width:720px;margin:0 auto;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-weight:800;color:#fff;font-size:1.05rem;">🔎 ' + escHtml(CV.name) + '</div><div style="font-size:.72rem;color:#8d99ae;">Coach: ' + escHtml(displayCoach(act.coach)) + ' · los links, el historial y las semanas pasadas son solo para ver</div></div><button type="button" onclick="cvClose()" style="background:#ff1744;color:#fff;border:0;border-radius:8px;font-weight:800;padding:8px 12px;">✖ Cerrar</button></div>';
       h += sec('Link activo (el más reciente)');
-      h += '<div style="background:#161616;border:1px solid #06d6a0;border-radius:10px;padding:10px;"><div style="font-size:.76rem;color:#cfd6e0;word-break:break-all;">' + cvEsc(cvLink(act.id)) + '</div><div style="font-size:.7rem;color:#8d99ae;margin:4px 0 8px;">Creado: ' + cvEsc(String(act.f || '').slice(0, 10)) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="cvCopy(\'' + cvEsc(act.id) + '\')" style="' + btn + 'border:1px solid #06d6a0;color:#06d6a0;">📋 Copiar</button><button type="button" onclick="cvWa(\'' + cvEsc(act.id) + '\')" style="' + btn + 'border:1px solid #25d366;color:#25d366;">📲 WhatsApp</button><button type="button" onclick="cvClose();openClientRoutine(\'' + cvEsc(act.id) + '\')" style="' + btn + 'border:1px solid #4d8bff;color:#4d8bff;">Abrir</button></div></div>';
+      h += '<div style="background:#161616;border:1px solid #06d6a0;border-radius:10px;padding:10px;"><div style="font-size:.76rem;color:#cfd6e0;word-break:break-all;">' + escHtml(cvLink(act.id)) + '</div><div style="font-size:.7rem;color:#8d99ae;margin:4px 0 8px;">Creado: ' + escHtml(String(act.f || '').slice(0, 10)) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="cvCopy(\'' + escHtml(act.id) + '\')" style="' + btn + 'border:1px solid #06d6a0;color:#06d6a0;">📋 Copiar</button><button type="button" onclick="cvWa(\'' + escHtml(act.id) + '\')" style="' + btn + 'border:1px solid #25d366;color:#25d366;">📲 WhatsApp</button><button type="button" onclick="cvClose();openClientRoutine(\'' + escHtml(act.id) + '\')" style="' + btn + 'border:1px solid #4d8bff;color:#4d8bff;">Abrir</button></div></div>';
       if (rows.length > 1) {
         h += sec('Todos los links de este cliente (' + rows.length + ')');
         rows.forEach(function(r, i) {
-          h += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#161616;border:1px solid #2c2c2c;border-radius:8px;padding:7px 9px;margin-bottom:5px;"><div style="flex:1 1 150px;min-width:0;font-size:.76rem;color:#cfd6e0;">' + cvEsc(String(r.f || '').slice(0, 16).replace('T', ' ')) + ' · ' + cvEsc(displayCoach(r.coach)) + (i === 0 ? ' <b style="color:#06d6a0;">ACTIVO</b>' : '') + '<div style="font-size:.64rem;color:#666;word-break:break-all;">' + cvEsc(r.id) + '</div></div><button type="button" onclick="cvCopy(\'' + cvEsc(r.id) + '\')" style="' + btn + 'border:1px solid #444;color:#aaa;">📋</button><button type="button" onclick="cvClose();openClientRoutine(\'' + cvEsc(r.id) + '\')" style="' + btn + 'border:1px solid #444;color:#aaa;">Abrir</button></div>';
+          h += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#161616;border:1px solid #2c2c2c;border-radius:8px;padding:7px 9px;margin-bottom:5px;"><div style="flex:1 1 150px;min-width:0;font-size:.76rem;color:#cfd6e0;">' + escHtml(String(r.f || '').slice(0, 16).replace('T', ' ')) + ' · ' + escHtml(displayCoach(r.coach)) + (i === 0 ? ' <b style="color:#06d6a0;">ACTIVO</b>' : '') + '<div style="font-size:.64rem;color:#666;word-break:break-all;">' + escHtml(r.id) + '</div></div><button type="button" onclick="cvCopy(\'' + escHtml(r.id) + '\')" style="' + btn + 'border:1px solid #444;color:#aaa;">📋</button><button type="button" onclick="cvClose();openClientRoutine(\'' + escHtml(r.id) + '\')" style="' + btn + 'border:1px solid #444;color:#aaa;">Abrir</button></div>';
         });
         h += '<div style="font-size:.68rem;color:#8d99ae;">Cada envío guarda una fila nueva en la hoja; todas siguen abriendo. Más adelante se podrá limpiar las que no se usan.</div>';
       }
       h += sec('Semana por semana');
       if (CV.undoP) h += '<button type="button" onclick="cvUndo()" style="background:transparent;border:1px solid #ffb703;color:#ffb703;border-radius:8px;padding:7px 10px;font-weight:800;font-size:.76rem;margin-bottom:8px;">↩️ Deshacer el último cambio</button>';
-      if (CV.err) h += '<div style="color:#ff9a93;font-size:.8rem;">' + cvEsc(CV.err) + '</div>';
+      if (CV.err) h += '<div style="color:#ff9a93;font-size:.8rem;">' + escHtml(CV.err) + '</div>';
       else if (!CV.state) h += '<div style="color:#8d99ae;font-size:.8rem;">⏳ Cargando la rutina…</div>';
       else h += cvWeeksHtml(CV.state);
       h += sec('Historial de entrenos (rutina activa)');
@@ -16258,10 +16242,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       else if (!CV.hist.length) h += '<div style="color:#8d99ae;font-size:.8rem;">Todavía no hay entrenos registrados.</div>';
       else {
         var hs = CV.hist.slice().sort(function(a, b) { return String(b.d || b.t) < String(a.d || a.t) ? -1 : 1; });
-        h += '<div style="font-size:.76rem;color:#cfd6e0;margin-bottom:6px;"><b>' + hs.length + '</b> entreno' + (hs.length === 1 ? '' : 's') + ' · último: ' + cvEsc(String(hs[0].d || hs[0].t).slice(0, 10)) + '</div>';
+        h += '<div style="font-size:.76rem;color:#cfd6e0;margin-bottom:6px;"><b>' + hs.length + '</b> entreno' + (hs.length === 1 ? '' : 's') + ' · último: ' + escHtml(String(hs[0].d || hs[0].t).slice(0, 10)) + '</div>';
         hs.slice(0, 30).forEach(function(x) {
           var dur = x.dur ? ' · ⏱ ' + Math.round(x.dur / 60) + ' min' : '';
-          h += '<div style="font-size:.78rem;color:#cfd6e0;background:#161616;border:1px solid #2c2c2c;border-radius:8px;padding:6px 9px;margin-bottom:4px;">' + cvEsc(String(x.d || x.t).slice(0, 10)) + ' · <b style="color:#fff;">' + cvEsc(ctShort(x.day || 'Entreno')) + '</b>' + dur + ((x.ex || []).length ? ' · ' + x.ex.length + (x.ex.length === 1 ? ' ejercicio' : ' ejercicios') : '') + '</div>';
+          h += '<div style="font-size:.78rem;color:#cfd6e0;background:#161616;border:1px solid #2c2c2c;border-radius:8px;padding:6px 9px;margin-bottom:4px;">' + escHtml(String(x.d || x.t).slice(0, 10)) + ' · <b style="color:#fff;">' + escHtml(ctShort(x.day || 'Entreno')) + '</b>' + dur + ((x.ex || []).length ? ' · ' + x.ex.length + (x.ex.length === 1 ? ' ejercicio' : ' ejercicios') : '') + '</div>';
         });
         if (hs.length > 30) h += '<div style="font-size:.7rem;color:#8d99ae;">…y ' + (hs.length - 30) + ' anteriores.</div>';
       }
@@ -16631,12 +16615,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Cambia la rutina en pantalla por una versión más nueva sin perder las pantallas abiertas ni el scroll
     function coachApplyPayload(id, p) {
       var state = decodePayload('q', p); if (!state) return;
-      var openIds = [];
-      document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { if (el.id) openIds.push(el.id); });
-      var scrollY = window.scrollY || 0;
-      try { renderAthleteApp(state); } catch (e) { console.error(e); return; }
-      openIds.forEach(function(oid) { var el = document.getElementById(oid); if (el) el.classList.add('active'); });
-      window.scrollTo(0, scrollY);
+      if (!rerenderKeepingScroll(state)) return;
       showToastTop('🔄 La rutina se actualizó con los últimos cambios.');
     }
     function openClientRoutine(id, asClient) {
@@ -16923,9 +16902,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { payloadText = encodePayload(buildUltraCompactState(st)); } catch (e) { st.routineDays = JSON.parse(snap); if (btn) { btn.disabled = false; btn.innerText = 'Guardar cambios'; } if (msg) msg.innerText = 'No se pudo preparar el cambio.'; return; }
       postJson({ a: 'actualizar', id: athleteRoutineId, p: payloadText, pin: COACH.pin }).then(function(j) {
         if (j && j.ok) {
-          var openIds = [];
-          document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { if (el.id) openIds.push(el.id); });
-          var scrollY = window.scrollY || 0;
           closeModal('edx_modal');
           try {   // biblioteca: todo ejercicio que tenía el video viejo pasa al nuevo
             var lib = getVideoLibrary(), libCh = false;
@@ -16954,9 +16930,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             });
             return;
           }
-          renderAthleteApp(st);
-          openIds.forEach(function(oid) { var el = document.getElementById(oid); if (el) el.classList.add('active'); });
-          window.scrollTo(0, scrollY);
+          rerenderKeepingScroll(st);
           showToastTop('✅ Ejercicio actualizado desde la semana ' + W + '. ' + (st.clientName || 'El cliente') + ' recibirá el cambio al abrir su rutina.');
         } else {
           st.routineDays = JSON.parse(snap);
@@ -17399,7 +17373,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Al empezar el mes cada cliente ve cuánto vino el mes pasado frente a lo que pedía su rutina. Las asistencias salen del Excel de accesos
     // (Recepción) y las copia el coach, sola, al abrir «Mis clientes»; viajan en el registro de anuncios con el nombre cifrado (sin nombres a la vista).
     var ASIST_DONE = '', ASIST_SEEN_KEY = 'benessere_asist_seen', ASIST_CUR = null, ASIST_W = null, ASIST_W_NS = '';
-    function asistHash(name) { var t = normName(name), h = 5381; for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+    function djb2Hash(str) { var s = String(str || ''), h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+    function asistHash(name) { return djb2Hash(normName(name)); }
     function asistPrevMonth(todayStr) { var y = +todayStr.slice(0, 4), m = +todayStr.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + pad2(m); }
     function asistLastDay(ym) { return ym + '-' + pad2(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate()); }
     function asistCalc(st, p, ym) {   // visitas del mes frente a lo esperado (días de la rutina por semana × semanas del periodo)
@@ -17436,7 +17411,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var ASIST_DG = null, ASIST_MANUAL = false;
     function asistDiagShow(ym, monthDone) {
       var d = ASIST_DG; if (!d) return;
-      var mes = ATT_MESES[+ym.slice(5, 7) - 1], t = [];
+      var mes = PEND_MESES[+ym.slice(5, 7) - 1], t = [];
       if (!monthDone) t.push('El reporte todavía no llega al último día de ' + mes + ': por ahora solo se guardan las semanas.');
       t.push(d.total + ' clientes con rutina reciente');
       if (d.yaEstaban) t.push(d.yaEstaban + ' ya tenían su resumen');
@@ -17497,7 +17472,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         });
       }).then(function(r) {
         ATT.pushBusy = false; ASIST_DONE = sig;
-        if (r && r.nm) showToastTop('📊 Resumen de ' + ATT_MESES[+ym.slice(5, 7) - 1] + ' enviado a ' + r.nm + ' cliente' + (r.nm === 1 ? '' : 's') + '.');
+        if (r && r.nm) showToastTop('📊 Resumen de ' + PEND_MESES[+ym.slice(5, 7) - 1] + ' enviado a ' + r.nm + ' cliente' + (r.nm === 1 ? '' : 's') + '.');
         else if (ASIST_MANUAL) asistDiagShow(ym, monthDone);
         ASIST_MANUAL = false;
       }).catch(function(e) { ATT.pushBusy = false; ASIST_MANUAL = false; var why = (e && e.message === 'lectura') ? 'no se pudo leer el registro de anuncios' : (e && e.message === 'guardar') ? 'la hoja rechazó el guardado' : 'revisa la conexión (' + ((e && e.message) || 'sin detalle') + ')'; showToastTop('📊 No pude enviar los resúmenes de asistencia: ' + why + '.'); });
@@ -17533,7 +17508,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return out;
     }
     function asistMsg(e, name) {
-      var ym = e[0], v = e[1], ex = e[2], mes = ATT_MESES[+ym.slice(5, 7) - 1];
+      var ym = e[0], v = e[1], ex = e[2], mes = PEND_MESES[+ym.slice(5, 7) - 1];
       try {
         var gymD = asistGymDates(), normD = {}, cd = {};
         loadWorkouts().forEach(function(w) { var d = sessDateIso(w); if (d && d.slice(0, 7) === ym) { if (w.cls) cd[d] = 1; else normD[d] = 1; } });
@@ -17575,11 +17550,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var he = asistEntry(s[asistHash(athleteActiveState.clientName || '')]);
       ASIST_W = he.w || null; ASIST_W_NS = TRK_NS;   // sin esto, al cambiar de cliente podían quedar las semanas del anterior
       if (he.w) { try { localStorage.setItem(tk('asist_w'), JSON.stringify(he.w)); } catch (x) {} try { asistBoxPaint(); datosExtraPaint(); logrosCapPaint(); } catch (x2) {} }
-      var e = he.m;
-      if (!isCoachView() && e && e.length >= 3 && e[0] === asistPrevMonth(todayIso()) && e[2] > 0) ASIST_CUR = e;
+      var e = he.m, okM = !isCoachView() && e && e.length >= 3 && e[0] === asistPrevMonth(todayIso()) && e[2] > 0;
+      if (okM) ASIST_CUR = e;
       setTimeout(function() { try { wkMondayCheck(); } catch (x) {} }, 1500);
-      if (isCoachView() || !e || e.length < 3 || e[0] !== asistPrevMonth(todayIso()) || !(e[2] > 0)) return;
-      ASIST_CUR = e;
+      if (!okM) return;
       var seen = ''; try { seen = localStorage.getItem(tk(ASIST_SEEN_KEY)) || ''; } catch (x) {}
       if (seen === e[0]) return;
       var tries = 0;   // para no apilar avisos: espera a que no haya otra ventana abierta
@@ -17597,7 +17571,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       loadSessions().forEach(function(x) { if (isMetaSess(x) && x.ct && (x.ct.tel || x.ct.cum || x.ct.les || x.ct.enf) && (!best || x.t > best.t)) best = x; });
       return best ? best.ct : null;
     }
-    function contactFmtBirthday(iso) { return isIsoDate(iso) ? (+iso.slice(8, 10)) + ' de ' + ATT_MESES[+iso.slice(5, 7) - 1] + ' de ' + iso.slice(0, 4) : ''; }
+    function contactFmtBirthday(iso) { return isIsoDate(iso) ? (+iso.slice(8, 10)) + ' de ' + PEND_MESES[+iso.slice(5, 7) - 1] + ' de ' + iso.slice(0, 4) : ''; }
     function contactFmtTel(t) { var d = String(t || '').replace(/\D/g, ''); return d.length === 8 ? d.slice(0, 4) + ' ' + d.slice(4) : String(t || ''); }
     function contactBoxPaint() {
       var el = document.getElementById('ath_contact_box'); if (!el || !athleteActiveState) return;
@@ -17728,9 +17702,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { k: 'v100', ic: '🏆', t: '100 visitas', n: 100 }
     ];
     function logrosKey() { return 'benessere_logros_' + normName(athleteActiveState ? athleteActiveState.clientName : ''); }
-    function logrosCalc() {
+    function logrosCalc(v) {
       var st = athleteActiveState; if (!st || !st.routineDays) return null;
-      var v = visitData(), goal = Math.min(7, st.routineDays.filter(function(d) { return !d.rest; }).length), coach = isCoachView();
+      v = v || visitData();
+      var goal = Math.min(7, st.routineDays.filter(function(d) { return !d.rest; }).length), coach = isCoachView();
       var perfect = goal ? Object.keys(v.weeks).filter(function(m) { return v.weeks[m] >= goal; }).length : 0;
       var cur = v.weeks[attWeekOf(todayIso()).from] || 0, saved = {}, changed = false;
       if (!coach) { try { saved = JSON.parse(localStorage.getItem(logrosKey()) || '{}') || {}; } catch (e) { saved = {}; } }
@@ -17747,9 +17722,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       list.forEach(function(l) { if (!l.ok && (!next || l.have / l.need > next.have / next.need)) next = l; });
       return { list: list, next: next, total: v.total, perfect: perfect, goal: goal };
     }
-    function logrosPaint() {
+    function logrosPaint(v) {
       var el = document.getElementById('ath_logros_box'); if (!el) return;
-      var r = logrosCalc(); if (!r) { el.innerHTML = ''; return; }
+      var r = logrosCalc(v); if (!r) { el.innerHTML = ''; return; }
       var coach = isCoachView(), n = r.next;
       var h = '<div class="dx-card"><div class="dx-head"><span class="dx-ttl">🏅 ' + (coach ? 'Logros' : 'Mis logros') + '</span><span class="dx-sub">' + (r.total === 1 ? '1 visita' : r.total + ' visitas') + '</span></div>';
       if (n) h += '<div class="lg-next"><div class="lg-next-ic">' + n.ic + '</div><div style="flex:1; min-width:0;"><div class="lg-next-k">Próximo logro</div><div class="lg-next-t">' + n.t + '</div>' +
@@ -17770,13 +17745,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       el.textContent = (n && r.total) ? '🏅 Próximo logro: ' + n.t + ' (' + n.have + ' de ' + n.need + ')' : 'Cómo va tu mes, ranking y medidas';
     }
     var CAL_YM = '';
-    function calMesTxt(ym) { var m = ATT_MESES[+ym.slice(5, 7) - 1]; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + ym.slice(0, 4); }
+    function calMesTxt(ym) { var m = PEND_MESES[+ym.slice(5, 7) - 1]; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + ym.slice(0, 4); }
     function calShift(ym, n) { var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1, 12); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
     function calMove(n) { CAL_YM = calShift(CAL_YM || todayIso().slice(0, 7), n); calPaint(); }
-    function calPaint() {
+    function calPaint(v) {
       var el = document.getElementById('ath_cal_box'); if (!el) return;
       if (!athleteActiveState) { el.innerHTML = ''; return; }
-      var v = visitData(), today = todayIso(), now = today.slice(0, 7), all = Object.keys(v.dates).sort();
+      v = v || visitData();
+      var today = todayIso(), now = today.slice(0, 7), all = Object.keys(v.dates).sort();
       var min = all.length ? all[0].slice(0, 7) : now; if (min > now) min = now;
       if (!CAL_YM || CAL_YM > now) CAL_YM = now; if (CAL_YM < min) CAL_YM = min;
       var ym = CAL_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
@@ -17803,10 +17779,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var min = Math.round((parseInt(w.dur, 10) || 0) / 60);
         txt.push(String(w.day || 'Entreno') + (min ? ' · ' + min + ' min' : ''));
       });
-      var d = new Date(iso + 'T12:00:00'), lbl = WD_NAMES[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' de ' + ATT_MESES[d.getMonth()];
+      var d = new Date(iso + 'T12:00:00'), lbl = WD_NAMES[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' de ' + PEND_MESES[d.getMonth()];
       el.innerHTML = '<b style="color:#fff;">' + escHtml(lbl) + ':</b> ' + (txt.length ? txt.map(escHtml).join(' · ') : (isCoachView() ? 'entrada al gym' : 'entrenado ✔'));
     }
-    function datosExtraPaint() { try { calPaint(); } catch (e) {} try { logrosPaint(); } catch (e) {} }
+    function datosExtraPaint() { var v = null; try { v = visitData(); } catch (e) {} try { calPaint(v); } catch (e) {} try { logrosPaint(v); } catch (e) {} }
     // Silueta del cuerpo: la última medida de cada zona y su cambio contra la anterior
     var SIL_PARTS = [
       { t: 'Pecho', side: 0, y: 100, ax: 150, ay: 108, keys: [['m_pecho', '']] },
@@ -17850,9 +17826,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // «Cómo va tu mes»: visitas del mes en curso (gym + entrenos y clases hechos en la app) frente a lo programado
     function monthNowPaint() {
       var el = document.getElementById('ath_month_box'); if (!el) return;
-      var st = athleteActiveState; if (!st || isCoachView() && false) { el.innerHTML = ''; return; }
+      var st = athleteActiveState; if (!st) { el.innerHTML = ''; return; }
       var goal = (st.routineDays || []).filter(function(d) { return !d.rest; }).length, today = todayIso(), ym = today.slice(0, 7);
-      var mes = ATT_MESES[+ym.slice(5, 7) - 1], nDays = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), dNow = +today.slice(8, 10);
+      var mes = PEND_MESES[+ym.slice(5, 7) - 1], nDays = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), dNow = +today.slice(8, 10);
       var set = {};
       try { loadWorkouts().forEach(function(w) { var d = sessDateIso(w); if (d && d.slice(0, 7) === ym && d <= today) set[d] = 1; }); } catch (e) {}
       try { loadSessions().forEach(function(x) { if (x && x.k === 'gym' && Array.isArray(x.gd)) x.gd.forEach(function(d) { if (String(d).slice(0, 7) === ym && d <= today) set[d] = 1; }); }); } catch (e) {}
@@ -17866,7 +17842,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<div style="position:relative; height:12px; background:#222; border-radius:8px; margin:10px 0 6px; overflow:hidden;"><div style="height:100%; width:' + pct + '%; background:' + col + '; border-radius:8px;"></div><div style="position:absolute; top:0; bottom:0; left:' + mark + '%; width:2px; background:#fff; opacity:.8;"></div></div>' +
           '<div style="font-size:0.78rem; color:var(--muted);">La raya blanca marca dónde deberías ir hoy (' + toDate + '). ' + (ok ? '¡Vas al día! 💪' : 'Te faltan ' + (toDate - v) + ' para ir al día: ¡todavía llegas!') + '</div>';
       }
-      if (ASIST_CUR && !isCoachView()) h += '<button type="button" class="btn-action-primary" style="margin-top:10px; padding:9px;" onclick="asistShow(true)">Ver el resumen de ' + escHtml(ATT_MESES[+ASIST_CUR[0].slice(5, 7) - 1]) + '</button>';
+      if (ASIST_CUR && !isCoachView()) h += '<button type="button" class="btn-action-primary" style="margin-top:10px; padding:9px;" onclick="asistShow(true)">Ver el resumen de ' + escHtml(PEND_MESES[+ASIST_CUR[0].slice(5, 7) - 1]) + '</button>';
       el.innerHTML = h + '</div>';
     }
     function openDatosTab() {
@@ -17906,10 +17882,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     var PUSH = { role: 'cli', reg: null, key: '', busy: false };
     function pushLoad() { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || '{}') || {}; } catch (e) { return {}; } }
     function pushSave(o) { try { localStorage.setItem(PUSH_KEY, JSON.stringify(o)); } catch (e) {} }
-    function pushIos() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document); }
     // 'ok' · 'ios' (falta agregarla a la pantalla de inicio) · 'ios-viejo' · 'no'
     function pushSupport() {
-      var ios = pushIos();
+      var ios = isIosDevice();
       if (ios && !appIsInstalled()) return 'ios';
       if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || window.isSecureContext === false) return ios ? 'ios-viejo' : 'no';
       return 'ok';
@@ -18426,7 +18401,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var R = TC_RANK, el = R && document.getElementById(R.el); if (!el || !R.j) return;
       var j = R.j, coach = R.w.coach;
       if (j.activo === false && !coach) { el.innerHTML = '<div class="tc-muted tc-center" style="padding:12px 0;">El ranking está en pausa por ahora.</div>'; return; }
-      var nm = j.mes ? ATT_MESES[+j.mes.slice(5, 7) - 1] : '';
+      var nm = j.mes ? PEND_MESES[+j.mes.slice(5, 7) - 1] : '';
       var h = '<div class="tc-tabs"><button type="button" data-mes="" class="' + (R.mes ? '' : 'on') + '">Este mes</button><button type="button" data-mes="ant" class="' + (R.mes ? 'on' : '') + '">Mes pasado</button></div>';
       if (coach && j.activo === false) h += '<div class="tc-warn">El ranking está apagado: los clientes no lo ven.</div>';
       if (j.solo) h += '<div class="tc-warn">' + (coach ? 'Por ahora solo se ven los entrenos anotados en la app.' : 'El ranking está incompleto por ahora.') + ' Vuelve a abrirlo más tarde.</div>';
@@ -18990,9 +18965,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return rtxt + (cc.trabajo ? ' · trabajo ' + escHtml(cc.trabajo) : '') + (cc.descanso ? ' · descanso ' + escHtml(cc.descanso) : '') + (cc.cambio ? ' · cambio ' + escHtml(cc.cambio) : '') + (cc.entreRondas ? ' · entre rondas ' + escHtml(cc.entreRondas) : '');
     }
     function clsLibVideo(name) {
-      var lib = getVideoLibrary(), key = normExName(name);
-      for (var k in lib) { if (normExName(k) === key) return lib[k]; }
-      return '';
+      return findVideoInLibrary(name);
     }
     // ----- Cargar varias clases y retos de golpe -----
     var CLS_BATCH = null;
@@ -19342,7 +19315,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // gana la versión más reciente de cada clase, y lo borrado se anota (lápida) para que la otra copia no lo resucite.
     var CLSY = { busy: false, timer: null, last: 0 }, CLSY_CHUNK_RAW = 30000, CLSY_MAX = 40;
     var CLSY_BK_FIRST = 'benessere_clases_backup_first', CLSY_BK_LAST = 'benessere_clases_backup_last';
-    function clsyHash(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); }
+    function clsyHash(str) { return djb2Hash(str); }
     function clsyClean(c) { var o = {}; Object.keys(c).forEach(function(k) { if (k !== 'u' && k !== 'h') o[k] = c[k]; }); return o; }
     // Marca la hora de cada clase que cambió y anota las que se borraron
     function clsStamp() {
@@ -19460,7 +19433,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       function create(i) {   // los registros nuevos se crean del final al principio, para conocer el código del siguiente
         if (i < ids.length) return Promise.resolve();
-        return fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: clsyEnc(body(i)), coach: COACH.name, atleta: i === 0 ? '__CLASES_LISTA__' : '__CLASES_LISTA_' + (i + 1) + '__' }) }, 25000).then(function(j) {
+        return postJson({ k: SHARE_KEY, p: clsyEnc(body(i)), coach: COACH.name, atleta: i === 0 ? '__CLASES_LISTA__' : '__CLASES_LISTA_' + (i + 1) + '__' }, 25000).then(function(j) {
           if (!(j && j.ok && j.id)) throw new Error((j && j.error) || 'no se pudo crear');
           created[i] = j.id; return create(i - 1);
         });
@@ -19505,7 +19478,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var changedLocal = JSON.stringify(m.lista.map(function(c) { return c.id + ':' + (c.u || 0); }).sort()) !== JSON.stringify(loc.lista.map(function(c) { return c.id + ':' + (c.u || 0); }).sort()) || m.hoy !== loc.hoy || m.hoyD !== loc.hoyD;
         if (changedLocal) { clsyBackup(CLSY_BK_FIRST, false); clsyBackup(CLSY_BK_LAST, true); }   // copia de seguridad de lo que había antes de unir
         CLS.lista = m.lista; CLS.hoy = m.hoy; CLS.hoyD = m.hoyD; CLS.hu = m.hu; CLS.del = m.del; CLS.known = m.lista.map(function(c) { return c.id; }); CLS.hh = (m.hoy || '') + '|' + (m.hoyD || '');
-        var dirty = CLS.dirty; clsSave(true); CLS.dirty = dirty; try { localStorage.setItem(CLS_KEY, JSON.stringify(CLS)); } catch (e) {}
+        clsSave(true);
         var same = recs.length && JSON.stringify(m.lista.map(function(c) { return c.id + ':' + (c.u || 0); }).sort()) === JSON.stringify(rem.lista.map(function(c) { return c.id + ':' + (c.u || 0); }).sort()) && m.hoy === rem.hoy && m.hoyD === rem.hoyD && JSON.stringify(m.del) === JSON.stringify(rem.del || {});
         var info = { count: m.lista.length, aqui: loc.lista.length, hoja: rem.lista.length, escrito: !same };
         if (same) return info;
@@ -19530,9 +19503,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // ----- Publicar: un solo link permanente para todas las clases (atleta especial "__CLASES__") -----
     // Código corto (no reversible a simple vista) de un cliente: así el link de clases no lleva los nombres de los clientes
     function clsHash(name) {
-      var t = normName(name), h = 5381; if (!t) return '';
-      for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
-      return h.toString(36);
+      var t = normName(name);
+      return t ? djb2Hash(t) : '';
     }
     function clsStrip(c) {
       var o = { id: c.id, k: c.k, f: c.f, t: c.t, m: c.m, items: c.items };
@@ -19566,7 +19538,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (btn) { btn.disabled = true; btn.innerText = 'Publicando…'; }
       clsSetPubMsg('', '');
       var pr = id ? postJson({ a: 'actualizar', id: id, p: payloadText, pin: COACH.pin })
-        : fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__CLASES__' }) }, 25000);
+        : postJson({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__CLASES__' }, 25000);
       pr.then(function(j) {
         if (j && j.ok) {
           var newId = id || j.id;
@@ -19670,8 +19642,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       postJson({ a: 'actualizar', id: athleteRoutineId, p: payloadText, pin: COACH.pin }).then(function(j) {
         if (j && j.ok) {
           coachCacheSet(athleteRoutineId, payloadText); closeModal('uso_modal');
-          var openIds = []; document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { if (el.id) openIds.push(el.id); });
-          renderAthleteApp(st); openIds.forEach(function(oid) { var el = document.getElementById(oid); if (el) el.classList.add('active'); });
+          rerenderKeepingScroll(st);
           showToastTop('✅ Listo: ' + (st.clientName || 'el cliente') + ' ahora usa ' + (code === 'c' ? 'solo clases' : (code === 'rc' ? 'rutina y clases' : 'solo rutina')) + '.');
         } else {
           st.configFeatures = JSON.parse(old);
@@ -19839,18 +19810,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function applyPayloadNow(id, p) {
       var st = decodePayload('q', p);
       if (!st) return false;
-      var openIds = [];
-      document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { if (el.id) openIds.push(el.id); });
-      var scrollY = window.scrollY || 0;
-      try {
-        renderAthleteApp(st);
+      if (!rerenderKeepingScroll(st, function() {
         saveAthletePayload({ k: 'q', v: p, id: id });
         try { localStorage.removeItem(PENDING_UPD_KEY); } catch (e) {}
-        openIds.forEach(function(oid) { var el = document.getElementById(oid); if (el) el.classList.add('active'); });
-        window.scrollTo(0, scrollY);
-        if (!st.off) showUpdatedNotice();
-        return true;
-      } catch (e) { console.error(e); return false; }
+      })) return false;
+      if (!st.off) showUpdatedNotice();
+      return true;
     }
     function applyPendingUpdate() {
       var o = null;
@@ -19989,7 +19954,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         try { ev.prompt(); ev.userChoice.then(function() { installBtnSync(); }); } catch (e) {}
         return;
       }
-      var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document);
+      var ios = isIosDevice();
       var step = function(n, t) { return '<div style="display:flex; gap:10px; align-items:flex-start; margin:9px 0; text-align:left;"><b style="flex:none; width:26px; height:26px; border-radius:50%; background:#06d6a0; color:#000; display:inline-flex; align-items:center; justify-content:center;">' + n + '</b><span>' + t + '</span></div>'; };
       var body = ios
         ? step(1, 'Toca el botón <b>Compartir</b> <span style="font-size:1.1em;">⬆️</span> (el cuadro con la flecha, abajo o arriba en Safari).') + step(2, 'Desliza y toca <b>«Agregar a pantalla de inicio»</b>.') + step(3, 'Toca <b>«Agregar»</b>. Listo: queda el ícono de Benessere en tu pantalla.') + '<div class="pend-txt" style="font-size:.8rem; opacity:.8;">Si no ves esa opción, abre este enlace en <b>Safari</b> y repite los pasos.</div>'
@@ -20409,12 +20374,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (cort.length < 2) return false;
       return cort.every(function(w) { return larg.indexOf(w) !== -1; });
     }
-    function fichaFind(name) {
-      var n = normName(name), hit = null;
-      (FICHA.list || []).forEach(function(f) { if (!hit && normName(f.n) === n) hit = f; });
+    function fichaFind(name, list) {
+      var arr = list || FICHA.list || [], n = normName(name), hit = null;
+      arr.forEach(function(f) { if (!hit && normName(f.n) === n) hit = f; });
       if (hit) return hit;
       // sin coincidencia exacta: se acepta un nombre parcial solo si encaja con UNA sola ficha (si hay dudas, no se une nada)
-      var cand = (FICHA.list || []).filter(function(f) { return nameLike(f.n, name); });
+      var cand = arr.filter(function(f) { return nameLike(f.n, name); });
       return cand.length === 1 ? cand[0] : null;
     }
     function fichaSearch() { var e = document.getElementById('ficha_q'); FICHA.q = e ? e.value : ''; fichaRenderPanel(); }
@@ -21012,13 +20977,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var ok = 0, fail = [], todo = [];
       postJson({ a: 'fichas', pin: pin }, 30000).then(function(j) {
         var fl = (j && j.ok) ? (j.fichas || []) : [];
-        function findF(n) {
-          var k = normName(n), hit = null;
-          fl.forEach(function(f) { if (!hit && normName(f.n) === k) hit = f; });
-          if (hit) return hit;
-          var c = fl.filter(function(f) { return nameLike(f.n, n); });
-          return c.length === 1 ? c[0] : null;
-        }
         var seenN = {};
         (clientRows || []).forEach(function(r) {
           if (!r || !r.id) return; var k = normName(r.atleta);
@@ -21026,7 +20984,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           if (names && names.map(normName).indexOf(k) < 0) return;
           seenN[k] = 1; todo.push(r.atleta);
         });
-        if (auto) todo = todo.filter(function(n) { return sigs[normName(n)] !== expdSig(n, findF(n)); });
+        if (auto) todo = todo.filter(function(n) { return sigs[normName(n)] !== expdSig(n, fichaFind(n, fl)); });
         if (limit) todo = todo.slice(0, limit);
         var i = 0;
         function next() {
@@ -21034,9 +20992,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           if (!COACH || COACH.pin !== pinAtStart) return Promise.resolve();
           var nm = todo[i++];
           expdSet('⏳ Expediente ' + i + ' de ' + todo.length + ': ' + nm + '…');
-          return expdBuild(nm, expdRows(nm), findF(nm), pin).then(function(txt) {
+          return expdBuild(nm, expdRows(nm), fichaFind(nm, fl), pin).then(function(txt) {
             return postJson({ a: 'expediente_guardar', pin: pin, n: nm, t: txt }, 60000).then(function(jj) {
-              if (jj && jj.ok) { ok++; sigs[normName(nm)] = expdSig(nm, findF(nm)); expdSigSave(sigs); }
+              if (jj && jj.ok) { ok++; sigs[normName(nm)] = expdSig(nm, fichaFind(nm, fl)); expdSigSave(sigs); }
               else { fail.push(nm + (jj && jj.error ? ' (' + jj.error + ')' : '')); if (jj && (jj.error === 'clave' || jj.error === 'servidor')) throw new Error('script'); }
             });
           }).catch(function(e) { if (e && e.message === 'script') throw e; fail.push(nm + ' (' + ((e && e.message === 'off') ? 'desconectado' : 'no se pudo leer') + ')'); }).then(next);
@@ -21066,7 +21024,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (e === 'pin') return 'El PIN ya no vale: vuelve a entrar como coach.';
       if (e === 'bloqueado') return 'Demasiados intentos de PIN: espera 15 minutos.';
       if (e === 'permiso') return 'Ese plan es de otro coach.';
-      if (e === 'permiso' || e === 'no-permiso') return 'Esa acción es solo del administrador o de otro coach.';
+      if (e === 'no-permiso') return 'Esa acción es solo del administrador o de otro coach.';
       if (e === 'clave' || e === 'clave-sin-cambiar') return 'Falta publicar la versión 8 del script de Google (la que borra y edita; trae también los planes en espera).';
       return 'No se pudo conectar (' + (e || 'sin respuesta') + ').';
     }
