@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -2182,10 +2182,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var head = '<tr><th>Fecha</th>' + keys.map(function(f) {
         return '<th>' + f.short + (f.unit ? '<br><small>' + f.unit + '</small>' : '') + '</th>';
       }).join('') + (mode === 'coach' ? '<th></th>' : '') + '</tr>';
+      var firstCoachD = '';
+      entries.forEach(function(e) { if (e.src === 'c' && (!firstCoachD || e.d < firstCoachD)) firstCoachD = e.d; });
       var rows = entries.slice().sort(function(a, b) { return a.d < b.d ? 1 : (a.d > b.d ? -1 : 0); }).map(function(e) {
         var mark = e.src === 'a' ? ' 👤' : '';
         var del = (mode === 'athlete' && e.src === 'a') ? ' <button type="button" class="med-x" title="Borrar" onclick="deleteOwnMeasure(\'' + e.d + '\')">🗑</button>' : '';
-        if (mode === 'cv' && e.src === 'c' && e.d !== entries[0].d && fichaCanEdit(e.d)) del = ' <button type="button" class="med-x" title="Borrar esta medición de seguimiento" onclick="coachDeleteMeasure(\'' + e.d + '\')">🗑</button>';   // la medición del inicio no se puede borrar desde aquí
+        if (mode === 'cv' && e.src === 'c' && e.d !== firstCoachD && fichaCanEdit(e.d)) del = ' <button type="button" class="med-x" title="Borrar esta medición de seguimiento" onclick="coachDeleteMeasure(\'' + e.d + '\')">🗑</button>';   // la medición del inicio no se puede borrar desde aquí
         var cells = keys.map(function(f) { return '<td>' + (e.v[f.k] != null ? (f.unit === 'nivel' ? (NIVEL_ARW[Math.round(e.v[f.k])] || fmtNum(e.v[f.k])) : fmtNum(e.v[f.k])) : '–') + '</td>'; }).join('');
         var acts = mode === 'coach'
           ? (fichaCanEdit(e.d) ? '<td><button type="button" class="med-x" title="Editar" onclick="editMeasureEntry(\'' + e.d + '\')">✏️</button><button type="button" class="med-x" title="Borrar" onclick="deleteMeasureEntry(\'' + e.d + '\')">🗑</button></td>' : '<td title="La registró otro coach: solo esa persona la edita">🔒</td>')
@@ -2224,9 +2226,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (i >= 0 && !sameValues(measureLog[i].v, v) && !(await appConfirm('Ya hay una medición del ' + fmtDate(d) + '. ¿Reemplazarla con estos valores?'))) return;
       if (i >= 0) measureLog[i] = { d: d, v: v }; else measureLog.push({ d: d, v: v });
       measureLog.sort(byDate);
-      renderMeasureLog();
       var ntEl = document.getElementById('m_nota'), ntv = ntEl ? ntEl.value.trim() : '';
-      if (ntv) FICHA.notes[d] = ntv;
+      if (ntv) FICHA.notes[d] = ntv; else delete FICHA.notes[d];
       FICHA.authors[d] = fichaStampName(FICHA.authors[d]); FICHA.dc = FICHA.dc.filter(function(x) { return x !== d; });
       renderMeasureLog();
       fichaTouch();
@@ -2623,9 +2624,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var dates = all.length <= 3 ? all.slice() : [all[0]].concat(all.slice(-2));
       var head = '<tr><th>Medida</th>' + dates.map(function(d, i) { return '<th>' + fmtDateTable(d) + (i === 0 ? '<br><small>inicio</small>' : '') + '</th>'; }).join('') + '<th>Vs anterior</th><th>Desde el inicio</th></tr>';
       var rows = keys.map(function(f) {
-        var vals = dates.map(function(d) { for (var i = 0; i < entries.length; i++) { if (entries[i].d === d && entries[i].v[f.k] != null) return entries[i].v[f.k]; } return null; });
         var sr = medSeries(entries, f.k);
         if (!sr.length) return '';
+        var byD = {};
+        sr.forEach(function(p) { byD[p.d] = p.n; });
+        var vals = dates.map(function(d) { return byD[d] != null ? byD[d] : null; });
         var cur = sr[sr.length - 1].n, prevC = sr.length > 1 ? deltaText(cur - sr[sr.length - 2].n, f.unit) : '–', iniC = sr.length > 1 ? deltaText(cur - sr[0].n, f.unit) : '–';
         return '<tr><td style="text-align:left;">' + f.label + (f.unit ? ' <small>(' + f.unit + ')</small>' : '') + '</td>' +
           vals.map(function(x) { return '<td>' + (x != null ? (f.unit === 'nivel' ? (NIVEL_ARW[Math.round(x)] || fmtNum(x)) : fmtNum(x)) : '–') + '</td>'; }).join('') + '<td>' + prevC + '</td><td>' + iniC + '</td></tr>';
@@ -17383,9 +17386,23 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       } catch (x) {}
       return r;
     }
+    function asistGymDates() {
+      var gymW = {}, out = {};
+      try {
+        loadSessions().forEach(function(x) { if (x && x.k === 'gym' && Array.isArray(x.gd) && (!gymW[x.w] || String(x.at || '') > String(gymW[x.w].at || ''))) gymW[x.w] = x; });
+        Object.keys(gymW).forEach(function(w) { gymW[w].gd.forEach(function(d) { if (isIsoDate(d)) out[d] = 1; }); });
+      } catch (e) {}
+      return out;
+    }
     function asistMsg(e, name) {
       var ym = e[0], v = e[1], ex = e[2], mes = ATT_MESES[+ym.slice(5, 7) - 1];
-      try { var cd = {}; loadWorkouts().forEach(function(w) { var d = sessDateIso(w); if (w.cls && d && d.slice(0, 7) === ym) cd[d] = 1; }); v += Object.keys(cd).length; } catch (x0) {}   // las clases hechas con la app también suman visitas
+      try {
+        var gymD = asistGymDates(), normD = {}, cd = {};
+        loadWorkouts().forEach(function(w) { var d = sessDateIso(w); if (d && d.slice(0, 7) === ym) { if (w.cls) cd[d] = 1; else normD[d] = 1; } });
+        var extraCls = Object.keys(cd).filter(function(d) { return !gymD[d] && !normD[d]; }).length;
+        var daysInM = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+        v = Math.min(v + extraCls, daysInM);
+      } catch (x0) {}   // las clases hechas con la app también suman visitas (sin duplicar días con entrada al gym o entreno normal)
       var pct = Math.round(v / ex * 100);
       var kc = 0; try { kc = kcalEstimate(3600) * v; } catch (x) { kc = 0; }
       var reg = monthKcalReg(ym), usaReg = reg.kc > 0 && reg.days >= Math.max(1, Math.ceil(v * 0.5)) && reg.kc >= kc * 0.5;   // si anotó casi todo lo que entrenó, se usan sus calorías reales
@@ -18108,7 +18125,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var s = (d.ap && d.ap.s) || '';
         h += '<details class="tc-det"><summary>✏️ Cambiar «apto para entrenar»</summary>' +
           '<label class="med-lbl" for="tc_ap_s">Estado</label><select class="med-in" id="tc_ap_s">' + [['', 'Sin revisar'], ['si', 'Apto'], ['con', 'Apto, con cuidados'], ['no', 'No apto por ahora']].map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === s ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
-          '<label class="med-lbl" for="tc_ap_f">Fecha de la revisión</label><input type="date" class="med-in" id="tc_ap_f" max="' + todayIso() + '" value="' + todayIso() + '">' +
+          '<label class="med-lbl" for="tc_ap_f">Fecha de la revisión</label><input type="date" class="med-in" id="tc_ap_f" max="' + todayIso() + '" value="' + edxAttr((d.ap && d.ap.f) || todayIso()) + '">' +
           '<label class="med-lbl" for="tc_ap_n">Cuidados o comentario</label><input class="med-in" id="tc_ap_n" maxlength="200" placeholder="Ej.: evitar impacto" value="' + edxAttr((d.ap && d.ap.n) || '') + '"></details>';
         h += '<div id="tc_sal_ficha"></div>';
       }
@@ -18139,7 +18156,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (changed) body.d = d;
       if (S.w.coach) {
         var old = S.d.ap || {}, s = val('tc_ap_s'), n = val('tc_ap_n'), f = val('tc_ap_f');
-        if (s !== (old.s || '') || (s && (n !== (old.n || '') || (f !== todayIso() && f !== old.f)))) body.ap = { s: s, n: n, f: f };
+        if (s !== (old.s || '') || (s && (n !== (old.n || '') || f !== (old.f || '')))) body.ap = { s: s, n: n, f: f };
       }
       if (!body.d && !body.ap) { showToastTop('No hay cambios que guardar.'); return; }
       var btn = document.getElementById('tc_sal_save'); btn.disabled = true; btn.innerText = '⏳ Guardando…';
@@ -18357,11 +18374,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var days = {}, known = false, w = null;
       try { w = (ASIST_W_NS === TRK_NS && ASIST_W) || JSON.parse(localStorage.getItem(tk('asist_w')) || 'null'); } catch (e) {}
       var wm = asistWMap(w), fromSheet = wm[ws] != null ? wm[ws] : null;
-      var cdays = {};
-      try { loadWorkouts().forEach(function(x) { var d = sessDateIso(x); if (d && d >= ws && d <= we) { if (x.cls) cdays[d] = 1; else days[d] = 1; } }); } catch (e) {}
-      var own = Object.keys(days).length, nc = Object.keys(cdays).length, v = Math.max(own, fromSheet || 0) + nc;
-      if (fromSheet == null && own === 0 && nc === 0) return null;   // sin datos confiables de esa semana: mejor no decir «0 días»
-      return { ws: ws, v: Math.min(v, 99), ex: Math.min(goal, 7) };
+      var gymD = {}, allGym = asistGymDates();
+      Object.keys(allGym).forEach(function(d) { if (d >= ws && d <= we) gymD[d] = 1; });
+      var cdays = {}, knownDays = {};
+      Object.keys(gymD).forEach(function(d) { knownDays[d] = 1; });
+      try { loadWorkouts().forEach(function(x) { var d = sessDateIso(x); if (d && d >= ws && d <= we) { knownDays[d] = 1; if (x.cls) cdays[d] = 1; else days[d] = 1; } }); } catch (e) {}
+      var own = Object.keys(days).length, nc = Object.keys(cdays).length;
+      if (fromSheet == null && own === 0 && nc === 0 && !Object.keys(gymD).length) return null;   // sin datos confiables de esa semana: mejor no decir «0 días»
+      var extraCls = Object.keys(cdays).filter(function(d) { return !gymD[d] && !days[d]; }).length;
+      var knownN = Object.keys(knownDays).length;
+      var sheetPlus = fromSheet != null ? (fromSheet + (Object.keys(gymD).length >= fromSheet ? 0 : extraCls)) : 0;
+      var v = Math.min(Math.max(knownN, sheetPlus), 7);
+      return { ws: ws, v: v, ex: Math.min(goal, 7) };
     }
     function wkMondayCheck() {
       try {
@@ -20370,19 +20394,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }).catch(function() { fichaSet('⚠️ Sin conexión.', 'err'); });
     }
     async function fichaCreate() {
-      if (await fichaNeedCoach()) return;
+      if (await fichaNeedCoach()) return false;
       var pin = fichaPin(), nm = ((document.getElementById('clientName') || {}).value || '').trim();
-      if (!pin) { fichaSet('Entra como coach (con tu PIN) para usar las fichas.', 'err'); return; }
-      if (!nm) { await appAlert('Escribe primero el nombre del cliente (arriba, en el constructor).'); return; }
+      if (!pin) { fichaSet('Entra como coach (con tu PIN) para usar las fichas.', 'err'); return false; }
+      if (!nm) { await appAlert('Escribe primero el nombre del cliente (arriba, en el constructor).'); return false; }
       var ex = fichaFind(nm);
-      if (ex) { if (await appConfirm('Ya existe la ficha de ' + ex.n + ' (' + ex.c + '). ¿Vincularla en vez de crear otra?')) fichaOpen(ex.c); return; }
+      if (ex) { if (await appConfirm('Ya existe la ficha de ' + ex.n + ' (' + ex.c + '). ¿Vincularla en vez de crear otra?')) { await fichaOpen(ex.c); return true; } return false; }
       FICHA.name = nm;
       var perfil = fichaPerfilFromForm(), log = normalizeMeasureLog(measureLog);
       fichaSet('Creando la ficha…');
-      postJson({ a: 'ficha_guardar', pin: pin, n: nm, p: fichaEncode(fichaBuild(perfil, log, FICHA.notes, FICHA.texts, FICHA.authors, FICHA.dc, [])), r: fichaSummary(perfil, log) }, 30000).then(function(j) {
-        if (j && j.ok) { FICHA.base = fichaCloneLog(log); FICHA.hist = []; FICHA.c = j.c; FICHA.t = j.t || ''; FICHA.rev = j.rev || ''; FICHA.dirty = false; FICHA.listAt = 0; fichaRenderPanel(); fichaSet('✅ Ficha ' + j.c + ' creada para ' + nm + '.', 'ok'); fichaLoadList(true); }
-        else { FICHA.name = ''; fichaSet('⚠️ ' + fichaErrText(j), 'err'); }
-      }).catch(function() { FICHA.name = ''; fichaSet('⚠️ Sin conexión.', 'err'); });
+      return postJson({ a: 'ficha_guardar', pin: pin, n: nm, p: fichaEncode(fichaBuild(perfil, log, FICHA.notes, FICHA.texts, FICHA.authors, FICHA.dc, [])), r: fichaSummary(perfil, log) }, 30000).then(function(j) {
+        if (j && j.ok) { FICHA.base = fichaCloneLog(log); FICHA.hist = []; FICHA.c = j.c; FICHA.t = j.t || ''; FICHA.rev = j.rev || ''; FICHA.dirty = false; FICHA.listAt = 0; fichaRenderPanel(); fichaSet('✅ Ficha ' + j.c + ' creada para ' + nm + '.', 'ok'); fichaLoadList(true); return true; }
+        else { FICHA.name = ''; fichaSet('⚠️ ' + fichaErrText(j), 'err'); return false; }
+      }).catch(function() { FICHA.name = ''; fichaSet('⚠️ Sin conexión.', 'err'); return false; });
     }
     // Cada cambio (medición guardada o borrada, datos del perfil) se escribe en la hoja a los ~1 s
     function fichaTouch() {
@@ -20712,8 +20736,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (f) return Promise.resolve(fichaOpen(f.c)).then(done);
         FICHA.name = name; var r = fichaApplyParsed(P);
         fichaSet('Creando la ficha de ' + name + '…');
-        fichaCreate();
-        fichaSet('✅ Ficha nueva de ' + name + ' con ' + r.med + ' medición(es).', 'ok');
+        return Promise.resolve(fichaCreate()).then(function(ok) {
+          if (ok) fichaSet('✅ Ficha nueva de ' + name + ' con ' + r.med + ' medición(es).', 'ok');
+        });
       });
     }
     // Texto de la ficha con TODAS las fechas (el mismo formato que se pega arriba)
