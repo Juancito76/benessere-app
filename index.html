@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-m';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-08-n';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1521,26 +1521,6 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
           <div class="form-group"><label>📅 Fecha de la medición</label><input type="date" id="m_fecha"></div>
           <div class="form-group"><label>Objetivo Principal</label><input type="text" id="m_objetivo" placeholder="Ej: Hipertrofia muscular"></div>
           <div class="form-group"><label>Estatura</label><input type="text" id="m_estatura" placeholder="Ej: 178 cm"></div>
-          <div class="form-group"><label>Peso Corporal (KG)</label><input type="text" id="m_peso_kg" placeholder="Ej: 78.5 kg"></div>
-          <div class="form-group"><label>% Grasa Corporal</label><input type="text" id="m_grasa" placeholder="Ej: 15%"></div>
-          <div class="form-group"><label>% Masa Muscular</label><input type="text" id="m_musculo" placeholder="Ej: 41%"></div>
-          <div class="form-group"><label>Índice Visceral</label><input type="text" id="m_visceral" placeholder="Ej: Nivel 4"></div>
-          <div class="form-group"><label>Edad (años cumplidos)</label><input type="text" id="m_edad" placeholder="Ej: 32 años" oninput="syncFemFields('m_')" onchange="syncFemFields('m_')"></div>
-          <div class="form-group"><label>Edad Metabólica</label><input type="text" id="m_edad_meta" placeholder="Ej: 24 años"></div>
-          <div class="form-group"><label>Espalda</label><input type="text" id="m_espalda" placeholder="Ej: 110 cm"></div>
-          <div class="form-group"><label>Cintura 1 (Estrecha)</label><input type="text" id="m_cintura1" placeholder="Ej: 84 cm"></div>
-          <div class="form-group"><label>Cintura 2 (Ombligo)</label><input type="text" id="m_cintura2" placeholder="Ej: 81 cm"></div>
-          <div class="form-group"><label>Cadera</label><input type="text" id="m_cadera" placeholder="Ej: 100 cm"></div>
-          <div class="form-group"><label>Muslo (derecho | izquierdo)</label><div style="display:flex; gap:8px;"><input type="text" id="m_muslo_der" placeholder="Der. Ej: 58 cm"><input type="text" id="m_muslo_izq" placeholder="Izq."></div></div>
-          <div class="form-group"><label>Pantorrilla (derecho | izquierdo)</label><div style="display:flex; gap:8px;"><input type="text" id="m_pant_der" placeholder="Der. Ej: 38 cm"><input type="text" id="m_pant_izq" placeholder="Izq."></div></div>
-          <div class="form-group"><label>Pecho</label><input type="text" id="m_pecho" placeholder="Ej: 95 cm"></div>
-          <div class="form-group"><label>Brazo (derecho | izquierdo)</label><div style="display:flex; gap:8px;"><input type="text" id="m_brazo_der" placeholder="Der. Ej: 32 cm"><input type="text" id="m_brazo_izq" placeholder="Izq."></div></div>
-          <div class="form-group"><label>Agua (litros por día)</label><input type="text" id="m_agua" placeholder="Ej: 2.5 L"></div>
-          <div class="form-group"><label>Descanso (horas de sueño)</label><input type="text" id="m_descanso" placeholder="Ej: 7 h"></div>
-          <div class="form-group"><label>Neat (actividad diaria)</label><select id="m_neat"><option value="">—</option><option value="Bajo">↘ Bajo</option><option value="Medio">⇒ Medio</option><option value="Alto">↗ Alto</option></select></div>
-          <div class="form-group"><label>Estrés</label><select id="m_estres"><option value="">—</option><option value="Bajo">↘ Bajo</option><option value="Medio">⇒ Medio</option><option value="Alto">↗ Alto</option></select></div>
-          <div class="form-group"><label>Kcal en reposo</label><input type="text" id="m_kcal" placeholder="Ej: 1293 kcal"></div>
-          <div class="form-group"><label>IMC</label><input type="text" id="m_imc" placeholder="Ej: 29.3"></div>
           <div class="form-group" id="m_ciclo_wrap" style="display:none;"><label>Momento del ciclo ese día</label><select id="m_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select></div>
           <div class="form-group" id="m_etapa_wrap" style="display:none;"><label>Etapa</label><select id="m_etapa" onchange="syncFemFields('m_')"><option value="">Sin marcar</option><option value="premeno">Premenopausia</option><option value="meno">Menopausia</option></select></div>
           <div class="form-group" style="grid-column:1/-1;"><label>Nota de esta medición</label><input type="text" id="m_nota" placeholder="Ej: Toma de datos efectuada por el entrenador Kenneth"></div>
@@ -1964,6 +1944,50 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { k: 'm_imc',       label: 'IMC',                   short: 'IMC',       unit: '' }
     ];
     var MEASURE_PAIRS = [['m_muslo_der', 'm_muslo_izq', 'Muslo'], ['m_pant_der', 'm_pant_izq', 'Pantorrilla'], ['m_brazo_der', 'm_brazo_izq', 'Brazo']];   // un solo espacio con dos celdas (derecha | izquierda)
+    var MEASURE_BUILDER_META = {
+      m_peso_kg:   { lbl: 'Peso Corporal (KG)',        ph: 'Ej: 78.5 kg' },
+      m_grasa:     { lbl: '% Grasa Corporal',          ph: 'Ej: 15%' },
+      m_musculo:   { lbl: '% Masa Muscular',           ph: 'Ej: 41%' },
+      m_visceral:  { lbl: 'Índice Visceral',           ph: 'Ej: Nivel 4' },
+      m_edad_meta: { lbl: 'Edad Metabólica',           ph: 'Ej: 24 años' },
+      m_espalda:   { ph: 'Ej: 110 cm' },
+      m_cintura1:  { lbl: 'Cintura 1 (Estrecha)',      ph: 'Ej: 84 cm' },
+      m_cintura2:  { lbl: 'Cintura 2 (Ombligo)',       ph: 'Ej: 81 cm' },
+      m_cadera:    { ph: 'Ej: 100 cm' },
+      m_muslo_der: { ph: 'Der. Ej: 58 cm' },
+      m_pant_der:  { ph: 'Der. Ej: 38 cm' },
+      m_pecho:     { ph: 'Ej: 95 cm' },
+      m_brazo_der: { ph: 'Der. Ej: 32 cm' },
+      m_agua:      { lbl: 'Agua (litros por día)',     ph: 'Ej: 2.5 L' },
+      m_descanso:  { lbl: 'Descanso (horas de sueño)', ph: 'Ej: 7 h' },
+      m_kcal:      { ph: 'Ej: 1293 kcal' },
+      m_imc:       { ph: 'Ej: 29.3' }
+    };
+    (function initTabAthleteMeasures() {
+      var anchor = document.getElementById('m_ciclo_wrap');
+      if (!anchor || document.getElementById('m_peso_kg')) return;
+      var pairIn = {}, h = '';
+      MEASURE_PAIRS.forEach(function(p) { pairIn[p[0]] = p; pairIn[p[1]] = 'skip'; });
+      MEASURE_FIELDS.forEach(function(f) {
+        if (f.k === 'm_edad_meta') {
+          h += '<div class="form-group"><label>Edad (años cumplidos)</label><input type="text" id="m_edad" placeholder="Ej: 32 años" oninput="syncFemFields(\'m_\')" onchange="syncFemFields(\'m_\')"></div>';
+        }
+        var pr = pairIn[f.k];
+        if (pr === 'skip') return;
+        var meta = MEASURE_BUILDER_META[f.k] || {};
+        if (pr) {
+          h += '<div class="form-group"><label>' + pr[2] + ' (derecho | izquierdo)</label><div style="display:flex; gap:8px;"><input type="text" id="' + pr[0] + '" placeholder="' + (meta.ph || 'Der.') + '"><input type="text" id="' + pr[1] + '" placeholder="Izq."></div></div>';
+          return;
+        }
+        var lbl = meta.lbl || f.label;
+        if (f.unit === 'nivel') {
+          h += '<div class="form-group"><label>' + lbl + '</label><select id="' + f.k + '"><option value="">—</option><option value="Bajo">↘ Bajo</option><option value="Medio">⇒ Medio</option><option value="Alto">↗ Alto</option></select></div>';
+        } else {
+          h += '<div class="form-group"><label>' + lbl + '</label><input type="text" id="' + f.k + '"' + (meta.ph ? ' placeholder="' + meta.ph + '"' : '') + '></div>';
+        }
+      });
+      anchor.insertAdjacentHTML('beforebegin', h);
+    })();
     var NIVEL_TXT = { 1: 'Bajo', 2: 'Medio', 3: 'Alto' }, NIVEL_ARW = { 1: '↘', 2: '⇒', 3: '↗' };
     var CICLO_LABELS = { pre: 'Premenstrual', per: 'En el periodo', post: 'Post periodo' };
     var ETAPA_LABELS = { premeno: 'Premenopausia', meno: 'Menopausia' };
@@ -2307,7 +2331,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       bad.slice(0, 2).forEach(function(x) { work.push('Retomar el avance en ' + x.f.label.toLowerCase().replace(/ \(.*\)/, '') + ': con constancia en el plan y la alimentación vuelve a ir hacia la meta.'); });
       if (att != null && att < 2) work.push('Sumar un día más de entrenamiento por semana (hoy va en promedio ' + infFmt(Math.round(att * 10) / 10) + ').');
       if (nuc && nuc.kcal < 7) work.push('Anotar las calorías cada día en la app: así ajustamos mejor tu plan.');
-      if (nuc === null && !(FICHA_NUC[normName(nm)] && FICHA_NUC[normName(nm)].map)) { /* sin datos de nutrición: no se afirma nada */ }
       if (!work.length) work.push(goal === 'ganar' ? 'Mantener la proteína y progresar las cargas semana a semana.' : (goal === 'perder' ? 'Mantener el déficit suave, la proteína y los pasos diarios.' : 'Mantener el ritmo actual y progresar poco a poco en tus cargas.'));
       work.slice(0, 2).forEach(function(w) { L.push('• ' + w); });
       return L.join('\n');
@@ -2334,11 +2357,26 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" onclick="infClose()" style="display:block; width:100%; margin-top:8px; background:#1c1c1c; color:#fff; border:1px solid #444; border-radius:10px; padding:11px; font-weight:800; cursor:pointer;">Cerrar</button></div>';
       m.classList.add('active');
       syncReportZoom();
-      document.getElementById('inf_copy').onclick = function() { try { navigator.clipboard.writeText(txt); showToastTop('Informe copiado.'); } catch (e) { showToastTop('No se pudo copiar.'); } };
+      document.getElementById('inf_copy').onclick = function() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function() { showToastTop('Informe copiado.'); }, function() { try { legacyCopy(txt); showToastTop('Informe copiado.'); } catch (e2) { showToastTop('No se pudo copiar.'); } });
+            return;
+          }
+          legacyCopy(txt); showToastTop('Informe copiado.');
+        } catch (e) { showToastTop('No se pudo copiar.'); }
+      };
     }
     function infClose() { var m = document.getElementById('inf_modal'); if (m) m.classList.remove('active'); syncReportZoom(); }
-    function infGenerate(d) {   // genera, guarda en la ficha y muestra
+    async function infGenerate(d) {   // genera, guarda en la ficha y muestra
       try {
+        var fc0 = FICHA.c || '', fn0 = FICHA.name || '';
+        var nm = ((document.getElementById('clientName') || {}).value || FICHA.name || '').trim();
+        if (nm && !nucFichaMap(nm)) {
+          try { await Promise.race([nucFichaLoad(nm), new Promise(function(r) { setTimeout(r, 6000); })]); } catch (eN) {}
+          var nmNow = ((document.getElementById('clientName') || {}).value || FICHA.name || '').trim();
+          if ((FICHA.c || '') !== fc0 || (FICHA.name || '') !== fn0 || nmNow !== nm) return;
+        }
         var txt = infBuild(d); if (!txt) return;
         FICHA.texts = FICHA.texts || {}; FICHA.texts[d] = Object.assign({}, FICHA.texts[d] || {}, { inf: txt });
         fichaTouch(); infShow(d, txt);
@@ -2511,19 +2549,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function nucFichaLoad(nm) {
       try {
-        var k = normName(nm); if (!k) return;
-        var c = FICHA_NUC[k]; if (c && (c.loading || (c.at && Date.now() - c.at < 120000))) return;
+        var k = normName(nm); if (!k) return Promise.resolve();
+        var c = FICHA_NUC[k];
+        if (c && c.loading && c.p) return c.p;
+        if (c && c.at && Date.now() - c.at < 120000) return Promise.resolve();
         var ids = []; (clientRows || []).forEach(function(r) { if (r && r.id && normName(r.atleta) === k && ids.indexOf(r.id) < 0) ids.push(r.id); });
-        if (!ids.length) { FICHA_NUC[k] = { err: 'No encontré una rutina de este cliente. Abre «Mis clientes» una vez para cargar la lista y vuelve aquí.', at: Date.now() }; nucPaintFicha(); return; }
-        FICHA_NUC[k] = { loading: true, map: (c && c.map) || null };
-        Promise.all(ids.slice(0, 3).map(function(id) { return fetchJson(SHARE_SCRIPT_URL + '?a=historial&id=' + encodeURIComponent(id), { redirect: 'follow' }, 25000).catch(function() { return null; }); })).then(function(res) {
+        if (!ids.length) { FICHA_NUC[k] = { err: 'No encontré una rutina de este cliente. Abre «Mis clientes» una vez para cargar la lista y vuelve aquí.', at: Date.now() }; nucPaintFicha(); return Promise.resolve(); }
+        var p = Promise.all(ids.slice(0, 3).map(function(id) { return fetchJson(SHARE_SCRIPT_URL + '?a=historial&id=' + encodeURIComponent(id), { redirect: 'follow' }, 25000).catch(function() { return null; }); })).then(function(res) {
           var best = {}, any = false;
           res.forEach(function(j) { if (!j || !j.ok || !Array.isArray(j.sesiones)) return; any = true; j.sesiones.forEach(function(x) { if (x && x.g && isMetaSess(x) && x.d && (!best[x.d] || String(x.t) > String(best[x.d].t))) best[x.d] = x; }); });
           var map = {}; Object.keys(best).forEach(function(d) { map[d] = best[d].g; });
           FICHA_NUC[k] = any ? { map: map, at: Date.now() } : { err: 'No se pudo traer lo que anotó el cliente. Revisa la conexión.', at: Date.now() - 100000 };
           nucPaintFicha();
         });
-      } catch (e) {}
+        FICHA_NUC[k] = { loading: true, map: (c && c.map) || null, p: p };
+        return p;
+      } catch (e) { return Promise.resolve(); }
     }
     function renderMeasureLog() { try { renderMeasureLog0(); } finally { try { cliViewPaint(); } catch (e) {} } }
     function renderMeasureLog0() {
@@ -3281,18 +3322,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       showToastTop('✏️ Nombre cambiado a «' + r.name + '».');
     }
 
+    function downloadBlobFile(filename, content, type) {
+      var blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+    }
+
     // Descarga toda la biblioteca como un .json — para pasarla a otro coach/dispositivo,
     // o como respaldo fuera del navegador.
     async function downloadVideoLibrary() {
       var lib = getVideoLibrary();
       var count = Object.keys(lib).length;
       if (count === 0) { await appAlert('Todavía no hay videos guardados para exportar.'); return; }
-      var blob = new Blob([JSON.stringify(lib, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = 'biblioteca_videos_benessere_' + todayIso() + '.json';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+      downloadBlobFile('biblioteca_videos_benessere_' + todayIso() + '.json', JSON.stringify(lib, null, 2), 'application/json');
     }
 
     // Combina un archivo .json de biblioteca con la del dispositivo actual: nunca borra lo
@@ -5802,12 +5847,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var state = getBuilderState();
       var clientPart = (document.getElementById('clientName').value.trim() || 'rutina').replace(/[^A-Za-z0-9_-]+/g, '_');
       var fname = 'borrador_' + clientPart + '_' + todayIso() + '.json';
-      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = fname;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+      downloadBlobFile(fname, JSON.stringify(state, null, 2), 'application/json');
       setDraftStatus('✅ Archivo descargado: ' + fname);
     }
 
@@ -6540,7 +6580,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (h && h.ok && Array.isArray(h.sesiones)) h.sesiones.forEach(function(x) { if (x && isMetaSess(x) && Array.isArray(x.md) && (!best || x.t > best.t)) best = x; });
         var own = best ? normalizeMeasureLog(best.md) : [];
         var txt = buildExportTextFromState(state, own);
-        var nMeas = normalizeMeasureLog(state.measureLog).length + own.filter(function(e) { return indexOfDate(normalizeMeasureLog(state.measureLog), e.d) < 0; }).length;
+        var baseLog = normalizeMeasureLog(state.measureLog);
+        var nMeas = baseLog.length + own.filter(function(e) { return indexOfDate(baseLog, e.d) < 0; }).length;
         var info = name + ': ' + expStatsText(state.routineDays, nMeas) + 'Es lo último guardado de este cliente (cambios del coach incluidos) en el formato de "📥 Importar texto o enlace". Las medidas de las que anotó el propio cliente vienen marcadas con «Origen».' + (ownFail ? ' ⚠️ No pude traer las medidas que anotó el cliente (sin conexión con la hoja): vuelve a intentarlo si las necesitas.' : '') + (state.off ? ' Este cliente está desconectado.' : '') + waitInfo;
         if (st) st.innerText = '';
         showExportModal(txt, info, name, id);
@@ -6564,19 +6605,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var ta = document.getElementById('exportTextArea');
       var clientPart = (exportTextName || document.getElementById('clientName').value.trim() || 'rutina').replace(/[^A-Za-z0-9_-]+/g, '_');
       var fname = 'rutina_' + clientPart + '_' + todayIso() + '.txt';
-      var blob = new Blob([ta.value], { type: 'text/plain;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = fname;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+      downloadBlobFile(fname, ta.value, 'text/plain;charset=utf-8');
     }
 
     // ================= ENLACE ULTRA-COMPACTO =================
     function extractYtId(url) {
       if (!url) return '';
-      var m = url.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=)([^#\&\?]*)/);
-      return (m && m[1].length === 11) ? m[1] : url.trim();
+      var m = String(url).match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?(?:[^#&\s]*&)?v=)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : String(url).trim();
     }
 
     function expandYtUrl(id) {
@@ -7188,7 +7224,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Mensaje cuando la rutina nueva quedó en espera: el cliente ya tiene su enlace de siempre
     function buildWaTextPending(state, link) {
       return '¡Hola ' + state.clientName + '! 💪 Te saluda ' + displayCoach(state.coachName) + ' de Benessere Gym.\n\n' +
-        'Ya está cargada tu nueva rutina y iniciará el ' + fechaLargaEs(state.startDate) + '. 🗓️\n' +
+        'Ya está cargada tu nueva rutina e iniciará el ' + fechaLargaEs(state.startDate) + '. 🗓️\n' +
         'Hasta ese día sigue con la que tienes. Es el mismo enlace de siempre (no hay que hacer nada más):\n' +
         '🔗 ' + link + '\n\n' +
         '¡Juntos somos más fuertes! 🔥';
@@ -7638,7 +7674,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       });
 
       calculateWeek(state.startDate, state.durationWeeks);
-      setTimeout(function() { try { remindCheck(state); } catch (e) {} }, 1200);
+      setTimeout(function() { try { remCheck(state); } catch (e) {} }, 1200);
       pushRefreshSoon();
       loadTracker();
       autoPrefillAll();
@@ -7773,7 +7809,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       }
       if (msgs.length) showToastTop(msgs.join('  '));
     }
-    function remindCheck(state) { remCheck(state); }
     function remPesoModal(k) {
       if (document.getElementById('rem_peso')) return;
       var d = document.createElement('div'); d.id = 'rem_peso';
@@ -11446,7 +11481,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       return rows;
     }
     function attReadCsv(text) {
-      var lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(function(l) { return l.trim(); });
+      var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function(l) { return l.trim(); });
       var head = lines.slice(0, 8).join('\n'), cnt = function(c) { return head.split(c).length; }, sep = (cnt(';') > cnt(',') && cnt(';') >= cnt('\t')) ? ';' : (cnt('\t') > cnt(',') ? '\t' : ',');
       return lines.map(function(l) {
         var out = [], cur = '', q = false;
@@ -12384,7 +12419,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var k = o.k, st = o.st, kd = o.kd, c = REC.contacts[k] || {}, ref = (REC.meta.to || todayIso()), col = kd.base === 'out' || kd.base === 'gone' ? '#a33' : (kd.base === 'low' ? '#8a6d1a' : (kd.base === 'mid' ? '#2b6cb0' : '#1f6b3b'));
       var sent = REC.sent[k], sentTxt = '';
       if (sent) { var sdt = isoOfDate(new Date(sent.f)), sc = REC_COLORS[sent.tipo] || '#9aa4b2'; sentTxt = ' · <span style="color:' + sc + '; font-weight:800;">● ✉ ' + fmtDateShort(sdt) + '</span> <span style="color:var(--muted);">(' + (REC_TIPOS[sent.tipo] ? REC_TIPOS[sent.tipo].replace(/^\S+\s/, '') : 'mensaje') + ')</span>'; }
-      var info = st.ago < 0 ? 'Sin entradas en el reporte' : (st.ago < 0 || st.ago >= 7 ? '<b>' + st.ago + ' días</b> sin venir' : (st.ago === 0 ? 'Vino hoy' : 'Última vez: hace ' + st.ago + ' d')) + ((o.p.d.length || st.month) ? ' · mes: <b>' + st.month + '</b>' : '') + (kd.denied ? ' · <b style="color:#ff8a8a;">🚫 acceso denegado ' + fmtDateShort(kd.lastX) + '</b>' : '');
+      var info = st.ago < 0 ? 'Sin entradas en el reporte' : (st.ago >= 7 ? '<b>' + st.ago + ' días</b> sin venir' : (st.ago === 0 ? 'Vino hoy' : 'Última vez: hace ' + st.ago + ' d')) + ((o.p.d.length || st.month) ? ' · mes: <b>' + st.month + '</b>' : '') + (kd.denied ? ' · <b style="color:#ff8a8a;">🚫 acceso denegado ' + fmtDateShort(kd.lastX) + '</b>' : '');
       var bday = kd.bd === 0 ? ' · <b style="color:#ff8fd1;">🎂 HOY</b>' : (kd.bd <= 7 ? ' · 🎂 en ' + kd.bd + ' d' : '');
       var h = '<div style="background:var(--card); border:1px solid var(--border); border-left:4px solid ' + col + '; border-radius:10px; padding:9px 10px; margin-bottom:6px;">' +
         '<div style="display:flex; gap:8px; align-items:flex-start;"><input type="checkbox" ' + (REC.checked[k] ? 'checked ' : '') + 'onchange="recCheck(' + i + ',this.checked)" style="width:20px; height:20px; margin-top:2px; flex-shrink:0;"><div onclick="recToggle(' + i + ')" style="cursor:pointer; flex:1; min-width:0;"><div style="display:flex; justify-content:space-between; gap:8px;"><div style="font-weight:800; color:#fff; font-size:0.88rem;">' + escHtml(o.p.n) + (recNuevosSet()[k] ? ' <span style="background:#06d6a0; color:#000; border-radius:999px; padding:1px 7px; font-size:0.62rem; font-weight:900; vertical-align:middle;">🆕 NUEVO</span>' : '') + '</div><div style="font-size:0.8rem;">' + (cleanPhone(c.t).length >= 10 ? '📞' : '📵') + (REC.open === k ? ' ▴' : ' ▾') + '</div></div>' +
@@ -12395,7 +12430,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         h += '<div style="display:flex; gap:6px; margin-top:8px;"><div style="flex:1;"><div style="font-size:0.66rem; color:var(--muted);">Teléfono</div><input type="tel" value="' + escHtml(c.t || '') + '" placeholder="8888 1234" onchange="recSetContact(' + jsArg(k) + ',\'t\',this.value)" style="width:100%; box-sizing:border-box; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px; font-size:0.82rem;"></div>' +
           '<div style="flex:1;"><div style="font-size:0.66rem; color:var(--muted);">Cumpleaños (día/mes)</div><input type="text" value="' + escHtml(recMD(c.b)) + '" placeholder="15/03" onchange="recSetContact(' + jsArg(k) + ',\'b\',this.value)" style="width:100%; box-sizing:border-box; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px; font-size:0.82rem;"></div></div>' +
           '<div style="font-size:0.66rem; color:var(--muted); margin:8px 0 4px;">Tipo de mensaje</div><div style="display:flex; flex-wrap:wrap; gap:5px;">' +
-          Object.keys(REC_TIPOS).map(function(t) { return '<label style="display:flex; gap:4px; align-items:center; font-size:0.72rem; border:1px solid ' + (tipo === t ? 'var(--primary)' : '#444') + '; border-radius:999px; padding:5px 9px; cursor:pointer; color:' + (tipo === t ? 'var(--primary)' : '#ccc') + ';"><input type="checkbox" ' + (tipo === t ? 'checked ' : '') + 'onchange="recSelectType(' + i + ',\'' + t + '\')" style="margin:0;"> ' + REC_TIPOS[t] + '</label>'; }).join('') + '</div>';
+          Object.keys(REC_TIPOS).map(function(t) { return '<label style="display:flex; gap:4px; align-items:center; font-size:0.72rem; border:1px solid ' + (tipo === t ? 'var(--primary)' : '#444') + '; border-radius:999px; padding:5px 9px; cursor:pointer; color:' + (tipo === t ? 'var(--primary)' : '#ccc') + ';"><input type="radio" name="rec_tipo_' + i + '" ' + (tipo === t ? 'checked ' : '') + 'onchange="recSelectType(' + i + ',\'' + t + '\')" style="margin:0;"> ' + REC_TIPOS[t] + '</label>'; }).join('') + '</div>';
         if (tps.length > 1) h += '<select onchange="recSelectTpl(' + i + ',this.value)" style="width:100%; margin-top:6px; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px; font-size:0.78rem;">' + tps.map(function(t) { return '<option value="' + escHtml(t.id) + '"' + (tpl && t.id === tpl.id ? ' selected' : '') + '>' + escHtml(t.titulo || 'Mensaje') + '</option>'; }).join('') + '</select>';
         if (!tps.length) h += '<div style="font-size:0.72rem; color:#ffd166; margin-top:6px;">No hay mensajes de este tipo. Crea uno en «✏️ Mis mensajes».</div>';
         h += '<textarea id="rec_ta" oninput="REC.msgs[' + jsArg(k) + ']=this.value" rows="5" style="width:100%; box-sizing:border-box; margin-top:6px; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:0.8rem; font-family:inherit;">' + escHtml(txt) + '</textarea>' +
@@ -15373,16 +15408,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Abre la rutina del cliente y directamente el editor del ejercicio cuyo video falló
     function vrepOpenFix(i) {
       var r = VREP_INBOX[i], id = r && (r.id || r.rid); if (!id) return;
-      var tries = 0;
       if (!COACH) { showToastTop('Entra primero a "Mis clientes" con tu PIN.'); return; }
       // Abre YouTube ya buscado con el nombre del ejercicio (en el mismo toque, para que el navegador no lo bloquee) mientras se abre la ventana para cambiar el link
       try { var ytNm = String(r.ej || '').trim(); window.open(ytNm ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytNm + ' ejercicio') : 'https://www.youtube.com/', '_blank', 'noopener'); } catch (e) {}
-      openClientRoutine(id);
-      var iv = setInterval(function() {
-        tries++;
-        if (athleteRoutineId === id && isCoachView() && athleteActiveState) { clearInterval(iv); vrepEditFound(r); }
-        else if (tries > 60) { clearInterval(iv); showToastTop('No se pudo abrir esa rutina. Revisa la conexión e inténtalo otra vez.'); }
-      }, 500);
+      openClientRoutine(id).then(function(ok) {
+        if (ok && athleteRoutineId === id && isCoachView() && athleteActiveState) vrepEditFound(r);
+        else showToastTop('No se pudo abrir esa rutina. Revisa la conexión e inténtalo otra vez.');
+      });
     }
     var EDX_FROM_REP = false, EDX_REP = null;
     // Cuando arreglas un video desde un aviso, los avisos de OTROS clientes con ese mismo link también se arreglan:
@@ -16349,82 +16381,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (!(await appConfirm('🗑 Borrar a ' + name + ' de la lista\n\nSe borran sus ' + ids.length + ' enlace' + (ids.length > 1 ? 's' : '') + ' de la hoja. Los links que ya le enviaste dejan de funcionar y no se puede deshacer. Su ficha no se toca.\n\n¿Borrar?'))) return;
       clientBatch(ids, function(id) { return { a: 'rutina_borrar', pin: COACH.pin, id: id }; }, 'Enlaces de ' + name + ' borrados');
     }
-    // «🧭 Habilitar recorrido»: activa (o reinicia) las ventanitas explicativas de un cliente que ya tenía la app. Se marca en todas sus rutinas.
-    var tourBusy = false;
-    async function coachHabilitarRecorrido(name) {
-      if (!COACH || tourBusy) return;
-      var k = normName(name), ids = [];
-      clientRows.forEach(function(r) { if (normName(r.atleta) === k && r.id && ids.indexOf(r.id) < 0) ids.push(r.id); });
-      if (!ids.length) { showToastTop('No encontré rutinas de ' + name + '.'); return; }
-      if (!(await appConfirm('🧭 Habilitar recorrido a ' + name + '\n\nLa próxima vez que abra la app le saldrán ventanitas cortas que explican para qué sirve cada botón (en los bloques, el temporizador y las marcas). Cada una tiene su «No mostrar más».\n\nSi ya las había visto, volverán a salir.\n\n¿Habilitar?'))) return;
-      tourBusy = true;
-      var gen = tourNewGen(), i = 0, failed = 0, st = document.getElementById('cl_status');
+    // Recorre uno por uno los enlaces del cliente, lee cada payload, aplica transform(rawPayload) y guarda si devuelve un payload nuevo
+    function clientRoutineBatch(ids, label, transform, onDone) {
+      var i = 0, failed = 0, changed = 0, st = document.getElementById('cl_status');
       function next() {
-        if (i >= ids.length) {
-          tourBusy = false;
-          var s2 = document.getElementById('cl_status');
-          if (failed) { if (s2) s2.innerText = '⚠️ No se pudo habilitar del todo a ' + name + ' (' + failed + ' de ' + ids.length + ' con error). Inténtalo de nuevo.'; }
-          else { if (s2) s2.innerText = ''; showToastTop('🧭 Recorrido habilitado para ' + name + '.'); }
-          return;
-        }
+        if (i >= ids.length) { onDone(failed, changed); return; }
         var id = ids[i++];
-        if (st) st.innerText = '⏳ Habilitando recorrido a ' + name + '… (' + i + '/' + ids.length + ')';
+        if (st) st.innerText = '⏳ ' + label + '… (' + i + '/' + ids.length + ')';
         fetchRoutine(id).then(function(j) {
           if (!j || !j.ok || !j.p) throw new Error('lectura');
-          var isOff = j.p.indexOf(OFF_PREFIX) === 0, stt = decodePayload('q', j.p);
-          if (!stt) throw new Error('lectura');
-          var n0 = (stt.routineDays || []).length;
-          stt.configFeatures = stt.configFeatures || {}; stt.configFeatures.tour = gen;
-          var np = encodePayload(buildUltraCompactState(stt)), chk = decodePayload('q', np);
-          if (!chk || chk.clientName !== stt.clientName || chk.startDate !== stt.startDate || (chk.routineDays || []).length !== n0 || !chk.configFeatures || chk.configFeatures.tour !== gen) throw new Error('verificacion');
-          if (isOff) np = OFF_PREFIX + np;
-          return postJson({ a: 'actualizar', id: id, p: np, pin: COACH.pin }).then(function(r) {
-            if (!r || !r.ok) throw new Error((r && r.error) || 'guardado');
-            coachCacheSet(id, np);
-          });
-        }).catch(function() { failed++; }).then(next);
-      }
-      next();
-    }
-    var coachOffBusy = false;
-    async function coachToggleClientOff(name) {
-      if (!COACH || coachOffBusy) return;
-      var k = normName(name), ids = [];
-      clientRows.forEach(function(r) { if (normName(r.atleta) === k && r.id && ids.indexOf(r.id) < 0) ids.push(r.id); });
-      if (!ids.length) { showToastTop('No encontré rutinas de ' + name + '.'); return; }
-      var wantOff = !coachOffGet()[k];
-      var ask = wantOff
-        ? '🔌 Desconectar a ' + name + '\n\nYa no verá la rutina interactiva ni recibirá actualizaciones del constructor; al abrir la app verá un mensaje de despedida cariñoso con tu WhatsApp.\n\nDesaparece de los avisos, pesajes, asistencia, «Esta semana» y demás listas (queda en «🔌 Desconectados», al final de Mis clientes).\n\nNo se borra nada: su rutina, sus marcas y su historial quedan guardados y puedes reconectarlo cuando regrese.\n\n¿Desconectar?'
-        : '🔗 Reconectar a ' + name + '\n\nVolverá a ver su rutina y a recibir las actualizaciones.\n\n¿Reconectar?';
-      if (!(await appConfirm(ask))) return;
-      coachOffBusy = true;
-      var st = document.getElementById('cl_status'), done = 0, changed = 0, failed = 0, i = 0;
-      function next() {
-        if (i >= ids.length) {
-          coachOffBusy = false;
-          if (!failed) {
-            coachOffSet(k, wantOff);
-            if (wantOff) {   // sus avisos pendientes salen de todas las bandejas (en la hoja también, para que no vuelvan)
-              var pinO = COACH && COACH.pin, keepR = [];
-              (VREP_INBOX || []).forEach(function(r) { if (normName(r.cli) === k) { if (pinO) postJson({ a: 'reporte_ok', pin: pinO, t: r.t }).catch(function() {}); vrepResolvedAdd(r.t); } else keepR.push(r); });
-              VREP_INBOX = keepR;
-              try { var oa = alertsLoad(); oa.list = (oa.list || []).filter(function(a) { return normName(a.name) !== k; }); alertsSave(oa); } catch (eA) {}
-              try { vrepBadge(); vrepInboxRender(); } catch (eB) {}
-            } else { try { alertsScan(true); } catch (eC) {} }
-          }
-          renderClientList();
-          var s2 = document.getElementById('cl_status');
-          if (failed) { if (s2) s2.innerText = '⚠️ No se pudo ' + (wantOff ? 'desconectar' : 'reconectar') + ' del todo a ' + name + ' (' + failed + ' de ' + ids.length + ' con error). Inténtalo de nuevo.'; }
-          else { showToastTop(wantOff ? '🔌 ' + name + ' desconectado.' : '🔗 ' + name + ' reconectado.'); }
-          return;
-        }
-        var id = ids[i++];
-        if (st) st.innerText = '⏳ ' + (wantOff ? 'Desconectando' : 'Reconectando') + ' a ' + name + '… (' + i + '/' + ids.length + ')';
-        fetchRoutine(id).then(function(j) {
-          if (!j || !j.ok || !j.p) throw new Error('lectura');
-          var isOff = j.p.indexOf(OFF_PREFIX) === 0;
-          if (isOff === wantOff) return null;   // ya estaba así
-          var np = wantOff ? (OFF_PREFIX + j.p) : j.p.slice(OFF_PREFIX.length);
+          var np = transform(j.p);
+          if (np == null) return null;
           return postJson({ a: 'actualizar', id: id, p: np, pin: COACH.pin }).then(function(r) {
             if (!r || !r.ok) throw new Error((r && r.error) || 'guardado');
             coachCacheSet(id, np); changed++;
@@ -16432,6 +16399,63 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         }).catch(function() { failed++; }).then(next);
       }
       next();
+    }
+    // «🧭 Habilitar recorrido»: activa (o reinicia) las ventanitas explicativas de un cliente que ya tenía la app. Se marca en todas sus rutinas.
+    var tourBusy = false;
+    async function coachHabilitarRecorrido(name) {
+      if (!COACH || tourBusy) return;
+      var ids = clientIdsOf(name);
+      if (!ids.length) { showToastTop('No encontré rutinas de ' + name + '.'); return; }
+      if (!(await appConfirm('🧭 Habilitar recorrido a ' + name + '\n\nLa próxima vez que abra la app le saldrán ventanitas cortas que explican para qué sirve cada botón (en los bloques, el temporizador y las marcas). Cada una tiene su «No mostrar más».\n\nSi ya las había visto, volverán a salir.\n\n¿Habilitar?'))) return;
+      tourBusy = true;
+      var gen = tourNewGen();
+      clientRoutineBatch(ids, 'Habilitando recorrido a ' + name, function(raw) {
+        var isOff = raw.indexOf(OFF_PREFIX) === 0, stt = decodePayload('q', raw);
+        if (!stt) throw new Error('lectura');
+        var n0 = (stt.routineDays || []).length;
+        stt.configFeatures = stt.configFeatures || {}; stt.configFeatures.tour = gen;
+        var np = encodePayload(buildUltraCompactState(stt)), chk = decodePayload('q', np);
+        if (!chk || chk.clientName !== stt.clientName || chk.startDate !== stt.startDate || (chk.routineDays || []).length !== n0 || !chk.configFeatures || chk.configFeatures.tour !== gen) throw new Error('verificacion');
+        return isOff ? (OFF_PREFIX + np) : np;
+      }, function(failed) {
+        tourBusy = false;
+        var s2 = document.getElementById('cl_status');
+        if (failed) { if (s2) s2.innerText = '⚠️ No se pudo habilitar del todo a ' + name + ' (' + failed + ' de ' + ids.length + ' con error). Inténtalo de nuevo.'; }
+        else { if (s2) s2.innerText = ''; showToastTop('🧭 Recorrido habilitado para ' + name + '.'); }
+      });
+    }
+    var coachOffBusy = false;
+    async function coachToggleClientOff(name) {
+      if (!COACH || coachOffBusy) return;
+      var k = normName(name), ids = clientIdsOf(name);
+      if (!ids.length) { showToastTop('No encontré rutinas de ' + name + '.'); return; }
+      var wantOff = !coachOffGet()[k];
+      var ask = wantOff
+        ? '🔌 Desconectar a ' + name + '\n\nYa no verá la rutina interactiva ni recibirá actualizaciones del constructor; al abrir la app verá un mensaje de despedida cariñoso con tu WhatsApp.\n\nDesaparece de los avisos, pesajes, asistencia, «Esta semana» y demás listas (queda en «🔌 Desconectados», al final de Mis clientes).\n\nNo se borra nada: su rutina, sus marcas y su historial quedan guardados y puedes reconectarlo cuando regrese.\n\n¿Desconectar?'
+        : '🔗 Reconectar a ' + name + '\n\nVolverá a ver su rutina y a recibir las actualizaciones.\n\n¿Reconectar?';
+      if (!(await appConfirm(ask))) return;
+      coachOffBusy = true;
+      clientRoutineBatch(ids, (wantOff ? 'Desconectando' : 'Reconectando') + ' a ' + name, function(raw) {
+        var isOff = raw.indexOf(OFF_PREFIX) === 0;
+        if (isOff === wantOff) return null;   // ya estaba así
+        return wantOff ? (OFF_PREFIX + raw) : raw.slice(OFF_PREFIX.length);
+      }, function(failed) {
+        coachOffBusy = false;
+        if (!failed) {
+          coachOffSet(k, wantOff);
+          if (wantOff) {   // sus avisos pendientes salen de todas las bandejas (en la hoja también, para que no vuelvan)
+            var pinO = COACH && COACH.pin, keepR = [];
+            (VREP_INBOX || []).forEach(function(r) { if (normName(r.cli) === k) { if (pinO) postJson({ a: 'reporte_ok', pin: pinO, t: r.t }).catch(function() {}); vrepResolvedAdd(r.t); } else keepR.push(r); });
+            VREP_INBOX = keepR;
+            try { var oa = alertsLoad(); oa.list = (oa.list || []).filter(function(a) { return normName(a.name) !== k; }); alertsSave(oa); } catch (eA) {}
+            try { vrepBadge(); vrepInboxRender(); } catch (eB) {}
+          } else { try { alertsScan(true); } catch (eC) {} }
+        }
+        renderClientList();
+        var s2 = document.getElementById('cl_status');
+        if (failed) { if (s2) s2.innerText = '⚠️ No se pudo ' + (wantOff ? 'desconectar' : 'reconectar') + ' del todo a ' + name + ' (' + failed + ' de ' + ids.length + ' con error). Inténtalo de nuevo.'; }
+        else { showToastTop(wantOff ? '🔌 ' + name + ' desconectado.' : '🔗 ' + name + ' reconectado.'); }
+      });
     }
 
     // Abre la rutina de un cliente en modo entrenamiento (con las marcas separadas y el PIN del coach)
@@ -17051,7 +17075,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         // Todo lo personal queda en blanco
         ['clientName', 'clientPhone', 'coachMsgTitle', 'coachMsgBody'].forEach(function(k) { var el = document.getElementById(k); if (el) el.value = ''; });
         var sd = document.getElementById('startDate'); if (sd) sd.value = todayIso();
-        Object.keys(getBuilderState().measures).forEach(function(k) { var el = document.getElementById(k); if (el) el.value = ''; });
+        ['m_objetivo', 'm_estatura', 'm_edad'].concat(MEASURE_FIELDS.map(function(f) { return f.k; })).forEach(function(k) { var el = document.getElementById(k); if (el) el.value = ''; });
         measureLog = []; renderMeasureLog(); try { fichaClearForm(); } catch (e) {}
         var mf = document.getElementById('m_fecha'); if (mf) mf.value = todayIso();
         if (!keepNutri) {
@@ -17225,6 +17249,24 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
 
     // ----- Rutina en espera: menú del coach (cambiar la fecha de inicio o quitarla) -----
+    // Aplica una modificación sobre la rutina en espera partiendo siempre de lo último guardado en la hoja
+    function pendUpdateNext(id, mut, verifyFn) {
+      return fetchRoutine(id).then(function(j2) {
+        if (!j2 || !j2.ok || !j2.p) throw new Error('respuesta');
+        var sp = payloadSplit(j2.p); if (!sp) throw new Error('respuesta');
+        var arr = Array.isArray(sp.arr[PEND_IDX]) ? sp.arr[PEND_IDX].slice() : null;
+        if (!arr) throw new Error('sin-espera');
+        var np = payloadWithNext(j2.p, mut(arr)); if (!np) throw new Error('respuesta');
+        var chk = decodePayload('q', np), orig = decodePayload('q', j2.p);
+        if (!chk || !chk.routineDays || chk.routineDays.length !== ((orig && orig.routineDays) || []).length) throw new Error('verificacion');
+        if (verifyFn && !verifyFn(chk)) throw new Error('verificacion');
+        return postJson({ a: 'actualizar', id: id, p: np, pin: COACH.pin }).then(function(r) { return { r: r, np: np }; });
+      }).then(function(o) {
+        if (o.r && o.r.ok) { try { coachCacheSet(id, o.np); } catch (e1) {} return { ok: true, np: o.np }; }
+        if (o.r && o.r.error === 'pin') { COACH = null; try { localStorage.removeItem(COACH_PIN_KEY); } catch (e3) {} }
+        return { ok: false, error: o.r && o.r.error };
+      });
+    }
     // Cambiar la fecha de inicio de la rutina en espera de un cliente, desde donde sea (Editar, Visor): siempre parte de lo último de la hoja y solo toca esa fecha.
     // Sirve aunque la fecha ya haya pasado (en ese caso la app ya le mostraba la nueva; al poner una fecha futura vuelve a verse la actual hasta ese día).
     function pendChangeDateModal(id, onDone) {
@@ -17252,21 +17294,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           var d = document.getElementById('pend_chdate_in').value;
           if (!isIsoDate(d) || d <= todayIso()) { err('Elige una fecha desde mañana.'); return; }
           busy = true; err('Guardando…');
-          fetchRoutine(id).then(function(j2) {
-            if (!j2 || !j2.ok || !j2.p) throw new Error('respuesta');
-            var sp = payloadSplit(j2.p); if (!sp) throw new Error('respuesta');
-            var arr = Array.isArray(sp.arr[PEND_IDX]) ? sp.arr[PEND_IDX].slice() : null;
-            if (!arr) throw new Error('sin-espera');
-            arr[2] = d;
-            var np = payloadWithNext(j2.p, arr); if (!np) throw new Error('respuesta');
-            var chk = decodePayload('q', np);
-            if (!chk || !chk.next || chk.next.startDate !== d || !chk.routineDays || chk.routineDays.length !== (decodePayload('q', j2.p).routineDays || []).length) throw new Error('verificacion');
-            return postJson({ a: 'actualizar', id: id, p: np, pin: COACH.pin }).then(function(r) { return { r: r, np: np }; });
-          }).then(function(o) {
+          pendUpdateNext(id, function(arr) { arr[2] = d; return arr; }, function(chk) { return chk.next && chk.next.startDate === d; }).then(function(o) {
             busy = false;
-            if (o.r && o.r.ok) { try { coachCacheSet(id, o.np); } catch (e1) {} pendCloseOverlay('pend_chdate'); showToastTop('✅ La rutina nueva empieza el ' + fechaLargaEs(d) + '. Hasta entonces sigue con la actual.'); if (onDone) { try { onDone(o.np); } catch (e2) {} } return; }
-            if (o.r && o.r.error === 'pin') { COACH = null; try { localStorage.removeItem(COACH_PIN_KEY); } catch (e3) {} }
-            err('No se pudo guardar: ' + updateErrorText(o.r && o.r.error));
+            if (o.ok) { pendCloseOverlay('pend_chdate'); showToastTop('✅ La rutina nueva empieza el ' + fechaLargaEs(d) + '. Hasta entonces sigue con la actual.'); if (onDone) { try { onDone(o.np); } catch (e2) {} } return; }
+            err('No se pudo guardar: ' + updateErrorText(o.error));
           }).catch(function(e) { busy = false; err((e && e.message === 'sin-espera') ? 'Ya no hay una rutina en espera para este cliente.' : 'No se pudo guardar: ' + updateErrorText(e && e.message)); });
         };
       }).catch(function(e) { showToastTop('No se pudo abrir: ' + clientsErrorText(e && e.message)); });
@@ -17284,32 +17315,23 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" class="pend-btn pend-cancel" id="pend_coach_close">Cerrar</button>');
       var err = function(t) { var e = document.getElementById('pend_coach_err'); if (e) { e.style.color = '#ff8a80'; e.innerText = t || ''; } };
       var busy = false;
-      // Siempre se parte de lo último que hay en la hoja, y solo se cambia la rutina en espera
-      var apply = function(mut, okMsg) {
+      var apply = function(mut, okMsg, verifyFn) {
         if (busy) return; busy = true; err('Guardando…');
-        fetchRoutine(id).then(function(j) {
-          if (!j || !j.ok || !j.p) throw new Error('respuesta');
-          var sp = payloadSplit(j.p); if (!sp) throw new Error('respuesta');
-          var arr = Array.isArray(sp.arr[PEND_IDX]) ? sp.arr[PEND_IDX] : null;
-          if (!arr) throw new Error('sin-espera');
-          var np = payloadWithNext(j.p, mut(arr.slice()));
-          if (!np) throw new Error('respuesta');
-          return postJson({ a: 'actualizar', id: id, p: np, pin: COACH.pin }).then(function(r) { return { r: r, np: np }; });
-        }).then(function(o) {
+        pendUpdateNext(id, mut, verifyFn).then(function(o) {
           busy = false;
-          if (o.r && o.r.ok) { try { coachCacheSet(id, o.np); } catch (e) {} pendCloseOverlay('pend_coach'); coachApplyPayload(id, o.np); showToastTop(okMsg); return; }
-          err('No se pudo guardar: ' + updateErrorText(o.r && o.r.error));
+          if (o.ok) { pendCloseOverlay('pend_coach'); coachApplyPayload(id, o.np); showToastTop(okMsg); return; }
+          err('No se pudo guardar: ' + updateErrorText(o.error));
         }).catch(function(e) { busy = false; err((e && e.message === 'sin-espera') ? 'Ya no hay una rutina en espera para este cliente.' : 'No se pudo guardar: ' + updateErrorText(e && e.message)); });
       };
       document.getElementById('pend_coach_close').onclick = function() { pendCloseOverlay('pend_coach'); };
       document.getElementById('pend_coach_save').onclick = function() {
         var d = document.getElementById('pend_coach_date').value;
         if (!isIsoDate(d) || d <= today) { err('Elige una fecha desde mañana.'); return; }
-        apply(function(arr) { arr[2] = d; return arr; }, '✅ La rutina nueva ahora empieza el ' + fechaLargaEs(d) + '.');
+        apply(function(arr) { arr[2] = d; return arr; }, '✅ La rutina nueva ahora empieza el ' + fechaLargaEs(d) + '.', function(chk) { return chk.next && chk.next.startDate === d; });
       };
       document.getElementById('pend_coach_del').onclick = async function() {
         if (!(await appConfirm('¿Quitar la rutina en espera de ' + (st.clientName || 'este cliente') + '? Seguirá solo con la actual.'))) return;
-        apply(function() { return null; }, '🗑️ Se quitó la rutina en espera.');
+        apply(function() { return null; }, '🗑️ Se quitó la rutina en espera.', function(chk) { return !chk.next; });
       };
     }
 
