@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-08-n';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-12-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1731,6 +1731,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         </div>
         <button class="btn-action-primary" style="margin-bottom:8px;" onclick="congratsExit()">✅ Cerrar y salir</button>
         <button type="button" class="gm-back" style="margin-top:0;" onclick="congratsAccept()">🏠 Quedarme en el inicio</button>
+      </div>
+    </div>
+
+    <div id="ath_modal_audio" class="modal-overlay">
+      <div class="modal-inner" style="text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:8px;">
+          <h3 style="font-size:1rem; color:var(--primary); margin:0;">🔊 Avisos del temporizador</h3>
+          <button type="button" onclick="closeModal('ath_modal_audio')" style="background:transparent; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+        </div>
+        <div id="ath_audio_box"></div>
+        <button type="button" class="btn-action-primary" style="margin-top:12px;" onclick="closeModal('ath_modal_audio')">Listo</button>
       </div>
     </div>
   </div>
@@ -7483,6 +7494,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (isCoachView()) capsuleHtml += capCard('#b388ff', '🔒', 'Notas internas', 'Solo lo ven los coaches', 'tcNotasOpen()');
         else capsuleHtml += capCard('#06d6a0', '🔔', 'Notificaciones', pushCardSub(), 'pushOpen()').replace('capsule-btn cap-card', 'capsule-btn cap-card cap-push');
       }
+      if (!isCoachView()) capsuleHtml += capCard('#ffb703', '🔊', 'Avisos del temporizador', tmrAlertCardSub(), 'tmrAlertOpen()').replace('capsule-btn cap-card', 'capsule-btn cap-card cap-audio');
       document.getElementById('ath_capsuleGroup').innerHTML = capsuleHtml;
       wkSuggestPaint();
       if (usoCli === 'c' && !isCoachView()) setTimeout(function() { openClasesTab(true); }, 400);   // solo clases: entra directo a la portada de clases
@@ -8362,6 +8374,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { id: '2026-12-08-boton-iniciar', title: '▶ Botón «Iniciar» más grande y redondo', text: 'Al abrir un bloque, el botón «▶ INICIAR» de la franja de arriba ahora es redondo y más grande, para tocarlo con más comodidad.' },
       { id: '2026-12-08-medidas-ciclo', title: '📅 Ciclo en tus mediciones', text: 'En fichas de mujeres, al registrar una medición en «Datos y asistencia» ahora puedes marcar opcionalmente el momento del ciclo ese día (y la etapa a partir de los 40 años). Queda como etiqueta en el historial de mediciones.' },
       { id: '2026-11-30-animaciones-clases', title: '🎞 Animaciones también en las clases', text: 'Si entras a «Clases» desde tu rutina, el temporizador de la clase muestra la animación del ejercicio junto al nombre. Tócala para verla en grande. El video sigue igual, más abajo.' },
+      { id: '2026-12-12-audio', title: '🔊 Elige cómo te avisa el temporizador', text: 'Ahora puedes escoger tu «Modo de avisos» desde el inicio («Avisos del temporizador») o dentro de «⚙️ Más» en el temporizador: Voz (anuncia ejercicios, reps/tiempo e inicio), Pitidos (bips cortos que cuidan tu música en iPhone), Guiado (voz pausada y clara) o Silencio / solo vibración. Incluye botón «Probar sonido».' },
       { id: '2026-11-30-datos-ranking', title: '📏 Todo tu avance en un solo lugar', text: 'El «Ranking del mes» ahora está dentro de «Datos y asistencia», debajo del calendario. En el calendario, cada día que entrenaste sale marcado.' },
       { id: '2026-11-29-ranking', title: '🏆 Ranking con los socios del gym', text: 'En «Ranking del mes» ahora aparecen los socios del gym que han venido en el último mes, con su nombre y la inicial del apellido.' },
       { id: '2026-11-29-avisos', title: '🔔 Notificaciones en tu celular', text: 'En el inicio toca «Notificaciones» y actívalas: te avisamos cuando tu coach te escriba, cuando cambie tu rutina, el día que te toca entrenar y cuando toque pesarte. En iPhone, primero agrega la app a tu pantalla de inicio.' },
@@ -8524,7 +8537,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       'tm-marca':   { ctx: 'timer',   v: 1, sel: function(r) { return r.querySelector('#tm_prev'); }, title: '🏆 Marca anterior', text: 'Es lo que hiciste la última vez en este ejercicio. Intenta superarla; si lo logras, ¡verás una celebración!' },
       'tm-descanso': { ctx: 'timer',  v: 1, sel: function(r) { return r.querySelector('#tm_radj'); }, title: '⏳ Ajustar el descanso', text: 'Con −15 y +15 acortas o alargas el descanso en segundos.' },
       'tm-pausa':   { ctx: 'timer',   v: 1, sel: function(r) { return r.querySelector('#tm_pause'); }, title: '⏸ Pausar', text: 'Detiene el temporizador si necesitas parar un momento. Vuelve a tocarlo para seguir.' },
-      'tm-mas':     { ctx: 'timer',   v: 2, sel: function(r) { return r.querySelector('#tm_more_btn'); }, title: '⚙️ Más opciones', text: 'Aquí activas o apagas la voz, cambias de bloque y minimizas el temporizador.' }
+      'tm-mas':     { ctx: 'timer',   v: 3, sel: function(r) { return r.querySelector('#tm_more_btn'); }, title: '⚙️ Más opciones', text: 'Aquí eliges el Modo de avisos (Voz, Pitidos, Guiado o Silencio), pruebas el sonido, cambias de bloque y minimizas el temporizador.' }
     };
     var TIP_Q = [], TIP_SEEN = {}, TIP_CUR = '';
     function tipKey(id) { return id + '@' + TIPS[id].v; }
@@ -9571,8 +9584,90 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       altSyncCi(r.ci);
       try { refreshSetSummary(r.on ? r.aKey : r.key); } catch (e) {}
     }
-    var TMR = { ctx: null, wake: null };
+    var TMR = { ctx: null, wake: null, unlocked: false };
     var CT = { active: false, paused: false, phases: [], i: 0, end: 0, remain: 0, lastBeep: '', title: '', rounds: 1, tick: null, done: false };
+    var TMR_ALERT_KEY = 'benessere_alert_mode';
+    var TMR_ALERT_META = {
+      voz:      { lbl: '🗣️ Voz', sub: 'Anuncia ejercicios, reps/tiempo e inicio', hint: 'Anuncia el siguiente ejercicio, cuántas toca hacer, «inicia», «faltan 20 s», «descansa» y «cambia de lado».' },
+      pitidos:  { lbl: '🔔 Pitidos', sub: 'Solo bips cortos · no corta tu música', hint: 'Solo bips cortos distintos por aviso. En iPhone se mezcla con tu música (asegúrate de quitar el botón lateral de silencio).' },
+      guiado:   { lbl: '🧭 Guiado', sub: 'Voz pausada y clara', hint: 'Voz más lenta y clara pensada para entrenar con calma o en modo adultos mayores.' },
+      silencio: { lbl: '🔕 Silencio', sub: 'Sin sonido · solo vibración', hint: 'No emite sonido ni interrumpe tu música. Usa vibración si tu teléfono lo permite y avisos en pantalla.' }
+    };
+    function tmrAlertMode() {
+      try {
+        var v = localStorage.getItem(TMR_ALERT_KEY);
+        if (v && TMR_ALERT_META[v]) return v;
+      } catch (e) {}
+      try { if (typeof guiadoOn === 'function' && guiadoOn()) return 'guiado'; } catch (e2) {}
+      return 'voz';
+    }
+    function tmrIsVoice() { var m = tmrAlertMode(); return m === 'voz' || m === 'guiado'; }
+    function tmrIsSilent() { return tmrAlertMode() === 'silencio'; }
+    function tmrAlertCardSub() {
+      var m = tmrAlertMode(), meta = TMR_ALERT_META[m] || TMR_ALERT_META.voz;
+      return meta.lbl + ' · ' + meta.sub;
+    }
+    function tmrAlertBoxHtml(prefix) {
+      var m = tmrAlertMode(), meta = TMR_ALERT_META[m] || TMR_ALERT_META.voz;
+      var opts = [
+        ['voz', '🗣️ Voz (anuncia ejercicios y tiempos)'],
+        ['pitidos', '🔔 Pitidos (bips cortos, cuida tu música)'],
+        ['guiado', '🧭 Guiado (voz pausada y clara)'],
+        ['silencio', '🔕 Silencio / solo vibración']
+      ].map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === m ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+      return '<div class="tm-alert-box" style="background:#161616; border:1px solid #333; border-radius:10px; padding:10px; text-align:left; margin:4px 0;">' +
+        '<label for="' + prefix + '_alert_sel" style="display:block; font-size:0.78rem; font-weight:800; color:#ffd60a; margin-bottom:6px;">🔊 Modo de avisos</label>' +
+        '<select id="' + prefix + '_alert_sel" onchange="tmrAlertSet(this.value)" style="width:100%; background:#0e0e0e; color:#fff; border:1px solid #444; border-radius:8px; padding:10px; font-size:0.88rem; font-weight:700;">' + opts + '</select>' +
+        '<div id="' + prefix + '_alert_hint" style="font-size:0.74rem; color:#aaa; margin:6px 0 8px; line-height:1.4;">' + escHtml(meta.hint) + '</div>' +
+        '<button type="button" class="tm-btn tm-sm" style="width:100%; background:#0d2a22; border-color:#06d6a0; color:#06d6a0;" onclick="tmrAlertTest()">🔊 Probar sonido</button>' +
+        '</div>';
+    }
+    function tmrAlertUiSync() {
+      var m = tmrAlertMode(), meta = TMR_ALERT_META[m] || TMR_ALERT_META.voz;
+      ['tm', 'ath'].forEach(function(p) {
+        var s = document.getElementById(p + '_alert_sel'); if (s && s.value !== m) s.value = m;
+        var h = document.getElementById(p + '_alert_hint'); if (h) h.innerText = meta.hint;
+      });
+      var card = document.querySelector('#ath_capsuleGroup .cap-audio .cap-sub');
+      if (card) card.innerText = tmrAlertCardSub();
+    }
+    function tmrAlertSet(mode) {
+      if (!TMR_ALERT_META[mode]) return;
+      try { localStorage.setItem(TMR_ALERT_KEY, mode); } catch (e) {}
+      if (mode === 'pitidos' || mode === 'silencio') {
+        try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      tmrAudioSessionSync();
+      if (mode !== 'silencio') tmrAudio(true);
+      if (mode === 'voz' || mode === 'guiado') tmrSpeakUnlock();
+      tmrAlertUiSync();
+      try { wkToast('🔊 Modo de avisos: ' + TMR_ALERT_META[mode].lbl); } catch (e) {}
+    }
+    function tmrAlertOpen() {
+      var box = document.getElementById('ath_audio_box');
+      if (box) box.innerHTML = tmrAlertBoxHtml('ath');
+      openModal('ath_modal_audio');
+    }
+    function tmrAlertTest() {
+      var m = tmrAlertMode();
+      if (m === 'silencio') {
+        tmrVibrate([160, 80, 160]);
+        try { wkToast('🔕 Modo silencio: sin sonido (solo vibración si tu teléfono lo permite).'); } catch (e) {}
+        return;
+      }
+      tmrAudio(true);
+      if (m === 'pitidos') {
+        tmrPlayCue('start');
+        setTimeout(function() { tmrPlayCue('rest'); }, 520);
+        tmrVibrate(120);
+        try { wkToast(isIosDevice() ? '🔔 Pitidos de prueba (inicio y descanso). Si no suenan en iPhone, quita el silencio lateral.' : '🔔 Pitidos de prueba: inicio y descanso.'); } catch (e) {}
+        return;
+      }
+      tmrSpeakUnlock();
+      if (m === 'guiado') tmrSpeak('Prueba de sonido. Prepárate para sentadilla, doce repeticiones. Comienza ahora.', 'start');
+      else tmrSpeak('Prueba de sonido. Inicia: Sentadilla, 12 repeticiones.', 'start');
+      tmrVibrate(100);
+    }
 
     // Convierte "30 s", "45", "1 min", "1:30", "1m30s", "90 seg" en segundos (null si no se entiende)
     function parseSecs(txt) {
@@ -9590,32 +9685,70 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function tmrFmt(sec) { sec = Math.max(0, sec); return sec >= 60 ? Math.floor(sec / 60) + ':' + pad2(sec % 60) : String(sec); }
 
-    function tmrAudio() {
+    function tmrAudioSessionSync() {
       try {
-        // iPhone (iOS 17+): "ambient" mezcla con la música que ya suena; "playback" toma el audio completo. Se elige con el botón de sonido del temporizador
-        if (navigator.audioSession) navigator.audioSession.type = (tmrMode() === 'mix') ? 'ambient' : 'playback';
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!TMR.ctx) TMR.ctx = new AC();
-        if (TMR.ctx.state === 'suspended') TMR.ctx.resume();
+        if (!navigator.audioSession) return;
+        var m = tmrAlertMode();
+        if (m === 'silencio' || m === 'pitidos') { navigator.audioSession.type = 'ambient'; return; }
+        // En iOS 17+: 'transient' atenúa un momento la música al hablar y luego la devuelve, sin cortarla del todo como 'playback'
+        try { navigator.audioSession.type = 'transient'; } catch (eT) { navigator.audioSession.type = 'ambient'; }
       } catch (e) {}
     }
-    function tmrBeep(freq, ms, delayMs) {
+    function tmrAudio(fromGesture) {
+      try {
+        if (tmrIsSilent()) return;
+        tmrAudioSessionSync();
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!TMR.ctx || TMR.ctx.state === 'closed') { TMR.ctx = new AC(); TMR.unlocked = false; }
+        if (TMR.ctx.state !== 'running') {
+          var pr = TMR.ctx.resume();
+          if (pr && pr.catch) pr.catch(function() {});
+        }
+        // Desbloqueo real en iOS Safari: un búfer mudo de 1 muestra dentro de un toque habilita el AudioContext para los pitidos programados después
+        if (!TMR.unlocked && fromGesture !== false) {
+          var buf = TMR.ctx.createBuffer(1, 1, 22050);
+          var src = TMR.ctx.createBufferSource();
+          src.buffer = buf; src.connect(TMR.ctx.destination);
+          src.start(0);
+          TMR.unlocked = true;
+        }
+      } catch (e) {}
+    }
+    function tmrBeep(freq, ms, delayMs, vol) {
+      if (tmrIsSilent()) return;
+      if (!TMR.ctx || TMR.ctx.state === 'closed') tmrAudio(false);
       var c = TMR.ctx;
       if (!c) return;
+      var peak = (vol != null && vol > 0) ? vol : 0.65;
       var play = function() {
         try {
+          var dur = Math.max(0.04, (ms || 120) / 1000);
           var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (delayMs || 0) / 1000;
           o.type = 'sine'; o.frequency.value = freq;
           o.connect(g); g.connect(c.destination);
-          g.gain.setValueAtTime(0.7, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000);
-          o.start(t); o.stop(t + ms / 1000 + 0.02);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(peak, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.onended = function() { try { o.disconnect(); g.disconnect(); } catch (eD) {} };
+          o.start(t); o.stop(t + dur + 0.02);
         } catch (e) {}
       };
-      // iPhone: tras una interrupción (música, llamada, otra app) el audio queda "suspendido/interrumpido" y hay que reanudarlo antes de cada pitido
+      // iPhone: tras una interrupción (música, llamada, bloqueo) el estado puede ser "suspended" o "interrupted"; se reanuda antes de sonar
       if (c.state === 'running') play();
       else { try { var pr = c.resume(); if (pr && pr.then) pr.then(play).catch(function() {}); else play(); } catch (e) {} }
+    }
+    function tmrPlayCue(kind) {
+      if (tmrIsSilent()) return;
+      if (kind === 'start' || kind === 'work') { tmrBeep(880, 110, 0, 0.7); tmrBeep(1175, 180, 130, 0.75); }
+      else if (kind === 'warn20') { tmrBeep(740, 95, 0, 0.6); tmrBeep(740, 95, 140, 0.6); }
+      else if (kind === 'warn10') { tmrBeep(930, 90, 0, 0.68); tmrBeep(930, 90, 135, 0.68); tmrBeep(930, 110, 270, 0.72); }
+      else if (kind === 'count') { tmrBeep(700, 85, 0, 0.55); }
+      else if (kind === 'rest') { tmrBeep(660, 120, 0, 0.65); tmrBeep(440, 200, 140, 0.68); }
+      else if (kind === 'side') { tmrBeep(820, 95, 0, 0.65); tmrBeep(1046, 95, 120, 0.7); tmrBeep(820, 95, 240, 0.65); }
+      else if (kind === 'trans') { tmrBeep(680, 90, 0, 0.55); tmrBeep(860, 120, 125, 0.6); }
+      else if (kind === 'finish') { tmrBeep(660, 140, 0, 0.7); tmrBeep(880, 140, 160, 0.72); tmrBeep(1175, 320, 320, 0.78); }
+      else if (kind === 'step') { tmrBeep(780, 80, 0, 0.55); }
     }
     function tmrVibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
     function tmrWakeOn() {
@@ -9627,7 +9760,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function tmrWakeOff() { try { if (TMR.wake) { TMR.wake.release(); TMR.wake = null; } } catch (e) {} }
     document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible' && CT.active) { tmrWakeOn(); ctTick(); }
+      if (document.visibilityState === 'visible' && CT.active) { tmrWakeOn(); tmrAudio(false); ctTick(); }
     });
 
     // ----- Series y bloques: estado compartido con el temporizador de pantalla completa -----
@@ -10660,7 +10793,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { localStorage.removeItem(tk(WK_KEY)); localStorage.setItem(tk('wkdur_' + dayId), String(secs)); localStorage.setItem(tk('wklast_' + dayId), String(secs)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
       wkPaint(dayId);
       if (!CT.active) tmrWakeOff();
-      tmrBeep(880, 300, 0); tmrBeep(1175, 600, 400); tmrVibrate([200, 80, 200]);
+      tmrVibrate([200, 80, 200]);
+      if (tmrIsVoice()) tmrSpeak(tmrAlertMode() === 'guiado' ? '¡Muy bien! Entreno terminado.' : '¡Entreno completado!', 'finish');
+      else tmrPlayCue('finish');
       if (!noSess) wkRecordNoMarks(dayId, secs, silent);
       if (!silent) showWkEnd(dayId, secs);
     }
@@ -12777,6 +12912,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (CT.tick) clearInterval(CT.tick);
       CT.tick = setInterval(ctTick, 200);
       tmrWakeOn();
+      if (!resume || !(resume.i > 0)) ctPhaseSound(CT.phases[0]);
       ctTick();
       if (resume) ctApplyResume(resume);
     }
@@ -12928,8 +13064,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" class="tm-btn" id="tm_more" style="display:none;">➕ 1 ronda más</button>' +
         '<button type="button" class="tm-btn tm-sm" id="tm_more_btn">⚙️ Más</button>' +
         '<div id="tm_extra"><div style="font-weight:900; font-size:1rem; color:#fff; text-align:left; margin-bottom:2px;">⚙️ Ajustes</div>' +
+        tmrAlertBoxHtml('tm') +
         '<button type="button" class="tm-btn tm-sm" id="tm_vtog"></button>' +
-        '<button type="button" class="tm-btn tm-sm" id="tm_snd" style="display:none;"></button>' +
         '<button type="button" class="tm-btn tm-sm" id="tm_pip" style="display:none;">🪟 Ventana flotante</button>' +
         '<button type="button" class="tm-btn tm-sm" id="tm_minb" aria-label="Minimizar">➖ Minimizar</button>' +
         '<button type="button" class="tm-btn tm-sm" id="tm_blkb" style="display:none; background:#2f6bff; border-color:#2f6bff; color:#fff;">📋 Ir a otro bloque</button>' +
@@ -12967,13 +13103,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       };
       document.getElementById('tm_demo').onclick = ctOpenDemo;
       document.getElementById('tm_vtog').onclick = ctVidToggle; ctVidLabel(); ctPipInit();
-      document.getElementById('tm_more_btn').onclick = function() { document.getElementById('tm_extra').classList.add('on'); document.body.classList.add('tm-extra-open'); };
+      document.getElementById('tm_more_btn').onclick = function() { tmrAlertUiSync(); document.getElementById('tm_extra').classList.add('on'); document.body.classList.add('tm-extra-open'); };
       document.getElementById('tm_extra_x').onclick = function() { document.getElementById('tm_extra').classList.remove('on'); document.body.classList.remove('tm-extra-open'); };
       o.addEventListener('scroll', function() { var h = document.getElementById('tm_scrollhint'); if (h) h.style.opacity = o.scrollTop > 40 ? '0' : '1'; }, { passive: true });
       document.getElementById('tm_rminus').onclick = function() { ctRestAdj(-15); };
       document.getElementById('tm_rplus').onclick = function() { ctRestAdj(15); };
       document.getElementById('tm_vrep').onclick = ctVrepClick;
-      if (tmrSndVisible()) { var sndB = document.getElementById('tm_snd'); sndB.style.display = ''; sndB.onclick = tmrToggleMode; tmrModeLabel(); }
+      tmrAlertUiSync();
       document.getElementById('tm_blkb').onclick = clsBlocksOpen;
       document.getElementById('tm_more').onclick = ctMoreRound;
       document.getElementById('tm_round').onclick = ctWhereOpen;
@@ -13076,56 +13212,143 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { wkToast('➕ ' + (CT.roundLabel || 'Ronda') + ' extra agregada'); } catch (e) {}
       ctTick();
     }
+    // Limpia un texto de reps/tiempo para que la voz en español lo pronuncie con naturalidad
+    function ctSpeakCleanTarget(raw) {
+      var s = String(raw == null ? '' : raw).replace(/\s*[—–-]+\s*EP\s*\d+(?:[.,]\d+)?/gi, '').replace(/[🔥💪⚡🎯⏱🏆✔✅]/g, '').trim();
+      if (!s || s === '-') return '';
+      s = s.replace(/\breps?\b/gi, 'repeticiones').replace(/\bsegs?\b/gi, 'segundos').replace(/\bmins?\b/gi, 'minutos');
+      s = s.replace(/(\d+)\s*s\b/gi, '$1 segundos').replace(/(\d+)\s*m\b/gi, '$1 minutos').replace(/(\d+)\s*[-–]\s*(\d+)/g, '$1 a $2');
+      return s.replace(/·/g, ', ').replace(/\s+/g, ' ').trim();
+    }
+    function ctExerciseSpeech(ph) {
+      if (!ph) return '';
+      var nm = ctShort(ph.st || '');
+      if (ph.seq && ph.steps && ph.steps[CT.seqI || 0]) nm = ctShort(ph.steps[CT.seqI || 0].n || nm);
+      if (!nm || /^(descanso|prepárate)$/i.test(nm)) return '';
+      var tgt = '';
+      if (ph.seq && ph.steps && ph.steps[CT.seqI || 0]) tgt = ctSpeakCleanTarget(ph.steps[CT.seqI || 0].reps || '');
+      else if (ph.open && ph.reps) tgt = ctSpeakCleanTarget(ph.reps);
+      else if (ph.t === 'work' && ph.d > 0) tgt = ph.d >= 60 ? (Math.floor(ph.d / 60) + ' ' + (Math.floor(ph.d / 60) === 1 ? 'minuto' : 'minutos') + (ph.d % 60 ? ' y ' + (ph.d % 60) + ' segundos' : '')) : (ph.d + ' segundos');
+      else if (ph.t === 'ready' || ph.t === 'trans') {
+        var nw0 = ctNextWork();
+        if (nw0) {
+          nm = ctShort(nw0.st || nm);
+          if (nw0.open && nw0.reps) tgt = ctSpeakCleanTarget(nw0.reps);
+          else if (nw0.d > 0) tgt = nw0.d >= 60 ? (Math.floor(nw0.d / 60) + ' ' + (Math.floor(nw0.d / 60) === 1 ? 'minuto' : 'minutos') + (nw0.d % 60 ? ' y ' + (nw0.d % 60) + ' segundos' : '')) : (nw0.d + ' segundos');
+        }
+      }
+      return tgt ? (nm + ', ' + tgt) : nm;
+    }
     function ctPhaseSound(ph) {
+      if (!ph) return;
       ctFlash(ph.t === 'work' ? '#0b5a47' : (ph.t === 'rest' ? '#1d3a6b' : '#6b4a0b'));
-      if (ph.t === 'work') { tmrBeep(1000, 600, 0); tmrVibrate(250); }
-      else if (ph.t === 'rest') { tmrBeep(520, 450, 0); tmrVibrate([100, 60, 100]); }
-      else if (ph.t === 'trans') {
-        tmrBeep(780, 160, 0); tmrBeep(780, 160, 220); tmrVibrate([120, 60, 120]);
-        if (ph.kind === 'side') tmrSpeak('Cambia de lado');
+      var mode = tmrAlertMode(), slow = (mode === 'guiado');
+      if (ph.t === 'ready') {
+        if (mode === 'pitidos') tmrPlayCue('trans');
+        else if (mode === 'voz' || slow) {
+          var d0 = ctExerciseSpeech(ph);
+          tmrSpeak(d0 ? ((slow ? 'Prepárate con calma. Viene ' : 'Prepárate. Siguiente: ') + d0) : 'Prepárate', 'trans');
+        }
+        return;
+      }
+      if (ph.t === 'work') {
+        tmrVibrate(220);
+        if (mode === 'pitidos') { tmrPlayCue('start'); return; }
+        if (mode === 'voz' || slow) {
+          var desc = ctExerciseSpeech(ph);
+          var lead = slow ? 'Comienza ahora' : 'Inicia';
+          if (ph.side === 2) tmrSpeak(lead + ', segundo lado', 'start');
+          else if (ph.side === 1) tmrSpeak(lead + (desc ? '. ' + desc + ', primer lado' : ', primer lado'), 'start');
+          else tmrSpeak(desc ? (lead + '. ' + desc) : lead, 'start');
+        }
+      } else if (ph.t === 'rest') {
+        tmrVibrate([100, 60, 100]);
+        if (mode === 'pitidos') { tmrPlayCue('rest'); return; }
+        if (mode === 'voz' || slow) {
+          var nw = ctNextWork(), nDesc = nw ? ctExerciseSpeech(nw) : (ph.nextName ? ctShort(ph.nextName) : '');
+          tmrSpeak((slow ? 'Descansa ahora.' : 'Descansa.') + (nDesc ? ((slow ? ' Luego viene ' : ' Siguiente: ') + nDesc) : ''), 'rest');
+        }
+      } else if (ph.t === 'trans') {
+        tmrVibrate([120, 60, 120]);
+        if (ph.kind === 'side') {
+          if (mode === 'pitidos') tmrPlayCue('side');
+          else if (mode === 'voz' || slow) tmrSpeak(slow ? 'Cambia de lado con calma' : 'Cambia de lado', 'side');
+        } else {
+          if (mode === 'pitidos') tmrPlayCue('trans');
+          else if (mode === 'voz' || slow) {
+            var dT = ctExerciseSpeech(ph);
+            tmrSpeak(dT ? ((slow ? 'Prepárate para ' : 'Siguiente: ') + dT) : 'Siguiente ejercicio', 'trans');
+          }
+        }
       }
     }
-    // Voz del temporizador. iPhone antiguos (ej. iPhone 7, iOS 15): la voz solo suena si se "despierta" con un toque del usuario,
-    // hay que elegir una voz en español de la lista (es-419 no existe ahí) y no conviene cancelar justo antes de hablar.
-    // Si aun así no arranca, se avisa con pitidos (2 = "faltan 20 s", 3 = "faltan 10 s").
-    var SPK = { ok: false, voice: null, tried: false };
+    // Voz del temporizador: solo se inicializa/desbloquea cuando el cliente eligió un modo con voz (Voz o Guiado).
+    // En modo Pitidos o Silencio NUNCA se llama speechSynthesis para no cortar la música en iPhone.
+    var SPK = { ok: false, voice: null, cur: null, seq: 0 };
     function tmrVoicePick() {
       try {
         var vs = window.speechSynthesis.getVoices() || [], best = null;
         for (var i = 0; i < vs.length; i++) {
           var l = String(vs[i].lang || '').replace('_', '-').toLowerCase();
           if (l.indexOf('es') !== 0) continue;
-          if (!best || (/^es-(mx|419|us)/.test(l) && !/^es-(mx|419|us)/.test(String(best.lang).replace('_', '-').toLowerCase()))) best = vs[i];
+          if (!best || (/^es-(mx|cr|419|us)/.test(l) && !/^es-(mx|cr|419|us)/.test(String(best.lang).replace('_', '-').toLowerCase()))) best = vs[i];
         }
         SPK.voice = best;
       } catch (e) {}
     }
-    function tmrSpeakUnlock() {   // se llama dentro de un toque: una frase muda que habilita la voz en iOS
+    function tmrSpeakUnlock() {   // solo en modos con voz: despierta speechSynthesis dentro de un toque en iOS
       try {
-        if (SPK.ok || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+        if (!tmrIsVoice() || SPK.ok || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
         tmrVoicePick();
-        var u = new SpeechSynthesisUtterance(' '); u.volume = 0; if (SPK.voice) u.voice = SPK.voice; u.lang = SPK.voice ? SPK.voice.lang : 'es-MX';
+        var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.rate = 1;
+        if (SPK.voice) { u.voice = SPK.voice; u.lang = SPK.voice.lang; } else u.lang = 'es-MX';
+        SPK.cur = u;
         window.speechSynthesis.speak(u); SPK.ok = true;
       } catch (e) {}
     }
     try {
       if (window.speechSynthesis) { tmrVoicePick(); if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', tmrVoicePick); else window.speechSynthesis.onvoiceschanged = tmrVoicePick; }
-      ['touchend', 'click'].forEach(function(evn) { document.addEventListener(evn, function() { tmrSpeakUnlock(); }, { capture: true, passive: true }); });
+      var _tmrGestureUnlock = function() {
+        if (!tmrIsSilent()) tmrAudio(true);
+        if (tmrIsVoice()) tmrSpeakUnlock();
+      };
+      ['touchstart', 'touchend', 'click'].forEach(function(evn) { document.addEventListener(evn, _tmrGestureUnlock, { capture: true, passive: true }); });
     } catch (e) {}
-    function tmrSpeak(txt, beeps) {   // voz opcional: si el celular no la dice, quedan los pitidos y el texto en pantalla
-      var started = false;
+    function tmrSpeak(txt, fallbackCue) {   // habla solo en modos Voz/Guiado; si el navegador no soporta voz, usa pitido limpio de respaldo
+      if (!txt || !tmrIsVoice()) return;
       try {
-        if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
-          var ss = window.speechSynthesis;
-          if (!SPK.voice) tmrVoicePick();
-          var u = new SpeechSynthesisUtterance(txt); u.rate = 1; u.volume = 1;
-          if (SPK.voice) { u.voice = SPK.voice; u.lang = SPK.voice.lang; } else u.lang = 'es-MX';
-          u.onstart = function() { started = true; };
-          if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(function() { try { ss.speak(u); } catch (e) {} }, 120); }   // cancelar y hablar en el mismo instante lo deja mudo en iOS
-          else ss.speak(u);
+        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+          if (fallbackCue) tmrPlayCue(fallbackCue);
+          return;
         }
-      } catch (e) {}
-      if (beeps) setTimeout(function() { if (started) return; for (var b = 0; b < beeps; b++) tmrBeep(1000, 120, b * 200); }, 1000);
+        tmrAudioSessionSync();
+        var ss = window.speechSynthesis;
+        if (ss.paused) { try { ss.resume(); } catch (eR) {} }
+        if (!SPK.voice) tmrVoicePick();
+        var seq = ++SPK.seq;
+        var u = new SpeechSynthesisUtterance(String(txt));
+        u.rate = (tmrAlertMode() === 'guiado') ? 0.82 : 1.0;
+        u.pitch = 1.0; u.volume = 1.0;
+        if (SPK.voice) { u.voice = SPK.voice; u.lang = SPK.voice.lang; } else u.lang = 'es-MX';
+        u.onend = function() { if (SPK.cur === u) SPK.cur = null; };
+        u.onerror = function(ev) {
+          if (SPK.cur === u) SPK.cur = null;
+          var err = ev && ev.error;
+          if (fallbackCue && err && err !== 'canceled' && err !== 'interrupted') tmrPlayCue(fallbackCue);
+        };
+        SPK.cur = u;   // retener referencia evita que Chrome/Safari recolecte el objeto antes de terminar
+        if (ss.speaking || ss.pending) {
+          ss.cancel();
+          setTimeout(function() {
+            if (seq !== SPK.seq || !tmrIsVoice()) return;
+            try { if (ss.paused) ss.resume(); ss.speak(u); } catch (e) { if (fallbackCue) tmrPlayCue(fallbackCue); }
+          }, 90);
+        } else {
+          ss.speak(u);
+        }
+      } catch (e) {
+        if (fallbackCue) tmrPlayCue(fallbackCue);
+      }
     }
 
     function ctTick() {
@@ -13147,21 +13370,43 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         ctRenderThrottled(osecs, cph); return;
       }
       var remain = Math.ceil((CT.end - now) / 1000);
-      if (ctWarn10On(cph, remain) && CT.warnI !== CT.i) { CT.warnI = CT.i; tmrBeep(880, 200, 0); tmrBeep(880, 200, 300); tmrVibrate([200, 100, 200]); ctFlash('#6b4a0b'); }   // 10 s para iniciar
-      if (remain <= 3 && remain >= 1 && CT.lastBeep !== CT.i + '-' + remain) { CT.lastBeep = CT.i + '-' + remain; tmrBeep(700, 140, 0); }
+      if (ctWarn10On(cph, remain) && CT.warnI !== CT.i) {
+        CT.warnI = CT.i;
+        tmrVibrate([180, 90, 180]); ctFlash('#6b4a0b');
+        var m10 = tmrAlertMode();
+        if (m10 === 'pitidos') tmrPlayCue('warn10');
+        else if (m10 === 'voz' || m10 === 'guiado') tmrSpeak(m10 === 'guiado' ? 'Diez segundos para comenzar' : '10 segundos para iniciar', 'warn10');
+      }
+      if (remain <= 3 && remain >= 1 && CT.lastBeep !== CT.i + '-' + remain) {
+        CT.lastBeep = CT.i + '-' + remain;
+        var m3 = tmrAlertMode();
+        if (m3 === 'pitidos') tmrPlayCue('count');
+        else if (m3 === 'voz' || m3 === 'guiado') tmrBeep(700, 75, 0, 0.35);
+      }
       ctVoiceCue(cph, remain);
       ctRenderThrottled(remain, cph);
     }
-    // Voz en el temporizador (solo si el tiempo de la fase alcanza): trabajo → «faltan 20 segundos» y «faltan 10 segundos»; descanso → «20 segundos para iniciar»
+    // Avisos a 20 s y 10 s (voz en Voz/Guiado, pitidos distintos en Pitidos, silencio en Silencio)
     function ctVoiceCue(ph, remain) {
       try {
-        if (CT.cls || !ph || (remain !== 20 && remain !== 10)) return;
+        if (!ph || (remain !== 20 && remain !== 10)) return;
         var key = CT.i + '-v' + remain; if (CT.voiceK === key) return;
-        var d = ph.d || 0, say = '';
-        if (ph.t === 'work') { if (remain === 20 && d >= 30) say = 'Faltan 20 segundos'; else if (remain === 10 && d >= 15) say = 'Faltan 10 segundos'; }
-        else if (ph.t === 'rest' && remain === 20 && d >= 30) say = '20 segundos para iniciar';
-        if (!say) return;
-        CT.voiceK = key; tmrSpeak(say, remain === 20 ? 2 : 3);
+        var d = ph.d || 0, mode = tmrAlertMode();
+        if (ph.t === 'work') {
+          if (remain === 20 && d >= 30) {
+            CT.voiceK = key;
+            if (mode === 'pitidos') tmrPlayCue('warn20');
+            else if (mode === 'voz' || mode === 'guiado') tmrSpeak(mode === 'guiado' ? 'Faltan 20 segundos, sigue así' : 'Faltan 20 segundos', 'warn20');
+          } else if (remain === 10 && d >= 15) {
+            CT.voiceK = key;
+            if (mode === 'pitidos') tmrPlayCue('warn10');
+            else if (mode === 'voz' || mode === 'guiado') tmrSpeak('Faltan 10 segundos', 'warn10');
+          }
+        } else if (ph.t === 'rest' && remain === 20 && d >= 30) {
+          CT.voiceK = key;
+          if (mode === 'pitidos') tmrPlayCue('warn20');
+          else if (mode === 'voz' || mode === 'guiado') tmrSpeak('20 segundos para iniciar', 'warn20');
+        }
       } catch (e) {}
     }
     // Texto bajo el ejercicio con el peso y las reps de la última vez (referencia para el cliente), o «Sin marcas» si no hay registro
@@ -13897,8 +14142,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       try { var ck0 = (CT.keys || [])[0], ch0 = ck0 ? document.querySelector('.set-rows[data-key="' + ck0 + '"]') : null; if (!(WK.start && WK.dayId)) recordActivity(dayIdOfEl(ch0), 0); } catch (e) {}   // temporizador de circuito terminado = día entrenado
       ctVidSync(true);
       if (CT.tick) { clearInterval(CT.tick); CT.tick = null; }
-      tmrBeep(880, 300, 0); tmrBeep(880, 300, 400); tmrBeep(1175, 700, 800);
       tmrVibrate([300, 100, 300, 100, 500]);
+      if (tmrIsVoice()) tmrSpeak(tmrAlertMode() === 'guiado' ? '¡Muy bien! Terminaste este bloque.' : '¡Bloque terminado!', 'finish');
+      else tmrPlayCue('finish');
       var el = function(id) { return document.getElementById(id); };
       if (el('tm_time')) {
         el('tm_round').innerText = ''; el('tm_phase').innerText = '¡TERMINADO!'; el('tm_phase').style.color = '#06d6a0';
@@ -14176,7 +14422,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (CT.tick) clearInterval(CT.tick);
       CT.tick = setInterval(ctTick, 200);
       tmrWakeOn();
-      if (!resume || !(resume.i > 0)) { tmrBeep(660, 200, 0); tmrBeep(880, 320, 260); tmrVibrate([150, 80, 150]); }   // pitido de inicio de bloque
+      if (!resume || !(resume.i > 0)) { ctPhaseSound(CT.phases[0]); tmrVibrate([150, 80, 150]); }   // aviso de inicio de bloque
       ctTick();
       if (resume) ctApplyResume(resume);
     }
@@ -14340,7 +14586,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (CT.tick) { clearInterval(CT.tick); CT.tick = null; }
       var it = G.clase.items[G.pos], next = G.clase.items[G.pos + 1];
       if (it.circ.tipo === 'pausa') { if (next) { clsGo(); return; } }
-      tmrBeep(880, 300, 0); tmrBeep(880, 300, 400); tmrBeep(1175, 700, 800); tmrVibrate([300, 100, 300, 100, 500]);   // pitido de fin de bloque
+      tmrVibrate([300, 100, 300, 100, 500]);
+      if (tmrIsVoice()) tmrSpeak(next ? '¡Bloque listo!' : '¡Clase completa! Excelente trabajo.', 'finish');
+      else tmrPlayCue('finish');   // aviso de fin de bloque
       var el = function(id) { return document.getElementById(id); };
       if (el('tm_time')) {
         ['tm_pause', 'tm_skip', 'tm_plus', 'tm_stop', 'tm_done', 'tm_rnd', 'tm_list'].forEach(function(k) { if (el(k)) el(k).style.display = 'none'; });
@@ -14373,7 +14621,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var rem = Math.ceil((CT.gEnd - Date.now()) / 1000), nEl = document.getElementById('tm_gnum');
         if (rem <= 0) { clsGo(); return; }
         if (nEl) nEl.innerText = tmrFmt(rem);
-        if (rem <= 3 && CT.gLast !== rem) { CT.gLast = rem; tmrBeep(700, 140, 0); }
+        if (rem <= 3 && CT.gLast !== rem) { CT.gLast = rem; if (tmrAlertMode() === 'pitidos') tmrPlayCue('count'); else if (tmrIsVoice()) tmrBeep(700, 75, 0, 0.35); }
       };
       ctGuideClear(); CT.gTimer = setInterval(tick, 500); tick();
     }
@@ -14764,8 +15012,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         var warn = rem <= 10;   // aviso de 10 s: sonido, vibración, parpadeo y texto
         if (n) n.classList.toggle('tm-blink', warn);
         if (wn) { wn.style.display = warn ? '' : 'none'; wn.innerText = rem >= 10 ? '⚠️ ¡10 segundos para iniciar!' : '⚠️ ¡Inicias en ' + rem + ' s!'; }
-        if (warn && !CT.gW10) { CT.gW10 = 1; tmrBeep(880, 200, 0); tmrBeep(880, 200, 300); tmrVibrate([200, 100, 200]); ctFlash('#6b4a0b'); }
-        if (rem <= 3 && CT.gLast !== rem) { CT.gLast = rem; tmrBeep(700, 140, 0); }
+        if (warn && !CT.gW10) {
+          CT.gW10 = 1; tmrVibrate([200, 100, 200]); ctFlash('#6b4a0b');
+          if (tmrAlertMode() === 'pitidos') tmrPlayCue('warn10');
+          else if (tmrIsVoice()) tmrSpeak(tmrAlertMode() === 'guiado' ? 'Diez segundos para el siguiente bloque' : '10 segundos para iniciar', 'warn10');
+        }
+        if (rem <= 3 && CT.gLast !== rem) { CT.gLast = rem; if (tmrAlertMode() === 'pitidos') tmrPlayCue('count'); else if (tmrIsVoice()) tmrBeep(700, 75, 0, 0.35); }
       };
       ctGuideClear(); CT.gTimer = setInterval(tick, 500); tick();
     }
@@ -14896,7 +15148,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<button type="button" class="gm-back" style="margin-top:12px;" onclick="gmEndClose()">🏠 Quedarme en el inicio</button></div>';
       w.setAttribute('data-day', title);
       document.body.appendChild(w);
-      try { tmrBeep(880, 250, 0); tmrBeep(1175, 500, 300); } catch (e) {}
+      try {
+        tmrVibrate([200, 80, 200]);
+        if (tmrIsVoice()) tmrSpeak('¡Muy bien! Terminaste tu entreno de hoy.', 'finish');
+        else tmrPlayCue('finish');
+      } catch (e) {}
     }
     var GM_FEEL = ['', '😀 Se sintió bien', '😐 Se sintió regular', '😓 Le costó el entreno'];
     function gmFeel(n) {
@@ -15022,18 +15278,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       o.style.transition = 'none'; o.style.background = col; o.style.opacity = '0.9';
       setTimeout(function() { o.style.transition = 'background 0.5s, opacity 0.5s'; o.style.background = '#111'; o.style.opacity = '1'; }, 60);
     }
-    // Modo de sonido: "mezclar con música" (iPhone: la música sigue sonando) o "normal"
-    // "Con música" (por defecto): los pitidos se mezclan con la música del celular, pero en iPhone obedecen el interruptor de silencio.
-    // "Normal": los pitidos suenan siempre (aunque el iPhone esté en silencio), pero pueden pausar la música.
-    function tmrMode() { try { return localStorage.getItem('benessere_audio_mode') === 'normal' ? 'normal' : 'mix'; } catch (e) { return 'mix'; } }
-    function tmrSndVisible() { try { return !!(navigator.audioSession || /iPhone|iPad|iPod/i.test(navigator.userAgent || '')); } catch (e) { return false; } }
-    function tmrModeLabel() { var b = document.getElementById('tm_snd'); if (b) b.innerText = tmrMode() === 'mix' ? '🔔 Pitidos: mezclados con la música' : '🔔 Pitidos: siempre se oyen'; }
-    function tmrToggleMode() {
-      var nm = tmrMode() === 'mix' ? 'normal' : 'mix';
-      try { localStorage.setItem('benessere_audio_mode', nm); } catch (e) {}
-      tmrModeLabel(); tmrAudio(); tmrBeep(1000, 300, 0);   // pitido de prueba con el modo nuevo
-      try { wkToast(nm === 'mix' ? '🔊 Con música: los pitidos se mezclan con tu música. Si no los oyes, revisa que el iPhone no esté en silencio.' : '🔊 Normal: los pitidos suenan aunque el iPhone esté en silencio, pero pueden pausar tu música.'); } catch (e) {}
-    }
+    // Compatibilidad con el selector de audio anterior (ahora unificado en tmrAlertMode)
+    function tmrMode() { return tmrAlertMode() === 'pitidos' ? 'mix' : 'normal'; }
+    function tmrSndVisible() { return false; }
+    function tmrModeLabel() { tmrAlertUiSync(); }
+    function tmrToggleMode() { tmrAlertSet(tmrAlertMode() === 'pitidos' ? 'voz' : 'pitidos'); }
 
     // ---- Pantalla flotante (Picture-in-Picture con un video dibujado): experimental, depende del celular y del navegador ----
     var PIP = { on: false, prep: false, auto: false, cv: null, vid: null, last: null };
@@ -19899,6 +20148,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado. Y el «Ranking del mes»: quién ha entrenado más entre los socios que han venido en el último mes (nombre e inicial del apellido) y en qué puesto vas; con «Ver más puestos» se despliega y con «Mes pasado» ves cómo terminó el anterior.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, los medicamentos que tomas y a quién llamar en una emergencia, y toca «Guardar». Arriba ves si tu coach ya te marcó como apto para entrenar y en qué fecha. Solo la ven tú y los coaches de Benessere.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Actívalas para que tu celular te avise, aunque la app esté cerrada: mensajes de tu coach, rutina nueva o cambiada, tu día de entreno (a las 7 a. m.) y el pesaje. Toca la tarjeta, «Activar notificaciones» y «Permitir». Ahí mismo las puedes probar o desactivar. En iPhone, primero agrega la app a tu pantalla de inicio.' },
+      { sel: '#ath_capsuleGroup .cap-audio', t: 'Avisos del temporizador', x: 'Elige cómo quieres que te avise el temporizador: Voz (anuncia el ejercicio, reps o tiempo, inicio y descanso), Pitidos (solo bips cortos que cuidan tu música en iPhone), Guiado (voz más pausada y clara) o Silencio / vibración. También puedes cambiarlo dentro de «⚙️ Más» en el temporizador y tocar «Probar sonido».' },
       { sel: '#ath_upd_btn', t: 'Actualizar', x: 'Si tu coach cambió algo y no lo ves, toca aquí para traer lo más nuevo.' },
       { sel: '#ath_install_btn', t: 'Instalar la app', x: 'Deja el ícono de Benessere en tu pantalla de inicio para abrirla con un toque, como cualquier app.' },
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra la app cuando termines (tu rutina y tus marcas quedan guardadas en tu celular).' },
@@ -19911,7 +20161,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { t: 'Dentro de un día: la animación', x: 'Muchos ejercicios tienen una animación pequeña junto al nombre, con el movimiento. Tócala para verla en grande y toca «Cerrar» para volver. Si un ejercicio no la tiene, usa «Ver demostración».' },
       { t: 'Dentro de un día: «¿Máquina ocupada?»', x: 'Si la máquina está ocupada, toca este botón para ver el ejercicio alternativo, con su propio video.' },
       { t: 'Tus repeticiones en grande', x: 'Al arrancar el temporizador y al empezar cada serie, las repeticiones saltan en grande un momento y vuelven a su lugar.' },
-      { t: 'Circuitos con temporizador', x: 'En los circuitos, el temporizador te guía con sonido, vibración y voz: avisa cuando faltan 20 y 10 segundos del trabajo, y 20 segundos para iniciar tras el descanso.' },
+      { t: 'Circuitos con temporizador', x: 'El temporizador te guía según el Modo de avisos que elegiste (Voz, Pitidos, Guiado o Silencio): avisa el siguiente ejercicio, inicio, faltan 20 y 10 segundos, descanso, cambio de lado y fin. Puedes cambiarlo o probar el sonido en «⚙️ Más» o desde el inicio.' },
       { t: 'Si sales y vuelves: botón de serie', x: 'Dentro del temporizador, el botón azul de arriba a la derecha muestra en qué serie vas (por ejemplo «Serie 2 de 3»; en el descanso dice «Sigue: Serie 3 de 3»). Tócalo para elegir en qué ronda y ejercicio vas y continuar donde te quedaste. Para minimizar el temporizador, toca «⚙️ Más» y luego «➖ Minimizar».' },
       { t: '¡Listo!', x: 'Ya conoces la app. Puedes volver a ver este recorrido cuando quieras con «📖 Cómo usar la app».' }
     ];
@@ -19925,6 +20175,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, medicamentos y a quién llamar en una emergencia.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Toca aquí y elige «Permitir»: tu celular te avisará cuando te toque entrenar y cuando tu coach te escriba.' },
+      { sel: '#ath_capsuleGroup .cap-audio', t: 'Avisos del temporizador', x: 'Aquí puedes elegir si el temporizador te guía con voz pausada (Guiado), voz normal, pitidos o silencio, y tocar «Probar sonido» para escucharlo.' },
       { t: '¡Listo!', x: 'Puedes volver a ver esta explicación cuando quieras con «📖 Cómo usar la app».' }
     ];
     var MAN = { i: 0, list: [] };
