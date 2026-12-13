@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-12-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-12-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -4401,6 +4401,23 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // ---- Etapa 1 (07/10/2026): Unilateral, Usa peso y aviso de caminadora ----
     function subIsUni(sb) { return !!(sb && sb.uni); }
     function subUsesWeight(sb) { return !(sb && sb.peso === false); }
+    // Detecta ejercicios sin peso externo (peso corporal, banda/liga, TRX, fitball, etc.) para no pedir lbs en la tabla final
+    function exNoWeightLabel(name, notes, pesoFlag) {
+      var raw = String(name || '') + ' ' + String(notes || '');
+      var s = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      var hasExtWeight = /\b(mancuerna|mancuernas|barra|barras|disco|discos|kettlebell|kb\b|pesa\s*rusa|polea|maquina|prensa|smith|hack|lastre|lastrad[oa]|chaleco|balon\s*medicinal|med\s*ball|wall\s*ball|saco|costal|cable|pec\s*deck|contractor|multipower|landmine)\b/.test(s);
+      if (pesoFlag !== false && hasExtWeight) return '';
+      if (/\btrx\b|suspension/.test(s)) return 'TRX';
+      if (/\banillas?\b/.test(s)) return 'Anillas';
+      if (/\b(banda|bandas|liga|ligas|elastica|elasticas|elastico|elasticos|miniband|mini\s*band|goma|gomas)\b/.test(s)) return 'Banda';
+      if (/\b(fitball|pelota\s*suiza|swiss\s*ball|balon\s*de\s*estabilidad)\b/.test(s)) return 'Fitball';
+      if (/\bbosu\b/.test(s)) return 'Bosu';
+      if (/\b(slider|sliders|deslizador|deslizadores)\b/.test(s)) return 'Deslizadores';
+      if (/\b(rueda\s*abdominal|ab\s*wheel)\b/.test(s)) return 'Rueda';
+      if (pesoFlag === false) return 'Corporal';
+      if (/\b(peso\s*corporal|corporal|sin\s*peso|calistenia|plancha|plank|flexion(?:es)?\s*(?:de\s*pecho|de\s*brazo|en\s*suelo|diamante|inclinada|declinada|con\s*rodillas)?|lagartija|lagartijas|push[\s-]?ups?|burpees?|jumping\s*jacks?|saltos?\s*de\s*tijera|escalador(?:es)?|mountain\s*climbers?|dead\s*bug|bird\s*dog|bicho\s*muerto|superman|hollow|puente\s*de\s*gluteo|crunch(?:es)?|abdominales?|elevacion\s*de\s*piernas|tijeras|v[\s-]?ups?|sit[\s-]?ups?|russian\s*twist|bicicleta\s*en\s*suelo|air\s*squat|sentadilla\s*(?:libre|al\s*aire|isometrica|en\s*pared|con\s*salto)|wall\s*sit|zancada\s*libre|estocada\s*libre|fondos?\s*en\s*(?:banco|paralelas|suelo|silla)|dominadas?|pull[\s-]?ups?|chin[\s-]?ups?|australian\s*pull|remo\s*invertido|paseo\s*de\s*oso|bear\s*crawl|gusano|inchworm|trote|skater|pogo|salto\s*al\s*cajon|box\s*jump|salto\s*de\s*cuerda|double\s*unders?|movilidad|estiramiento|gato[\s-]?vaca|cat[\s-]?cow)\b/.test(s)) return 'Corporal';
+      return '';
+    }
     // Tempo (ej. "3-2-1" = baja 3 s, pausa 2 s, sube 1 s; opcional 4.º número = pausa arriba)
     function parseTempo(raw) {
       var s = String(raw == null ? '' : raw).trim();
@@ -8442,6 +8459,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { id: '2026-12-08-boton-iniciar', title: '▶ Botón «Iniciar» más grande y redondo', text: 'Al abrir un bloque, el botón «▶ INICIAR» de la franja de arriba ahora es redondo y más grande, para tocarlo con más comodidad.' },
       { id: '2026-12-08-medidas-ciclo', title: '📅 Ciclo en tus mediciones', text: 'En fichas de mujeres, al registrar una medición en «Datos y asistencia» ahora puedes marcar opcionalmente el momento del ciclo ese día (y la etapa a partir de los 40 años). Queda como etiqueta en el historial de mediciones.' },
       { id: '2026-11-30-animaciones-clases', title: '🎞 Animaciones también en las clases', text: 'Si entras a «Clases» desde tu rutina, el temporizador de la clase muestra la animación del ejercicio junto al nombre. Tócala para verla en grande. El video sigue igual, más abajo.' },
+      { id: '2026-12-12-tabla-corporal', title: '🤸 Tabla final más clara en ejercicios sin peso', text: 'Al cerrar un bloque, si el ejercicio es de peso corporal, banda/liga, TRX u otro implemento sin carga, la tabla ya no te pide peso en libras: muestra directamente «Corporal», «Banda», «TRX», etc.' },
       { id: '2026-12-12-tempo', title: '⏱ Guía de tempo (ejercicios con pausa)', text: 'Cuando un ejercicio tiene tempo (por ejemplo 3-2-1: baja 3 s, pausa 2 s, sube 1 s), el temporizador ahora te guía en vivo cada bajada, pausa y subida con barra de avance, contador de repeticiones y aviso por voz o pitidos.' },
       { id: '2026-12-12-ciclo', title: '🌸 Fase del ciclo al iniciar tu rutina', text: 'En rutinas de mujeres, al iniciar el entreno puedes marcar opcionalmente en qué fase del ciclo estás hoy (o tocar «Prefiero no decir»). Se guarda junto a tus marcas y en tu ficha para ayudar a interpretar tu peso y planificar tu siguiente rutina.' },
       { id: '2026-12-12-audio', title: '🔊 Elige cómo te avisa el temporizador', text: 'Ahora puedes escoger tu «Modo de avisos» desde el inicio («Avisos del temporizador») o dentro de «⚙️ Más» en el temporizador: Voz (anuncia ejercicios, reps/tiempo e inicio), Pitidos (bips cortos que cuidan tu música en iPhone), Guiado (voz pausada y clara) o Silencio / solo vibración. Incluye botón «Probar sonido».' },
@@ -8599,7 +8617,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       'blk-marcas': { ctx: 'block',   v: 1, sel: function(r) { return r.querySelector('.set-open-btn'); }, title: '📝 Marcas anteriores', text: 'Aquí anotas el peso y las repeticiones de cada serie y ves lo que hiciste la última vez para superarlo.' },
       'blk-timer':  { ctx: 'block',   v: 2, sel: function(r) { return r.querySelector('.gd-start') || r.querySelector('.sr-btn'); }, title: '⏱ Temporizador', text: 'Toca este botón redondo «▶ INICIAR» para empezar. Te dice cuándo trabajar y cuándo descansar, con voz y sonido.' },
       'win-marcas': { ctx: 'marcas',  v: 1, sel: function(r) { return r.querySelector('.sf-go') || r.querySelector('.sf-prev'); }, title: '⤴️ Montar marca anterior', text: 'Con este botón copias tu marca anterior a las series de hoy. Luego solo ajustas lo que cambie.' },
-      'win-desglose': { ctx: 'desglose', v: 1, sel: function(r) { return r.querySelector('.bd-in'); }, title: '📝 Anota tus cargas', text: 'Escribe aquí el peso y las repeticiones que hiciste. Es opcional: si lo dejas vacío no pasa nada.' },
+      'win-desglose': { ctx: 'desglose', v: 2, sel: function(r) { return r.querySelector('.bd-in'); }, title: '📝 Anota tus cargas', text: 'Escribe aquí el peso y las repeticiones que hiciste (en ejercicios corporales, con banda o TRX solo anotas tus reps). Es opcional: si lo dejas vacío no pasa nada.' },
       'win-salud':  { ctx: 'salud',   v: 1, sel: function(r) { return r.querySelector('#tc_al'); }, title: '🩺 Tu ficha de salud', text: 'Anota alergias, medicamentos y a quién llamar en una emergencia. Al final toca «Guardar». Solo la ven tú y los coaches.' },
       'win-push':   { ctx: 'push',    v: 1, sel: function(r) { return r.querySelector('.push-go'); }, title: '🔔 Actívalas aquí', text: 'Toca este botón y, cuando tu celular pregunte, elige «Permitir».' },
       'tm-serie':   { ctx: 'timer',   v: 2, sel: function(r) { return r.querySelector('#tm_round'); }, title: '🔵 Dónde vas', text: 'Este botón azul, arriba a la derecha, te dice en qué serie o ronda estás. Tócalo si necesitas cambiar de lugar.' },
@@ -15822,11 +15840,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       card.querySelectorAll('.set-rows').forEach(function(h) {
         var key = h.getAttribute('data-key'), timed = h.getAttribute('data-timed') === '1';
         ensureSetRows(key, n, true);
-        var hasW = !!h.querySelector('input[id^="pw_"]');
-        if (timed && !hasW) return;   // los segundos de los ejercicios por tiempo ya se anotan solos
         var box = h.closest('.exercise-item-box:not(.alt-off)'), nmEl = box && box.querySelector('.ex-name');
         if (!box) return;   // cuadro de un ejercicio alterno que no está activo: no se muestra (salía un cuadro de más)
         var nm = nmEl ? nmEl.innerText.replace(/^[A-C1-9]\s/, '').trim() : 'Ejercicio';
+        var notesEl = box.querySelector('.ex-notes'), notesTxt = notesEl ? notesEl.innerText : '';
+        var metaW = !(SETMETA[key] && SETMETA[key].w === false);
+        var hasWInp = !!h.querySelector('input[id^="pw_"]');
+        var anySavedW = false;
+        if (hasWInp) {
+          for (var jw = 0; jw < n; jw++) {
+            var wChk = document.getElementById('pw_' + key + '_' + jw);
+            if (wChk && /\d/.test(String(wChk.value || ''))) { anySavedW = true; break; }
+          }
+        }
+        var noWLbl = anySavedW ? '' : exNoWeightLabel(nm, notesTxt, metaW);
+        var askW = hasWInp && !noWLbl;
+        if (timed && !askW) return;   // los segundos de los ejercicios por tiempo sin peso ya se anotan solos
         var rows = '', anyT = false;
         for (var i = 0; i < n; i++) {
           var w = document.getElementById('pw_' + key + '_' + i), rp = document.getElementById('pr_' + key + '_' + i);
@@ -15835,10 +15864,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             return '<input type="text" inputmode="decimal" class="bd-in' + (inp.classList.contains('prefilled') ? ' pre' : '') + '" data-k="' + escHtml(key) + '" data-i="' + i + '" data-kind="' + kind + '" value="' + escHtml(inp.value) + '" placeholder="' + ph + '" oninput="bdInput(this)">';
           };
           var tSec = cttGet(key, i); if (tSec != null) anyT = true;
-          rows += '<div class="bd-row"><span class="bd-n">S' + (i + 1) + '</span>' + (w ? cell(w, 'pw', 'lbs') : '') + cell(rp, 'pr', timed ? 'seg' : 'reps') + '<span class="bd-t">' + (tSec != null ? wkFmt(tSec) : '') + '</span></div>';
+          var wCell = askW && w
+            ? cell(w, 'pw', 'lbs')
+            : (noWLbl ? '<span style="flex:1; min-width:0; text-align:center; font-size:0.78rem; font-weight:800; color:#9fe8c8; background:#12241f; border:1px solid #244a40; border-radius:8px; padding:8px 4px;">' + escHtml(noWLbl) + '</span>' : '');
+          rows += '<div class="bd-row"><span class="bd-n">S' + (i + 1) + '</span>' + wCell + cell(rp, 'pr', timed ? 'seg' : 'reps') + '<span class="bd-t">' + (tSec != null ? wkFmt(tSec) : '') + '</span></div>';
         }
         if (rows) {
-          var hdr = '<div class="bd-hd"><span class="bd-n"></span>' + (hasW ? '<span>Peso (lbs)</span>' : '') + '<span>' + (timed ? 'Segundos' : 'Reps') + '</span><span class="bd-t">Tiempo</span></div>';
+          var wHdr = askW ? '<span>Peso (lbs)</span>' : (noWLbl ? '<span>Carga</span>' : '');
+          var hdr = '<div class="bd-hd"><span class="bd-n"></span>' + wHdr + '<span>' + (timed ? 'Segundos' : 'Reps') + '</span><span class="bd-t">Tiempo</span></div>';
           html += '<div style="margin-top:12px; text-align:left;"><div style="font-size:0.9rem; font-weight:800;">' + escHtml(nm) + '</div>' + hdr + rows + '</div>';
         }
       });
