@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-12-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-13-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -4405,8 +4405,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     // Detecta ejercicios sin peso externo (peso corporal, banda/liga, TRX, fitball, etc.) para no pedir lbs en la tabla final
     function exNoWeightLabel(name, notes, pesoFlag) {
       var raw = String(name || '') + ' ' + String(notes || '');
-      var s = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      var hasExtWeight = /\b(mancuerna|mancuernas|barra|barras|disco|discos|kettlebell|kb\b|pesa\s*rusa|polea|maquina|prensa|smith|hack|lastre|lastrad[oa]|chaleco|balon\s*medicinal|med\s*ball|wall\s*ball|saco|costal|cable|pec\s*deck|contractor|multipower|landmine)\b/.test(s);
+      var plain = function(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+      var all = plain(raw).replace(/\bbarras?\s*(?:fijas?|paralelas?|de\s*dominadas?)\b/g, ' ');   // la barra fija y las paralelas no son una carga
+      var s = plain(name);   // el tipo de ejercicio se decide por el NOMBRE: en las notas hay frases como «abdominales apretados» o «calienta con banda» que no significan «sin peso»
+      var hasExtWeight = /\b(mancuerna|mancuernas|barra|barras|disco|discos|kettlebell|kb\b|pesa\s*rusa|polea|maquina|prensa|smith|hack|lastre|lastrad[oa]|chaleco|balon\s*medicinal|med\s*ball|wall\s*ball|saco|costal|cable|pec\s*deck|contractor|multipower|landmine)\b/.test(all);
       if (pesoFlag !== false && hasExtWeight) return '';
       if (/\btrx\b|suspension/.test(s)) return 'TRX';
       if (/\banillas?\b/.test(s)) return 'Anillas';
@@ -4415,8 +4417,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (/\bbosu\b/.test(s)) return 'Bosu';
       if (/\b(slider|sliders|deslizador|deslizadores)\b/.test(s)) return 'Deslizadores';
       if (/\b(rueda\s*abdominal|ab\s*wheel)\b/.test(s)) return 'Rueda';
-      if (pesoFlag === false) return 'Corporal';
-      if (/\b(peso\s*corporal|corporal|sin\s*peso|calistenia|plancha|plank|flexion(?:es)?\s*(?:de\s*pecho|de\s*brazo|en\s*suelo|diamante|inclinada|declinada|con\s*rodillas)?|lagartija|lagartijas|push[\s-]?ups?|burpees?|jumping\s*jacks?|saltos?\s*de\s*tijera|escalador(?:es)?|mountain\s*climbers?|dead\s*bug|bird\s*dog|bicho\s*muerto|superman|hollow|puente\s*de\s*gluteo|crunch(?:es)?|abdominales?|elevacion\s*de\s*piernas|tijeras|v[\s-]?ups?|sit[\s-]?ups?|russian\s*twist|bicicleta\s*en\s*suelo|air\s*squat|sentadilla\s*(?:libre|al\s*aire|isometrica|en\s*pared|con\s*salto)|wall\s*sit|zancada\s*libre|estocada\s*libre|fondos?\s*en\s*(?:banco|paralelas|suelo|silla)|dominadas?|pull[\s-]?ups?|chin[\s-]?ups?|australian\s*pull|remo\s*invertido|paseo\s*de\s*oso|bear\s*crawl|gusano|inchworm|trote|skater|pogo|salto\s*al\s*cajon|box\s*jump|salto\s*de\s*cuerda|double\s*unders?|movilidad|estiramiento|gato[\s-]?vaca|cat[\s-]?cow)\b/.test(s)) return 'Corporal';
+      if (pesoFlag === false || /\bpeso\s*corporal\b/.test(all)) return 'Corporal';
+      if (/\b(peso\s*corporal|corporal|sin\s*peso|calistenia|plancha|plank|flexion(?:es)?(?!\s*(?:de\s*)?(?:piernas?|rodillas?|femoral|isquio|codos?|munecas?|cadera|plantar|hombros?))|lagartija|lagartijas|push[\s-]?ups?|burpees?|jumping\s*jacks?|saltos?\s*de\s*tijera|escalador(?:es)?|mountain\s*climbers?|dead\s*bug|bird\s*dog|bicho\s*muerto|superman|hollow|puente\s*de\s*gluteo|crunch(?:es)?|abdominales?|elevacion\s*de\s*piernas|tijeras|v[\s-]?ups?|sit[\s-]?ups?|russian\s*twist|bicicleta\s*en\s*suelo|air\s*squat|sentadilla\s*(?:al\s*aire|isometrica|en\s*pared|con\s*salto)|wall\s*sit|fondos?\s*en\s*(?:las\s*)?(?:barras?\s*)?(?:banco|paralelas|suelo|silla)|dominadas?|pull[\s-]?ups?|chin[\s-]?ups?|australian\s*pull|remo\s*invertido|paseo\s*de\s*oso|bear\s*crawl|gusano|inchworm|trote|skater|pogo|salto\s*al\s*cajon|box\s*jump|salto\s*de\s*cuerda|double\s*unders?|movilidad|estiramiento|gato[\s-]?vaca|cat[\s-]?cow)\b/.test(s)) return 'Corporal';
       return '';
     }
     // Tempo (ej. "3-2-1" = baja 3 s, pausa 2 s, sube 1 s; opcional 4.º número = pausa arriba)
@@ -8196,6 +8198,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (pickVideoState.targetPath) {
         try {
           new Function('val', pickVideoState.targetPath + ' = val;')(link);
+          // También lo guarda bajo el nombre del ejercicio actual, para que la próxima
+          // vez que se escriba ese nombre, se sugiera solo.
+          // (targetPath termina en ".video"; hay que pasar la ruta del ejercicio, sin ese final,
+          // o no encuentra el nombre y el link elegido de la lista nunca se guardaba)
           if (/\.altVideo$/.test(pickVideoState.targetPath)) rememberAltVideo(pickVideoState.targetPath.replace(/\.altVideo$/, ''));
           else rememberVideoFromPath(pickVideoState.targetPath.replace(/\.video$/, ''));
         } catch (e) {}
@@ -9461,7 +9467,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var wRaw = String(wStr == null ? '' : wStr).trim().toLowerCase();
       var w = wkShareNumVal(wRaw);
       if (!(w > 0)) return 0;
-      var kg = /\bkg\b/.test(wRaw) ? w : (w * 0.453592);
+      var kg = /kg|kilo/.test(wRaw) ? w : (w * 0.453592);
       var rRaw = String(rStr == null ? '' : rStr).trim();
       var reps = 1;
       if (rRaw && !isTimeText(rRaw)) {
@@ -9478,6 +9484,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     function wkShareCollectStats(dayId) {
       var sess = lastSavedSess || CONGRATS_PENDING || null;
       var today = todayIso();
+      if (sess && sessDateIso(sess) !== today) sess = null;   // la app quedó abierta desde otro día: no se comparte el entreno anterior
+      if (sess && dayId && sess.day && normName(sess.day) !== normName(wkDayName(dayId))) sess = null;   // ni el de otro día de la rutina
       if (!sess) {
         var wks = loadWorkouts().filter(function(x) { return sessDateIso(x) === today; });
         if (wks.length) sess = wks[wks.length - 1];
@@ -9513,29 +9521,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             kg += wkShareSetKg(ex.l, ex.r) * sn;
           }
         });
-      } else if (dayId || lastActiveDayId) {
-        var dEl = document.getElementById(dayId || lastActiveDayId);
-        if (dEl) {
-          dEl.querySelectorAll('.exercise-variant:not([style*="display: none"]) .exercise-item-box:not(.alt-off)').forEach(function(bx) {
-            ejercicios++;
-            var rBox = null; try { rBox = readBoxSets(bx); } catch (e) {}
-            if (rBox && rBox.sets && rBox.sets.length) {
-              rBox.sets.forEach(function(st) {
-                if (!st || (!String(st.w || '').trim() && !String(st.r || '').trim())) return;
-                series++;
-                if (st.r && !isTimeText(st.r)) { var rn1 = parseInt(st.r, 10); if (rn1 > 0) reps += rn1; }
-                kg += wkShareSetKg(st.w, st.r);
-              });
-            }
-          });
-          if (!series) {
-            dEl.querySelectorAll('.set-runner').forEach(function(srEl) {
-              var sid = parseInt(String(srEl.id || '').replace('sr_', ''), 10);
-              if (SR[sid]) series += Math.max(SR[sid].cur || 0, SR[sid].base || 0);
-            });
-          }
-        }
       }
+      // Series y ejercicios de los bloques que sí se hicieron hoy (los pendientes no se cuentan como hechos)
+      try {
+        var dId = dayId || lastActiveDayId, bls = dId ? guideBlocks(dId) : [], stB = gdStatus(dId, bls), gsB = gdStore(dId), serB = 0, ejB = 0;
+        bls.forEach(function(b, i) {
+          var rB = SR[b.srId] || {}, nB = stB[i] === 'done' ? Math.max(rB.cur || 0, rB.base || 0) : Math.max(rB.cur || 0, gsB.n[b.key] || 0);
+          if (!(nB > 0)) return;
+          serB += nB; ejB += b.el.querySelectorAll('.exercise-item-box:not(.alt-off)').length;
+        });
+        series = Math.max(series, serB); ejercicios = Math.max(ejercicios, ejB);
+      } catch (eB) {}
       return {
         day: dayTitle || 'Entrenamiento del día',
         kg: Math.round(kg),
@@ -9740,23 +9736,28 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         c.fillText('BENESSERE GYM', 222, 92);
         c.fillStyle = '#00e5ff'; c.font = '700 30px system-ui, -apple-system, sans-serif';
         c.fillText('Juntos somos más fuertes', 222, 148);
-        c.textAlign = 'right'; c.fillStyle = '#d0d7e2'; c.font = '700 28px system-ui, sans-serif';
+        c.font = '900 46px system-ui, -apple-system, sans-serif';
+        var fMax = W - 72 - (222 + c.measureText('BENESSERE GYM').width) - 30, fPx = 28;
+        do { c.font = '700 ' + fPx + 'px system-ui, sans-serif'; } while (c.measureText(st.fecha.toUpperCase()).width > fMax && --fPx > 14);   // fechas largas («miércoles 23 de septiembre»): letra más chica para no montarse en el nombre
+        c.textAlign = 'right'; c.fillStyle = '#d0d7e2';
         c.fillText(st.fecha.toUpperCase(), W - 72, 118);
 
         // Panel inferior translúcido (deja libre el centro para la foto)
-        var py = hasPh ? 1050 : 760, ph = H - py - 150;
+        c.font = '900 58px system-ui, sans-serif';
+        var dLines = wkShareWrap(c, st.day, W - 210, 2);
+        var ph = 144 + dLines.length * 66 + 2 * 186 + 28 + 46, py = H - 170 - ph;   // alto justo para lo que lleva, sin hueco vacío abajo
         wkShareRRect(c, 60, py, W - 120, ph, 38);
         c.fillStyle = hasPh ? 'rgba(11,13,16,0.82)' : 'rgba(15,19,26,0.88)'; c.fill();
         c.lineWidth = 4; c.strokeStyle = 'rgba(0,229,255,0.65)'; c.stroke();
 
         c.textAlign = 'left'; c.textBaseline = 'top';
-        wkShareRRect(c, 104, py + 46, 360, 48, 24);
+        c.font = '900 26px system-ui, sans-serif';
+        wkShareRRect(c, 104, py + 46, c.measureText('✓  ENTRENO COMPLETADO').width + 40, 48, 24);
         c.fillStyle = '#ff6d00'; c.fill();
-        c.fillStyle = '#000000'; c.font = '900 26px system-ui, sans-serif';
+        c.fillStyle = '#000000';
         c.fillText('✓  ENTRENO COMPLETADO', 124, py + 57);
 
         c.fillStyle = '#ffffff'; c.font = '900 58px system-ui, sans-serif';
-        var dLines = wkShareWrap(c, st.day, W - 210, 2);
         dLines.forEach(function(ln, li) { c.fillText(ln, 104, py + 116 + li * 66); });
 
         // Cuadrícula 2x2 de métricas
@@ -9827,10 +9828,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         c.fillText(wkShareWrap(c, st.day, W - 184, 1)[0] || '', 92, my + 190);
 
         // Franja horizontal limpia de métricas
-        var sy = my + 264, sw = (W - 184) / 4;
+        var sy = my + 264, sxs = [0, 0.36, 0.55, 0.81];   // la primera columna (kg) es más ancha: ahí va el número más largo
         c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(92, sy, W - 184, 2);
         stats4.forEach(function(it, idx) {
-          var sx = 92 + idx * sw;
+          var sx = 92 + sxs[idx] * (W - 184);
           c.fillStyle = it.col; c.font = '900 50px system-ui, sans-serif';
           c.fillText(it.v, sx, sy + 28);
           c.fillStyle = '#b4bfd0'; c.font = '800 22px system-ui, sans-serif';
@@ -13299,7 +13300,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (n != null) g.nuevos = n;
       g.cobroAct = vNum('rg_cobro_act');
       g.activosAct = vNum('rg_activos_act');
-      g.mes = (REC.meta.to || todayIso()).slice(0, 7);
+      g.mes = recBuildList().ref.slice(0, 7);   // el mismo mes que se muestra en el título
       try { localStorage.setItem(REC_GOALS_KEY, JSON.stringify(g)); } catch (e) {}
       REC.tpls = (REC.tpls || []).filter(function(x) { return x && x.id !== REC_GOALS_ID; });
       REC.tpls.push({ id: REC_GOALS_ID, tipo: 'otro', titulo: '⚙️ Metas (no borrar)', texto: JSON.stringify(g) });
@@ -13317,7 +13318,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var cut30 = addDaysIso(ref, -30), cut60 = addDaysIso(ref, -60), mesAct = String(ref || todayIso()).slice(0, 7);
       var activos30 = 0, prev30 = 0, kept30 = 0, nuevosMes = {}, hasPeople = Object.keys(people).length > 0;
       var has2Months = !!(REC.meta && REC.meta.from && REC.meta.from <= addDaysIso(ref, -45));
-      var hasPrevMonth = !!(REC.meta && REC.meta.from && REC.meta.from < mesAct + '-01');
+      var hasPrevMonth = !!(REC.meta && REC.meta.from && REC.meta.from <= addDaysIso(mesAct + '-01', -30));   // con menos de un mes previo, casi todos parecerían nuevos
       Object.keys(people).forEach(function(k) {
         if (staff[k]) return;
         var q = people[k], d = q.d || [], x = q.x || [];
@@ -14021,7 +14022,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var s = String(raw == null ? '' : raw).replace(/\s*[—–-]+\s*EP\s*\d+(?:[.,]\d+)?/gi, '').replace(/[🔥💪⚡🎯⏱🏆✔✅]/g, '').trim();
       if (!s || s === '-') return '';
       s = s.replace(/\breps?\b/gi, 'repeticiones').replace(/\bsegs?\b/gi, 'segundos').replace(/\bmins?\b/gi, 'minutos');
-      s = s.replace(/(\d+)\s*s\b/gi, '$1 segundos').replace(/(\d+)\s*m\b/gi, '$1 minutos').replace(/(\d+)\s*[-–]\s*(\d+)/g, '$1 a $2');
+      s = s.replace(/(\d+)\s*s\b/gi, '$1 segundos').replace(/(\d+)\s*m\b/gi, '$1 metros');   // «200 m» son metros (los minutos se escriben «min»)
+      s = s.replace(/\d+(?:\s*[-–]\s*\d+){2,}/g, function(p) { return p.split(/\s*[-–]\s*/).join(', '); }).replace(/(\d+)\s*[-–]\s*(\d+)/g, '$1 a $2');   // 12-10-8 = pirámide; 8-12 = rango
       return s.replace(/·/g, ', ').replace(/\s+/g, ' ').trim();
     }
     function ctExerciseSpeech(ph) {
@@ -14089,7 +14091,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     // Voz del temporizador: solo se inicializa/desbloquea cuando el cliente eligió un modo con voz (Voz o Guiado).
     // En modo Pitidos o Silencio NUNCA se llama speechSynthesis para no cortar la música en iPhone.
-    var SPK = { ok: false, voice: null, cur: null, seq: 0 };
+    var SPK = { ok: false, voice: null, cur: null, seq: 0, until: 0 };   // until: hasta cuándo se calcula que sigue hablando (para que el tempo no corte una frase)
     function tmrVoicePick() {
       try {
         var vs = window.speechSynthesis.getVoices() || [], best = null;
@@ -14113,7 +14115,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     try {
       if (window.speechSynthesis) { tmrVoicePick(); if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', tmrVoicePick); else window.speechSynthesis.onvoiceschanged = tmrVoicePick; }
-      var _tmrGestureUnlock = function() {
+      // Solo al empezar a entrenar (o con el temporizador abierto): un toque cualquiera en la app no debe tocar el audio, o en iPhone se corta la música
+      var _tmrGestureUnlock = function(ev) {
+        var tg = ev && ev.target, go = CT.active || (typeof WK !== 'undefined' && WK.start) || (tg && tg.closest && tg.closest('.sr-btn, .gd-start, .gm-go, .wk-btn, #tm_overlay, [onclick*="startCircuitTimer"], [onclick*="cls"], [onclick*="wkStart"], [onclick*="guide"]'));
+        if (!go) return;
         if (!tmrIsSilent()) tmrAudio(true);
         if (tmrIsVoice()) tmrSpeakUnlock();
       };
@@ -14135,9 +14140,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         u.rate = (tmrAlertMode() === 'guiado') ? 0.82 : 1.0;
         u.pitch = 1.0; u.volume = 1.0;
         if (SPK.voice) { u.voice = SPK.voice; u.lang = SPK.voice.lang; } else u.lang = 'es-MX';
-        u.onend = function() { if (SPK.cur === u) SPK.cur = null; };
+        SPK.until = Date.now() + 400 + String(txt).length * 75 / u.rate;
+        u.onend = function() { if (SPK.cur === u) { SPK.cur = null; SPK.until = 0; } };
         u.onerror = function(ev) {
-          if (SPK.cur === u) SPK.cur = null;
+          if (SPK.cur === u) { SPK.cur = null; SPK.until = 0; }
           var err = ev && ev.error;
           if (fallbackCue && err && err !== 'canceled' && err !== 'interrupted') tmrPlayCue(fallbackCue);
         };
@@ -14198,7 +14204,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (!busyWarn) {
           if (mode === 'pitidos') tmrBeep(seg.freq, 90, 0, 0.55);
           else if (mode === 'voz' || mode === 'guiado') {
-            if (!(rep === 1 && seg.k === 'down')) tmrSpeak(seg.say);
+            if (Date.now() < SPK.until) tmrBeep(seg.freq, 90, 0, 0.4);   // la voz sigue diciendo otra cosa (el ejercicio, «faltan 20 segundos»): marca con un bip y no la corta
+            else if (!(rep === 1 && seg.k === 'down')) tmrSpeak(seg.say);
           } else if (mode === 'silencio') tmrVibrate(35);
         }
       } else if (CT.tempoSec !== secKey) {
@@ -15125,6 +15132,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       if (url === null) return;
       url = String(url || '').trim();
       if (!url) return;
+      if (!ytIdStrict(url)) { await appAlert('Ese link no parece un video de YouTube. Cópialo de nuevo desde YouTube.'); return; }
       vtestEnsureEditable();
       vtestApplyLink(idx, url);
     }
@@ -15149,10 +15157,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
     }
     function vtestOnPicked(path, link) {
       var idx = VTEST.replacingIdx;
-      if (idx == null || !VTEST.items[idx]) return;
-      var it = VTEST.items[idx];
-      if (it.path !== path) return;
       VTEST.replacingIdx = null;
+      if (idx == null || !VTEST.items[idx]) return;
+      var it = VTEST.items[idx], mR = document.getElementById('modal_video_review');
+      if (it.path !== path || !(mR && mR.classList.contains('active'))) return;   // se eligió un video desde otro lado: no se tocan los demás ejercicios de la lista
       if (VTEST.kind === 'routine' && it.paths && it.paths.length > 1) {
         it.paths.slice(1).forEach(function(p) { try { new Function('val', p + ' = val;')(link); } catch (e) {} });
         renderDays();
