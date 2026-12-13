@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-13-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-13-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -2647,7 +2647,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }
         h += '<div><label class="med-lbl">' + f.label + (f.unit && f.unit !== 'nivel' ? ' (' + f.unit + ')' : '') + '</label>' + measureInputHtml(f, pre) + '</div>';
       });
-      h += '<div id="' + pre + 'ciclo_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Momento del ciclo ese día</label><select class="med-in" id="' + pre + 'm_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select><div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">Esto se guarda con tu medición y lo ve tu coach.</div><div id="' + pre + 'ciclo_sug" style="display:none; margin-top:6px;"></div></div>' +
+      h += '<div id="' + pre + 'ciclo_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Momento del ciclo ese día</label><select class="med-in" id="' + pre + 'm_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select><div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">Esto se guarda con tu medición.</div><div id="' + pre + 'ciclo_sug" style="display:none; margin-top:6px;"></div></div>' +
         '<div id="' + pre + 'etapa_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Etapa</label><select class="med-in" id="' + pre + 'm_etapa" onchange="syncFemFields(\'' + pre + '\')"><option value="">Sin marcar</option><option value="premeno">Premenopausia</option><option value="meno">Menopausia</option></select></div>';
       return h;
     }
@@ -19113,7 +19113,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var d = new Date(iso + 'T12:00:00'), lbl = WD_NAMES[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' de ' + PEND_MESES[d.getMonth()];
       el.innerHTML = '<b style="color:#fff;">' + escHtml(lbl) + ':</b> ' + (txt.length ? txt.map(escHtml).join(' · ') : (isCoachView() ? 'entrada al gym' : 'entrenado ✔'));
     }
-    // ----- Mi calendario de periodo (opcional, solo clientGender === 'a', sin menopausia, oculto a coaches y clases) -----
+    // ----- Mi calendario de periodo (opcional, solo clientGender === 'a', sin menopausia, oculto a coaches y clases; en «🧪 Probar» se ve en solo lectura) -----
     var PER_YM = '', PER_TIMER = null, PER_DIRTY = false, PER_SYNC_OK = {};
     function perSyncKey() { return (athleteActiveState ? normName(athleteActiveState.clientName) : '') + '|' + (athleteRoutineId || ''); }
     function perSyncDone() { var k = perSyncKey(); return !!(k && PER_SYNC_OK[k]); }
@@ -19132,6 +19132,30 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function perCanSync() {
       return perCanShow() && !!athleteRoutineId;
+    }
+    // «🧪 Probar» del coach: mismo calendario que ve la clienta, en solo lectura, con el cp más reciente que bajó de la hoja.
+    // Nunca escribe: no marca, no borra, no cambia el interruptor, no sube cp ni toca per_on / per_cal_v1.
+    function perProbarView() {
+      try {
+        var st = athleteActiveState;
+        if (!st || st.clientGender !== 'a') return false;
+        if (typeof PRUEBA === 'undefined' || !PRUEBA.on || !PRUEBA.client || PRUEBA.preview) return false;
+        if (typeof COACH === 'undefined' || !COACH) return false;
+        if (typeof CLS_VIEW !== 'undefined' && CLS_VIEW) return false;
+        if (st.coachMsgTitle === '__CLASES__') return false;
+        if (cicloIsMeno(st)) return false;
+        return true;
+      } catch (e) { return false; }
+    }
+    function perProbarDates() {
+      var best = null;
+      try {
+        loadSessions().forEach(function(x) {
+          if (!x || x.k !== 'meta' || !x.cp || typeof x.cp !== 'object' || !x.cp.at || !Array.isArray(x.cp.f)) return;
+          if (!best || String(x.cp.at) > String(best.at)) best = { at: String(x.cp.at), f: x.cp.f };
+        });
+      } catch (e) {}
+      return best ? perCleanDates(best.f) : [];
     }
     function perCleanDates(arr) {
       var today = todayIso(), cut = addDaysIso(today, -366), set = {};
@@ -19296,7 +19320,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     async function perClear() {
       if (!perCanShow()) return;
-      if (!(await appConfirm('Se borrará de la app. Para borrar también las copias guardadas en la hoja, pídeselo al gym.'))) return;
+      if (!(await appConfirm('Se borrará de la app.'))) return;
       clearTimeout(PER_TIMER); PER_TIMER = null; PER_DIRTY = false;
       var nowAt = new Date().toISOString();
       perSaveLocal({ at: nowAt, f: [] });
@@ -19322,14 +19346,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function perPaint() {
       var el = document.getElementById('ath_per_box'); if (!el) return;
-      if (!perCanShow()) { el.innerHTML = ''; return; }
+      if (!perCanShow()) { el.innerHTML = perProbarView() ? perProbarHtml() : ''; return; }
       var on = perIsOn();
       var hdr = '<div class="dx-card" style="border-color:' + (on ? '#5a2b3d' : 'var(--border)') + ';">' +
         '<label style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;">' +
           '<span class="dx-ttl" style="color:#ff8fb3;">🗓️ Mi calendario de periodo (opcional)</span>' +
           '<input type="checkbox" id="per_tog" ' + (on ? 'checked ' : '') + 'onchange="perToggle(this.checked)" style="width:20px; height:20px; accent-color:#ff6b9a; flex-shrink:0;">' +
         '</label>' +
-        '<div class="dx-note" style="margin-top:6px;">Es opcional. Tus fechas se guardan en la hoja de datos del gym para que no las pierdas si cambias de celular. Tu coach no las ve en la app, pero quien administra la hoja o tenga tu link podría verlas. No compartas tu link.</div>';
+        '<div class="dx-note" style="margin-top:6px;">Es opcional. Tus fechas se guardan para que no las pierdas si cambias de celular. No compartas tu link.</div>';
       if (!on) { el.innerHTML = hdr + '</div>'; return; }
       var cur = perLoad(), info = perCalc(cur.f), today = todayIso(), nowYm = today.slice(0, 7), minYm = addDaysIso(today, -365).slice(0, 7);
       if (!PER_YM || PER_YM > nowYm) PER_YM = nowYm;
@@ -19355,6 +19379,36 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         estHtml +
         '<div class="dx-note" style="margin-top:4px;">Es un cálculo aproximado. No sirve como método anticonceptivo.</div>' +
         (cur.f.length ? '<button type="button" onclick="perClear()" style="margin-top:10px; width:100%; background:transparent; border:1px solid #7a334a; color:#ff9bb9; border-radius:8px; padding:8px; font-size:0.78rem; font-weight:800; cursor:pointer;">🗑️ Borrar mi calendario</button>' : '') +
+        '</div>';
+    }
+    function perProbarHtml() {   // solo lectura (🧪 Probar): sin interruptor activo, sin botones en los días y sin «Borrar»
+      var dates = perProbarDates();
+      var hdr = '<div class="dx-card" style="border-color:' + (dates.length ? '#5a2b3d' : 'var(--border)') + ';">' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+          '<span class="dx-ttl" style="color:#ff8fb3;">🗓️ Mi calendario de periodo (opcional)</span>' +
+          '<span style="font-size:0.68rem; font-weight:800; color:#ffd60a; border:1px solid #ffd60a; border-radius:6px; padding:2px 6px; flex-shrink:0;">🧪 Solo ver</span>' +
+        '</div>';
+      if (!dates.length) return hdr + '<div class="dx-note" style="margin-top:8px;">La clienta no ha registrado fechas.</div></div>';
+      var info = perCalc(dates), today = todayIso(), nowYm = today.slice(0, 7), minYm = addDaysIso(today, -365).slice(0, 7);
+      if (!PER_YM || PER_YM > nowYm) PER_YM = nowYm;
+      if (PER_YM < minYm) PER_YM = minYm;
+      var ym = PER_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
+      for (var i = 0; i < off; i++) cells += '<span></span>';
+      for (var d = 1; d <= nDays; d++) {
+        var iso = ym + '-' + pad2(d), mk = !!info.set[iso], isEst = !mk && info.nextIso === iso;
+        if (mk) count++;
+        cells += '<span class="cal-d' + (mk ? ' per' : (isEst ? ' per-est' : '')) + (iso === today ? ' hoy' : '') + (iso > today ? ' fut' : '') + '">' + d + '</span>';
+      }
+      var estHtml = info.nextIso
+        ? '<div style="margin-top:8px; background:#23131b; border:1px solid #5a2b3d; border-radius:8px; padding:8px 10px; font-size:0.82rem; color:#ffd6e5;">📅 Próximo periodo: alrededor del <b>' + escHtml(fechaLargaEs(info.nextIso)) + '</b></div>'
+        : '<div class="dx-note" style="margin-top:8px;">Aún no hay dos periodos marcados (con 21 a 40 días entre inicios) para calcular una fecha aproximada.</div>';
+      return hdr +
+        '<div class="cal-nav" style="margin-top:10px;"><button type="button" aria-label="Mes anterior" onclick="perMove(-1)"' + (ym <= minYm ? ' disabled' : '') + '>‹</button><b>' + calMesTxt(ym) + '</b><button type="button" aria-label="Mes siguiente" onclick="perMove(1)"' + (ym >= nowYm ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="cal-grid">' + cells + '</div>' +
+        '<div class="dx-note">Fechas que registró la clienta (solo lectura).' + (count ? ' (' + count + (count === 1 ? ' día marcado este mes)' : ' días marcados este mes)') : '') + '</div>' +
+        estHtml +
+        '<div class="dx-note" style="margin-top:4px;">Es un cálculo aproximado. No sirve como método anticonceptivo.</div>' +
         '</div>';
     }
     function datosExtraPaint() { var v = null; try { v = visitData(); } catch (e) {} try { calPaint(v); } catch (e) {} try { perPaint(); } catch (e) {} try { logrosPaint(v); } catch (e) {} }
