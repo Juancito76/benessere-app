@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-12-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-12-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -11983,7 +11983,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       recEnsureTpls();
     }
     var REC_STAFF_ID = '_nocompite', REC_STAFF_OPS_KEY = 'bn_rec_nocompite';   // quién es Staff en Los mejores del año (sin medalla)
-    function recTplsOf(tipo) { return REC.tpls.filter(function(t) { return t.tipo === tipo && t.id !== REC_STAFF_ID; }); }
+    var REC_GOALS_ID = '_metas', REC_GOALS_KEY = 'bn_rec_metas_v1';   // metas de Recepción editables por el administrador (se comparten en plantillas)
+    function recTplsOf(tipo) { return REC.tpls.filter(function(t) { return t.tipo === tipo && t.id !== REC_STAFF_ID && t.id !== REC_GOALS_ID; }); }
     function recEnsureTpls() {   // siempre debe haber al menos un mensaje de cada tipo básico
       if (!REC.tpls || !REC.tpls.length) REC.tpls = [];
       REC_DEF_TPLS.forEach(function(d) { if (!recTplsOf(d.tipo).length) REC.tpls.push(Object.assign({}, d)); });
@@ -12491,6 +12492,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var up = REC.meta.up, ageD = up ? Math.floor((Date.now() - new Date(up).getTime()) / 86400000) : -1;
       h += '<div style="background:' + (!up || ageD >= 3 ? '#3a2a10' : '#102418') + '; border:1px solid ' + (!up || ageD >= 3 ? '#8a6d1a' : '#1f6b3b') + '; border-radius:10px; padding:9px 10px; font-size:0.8rem; margin-bottom:10px;">' +
         (up ? '📅 <b>Última carga del Excel:</b> ' + escHtml(recFmtDT(up)) + '<br><span style="color:var(--muted); font-size:0.74rem;">El reporte cubre del ' + fmtDate(REC.meta.from) + ' al ' + fmtDate(REC.meta.to) + (ageD >= 3 ? ' · <b style="color:#ffd166;">hace ' + ageD + ' días: carga uno nuevo</b>' : '') + '</span>' : '⚠️ Todavía no se ha cargado ningún Excel de accesos.') + '</div>';
+      h += recGoalsHtml(ref);
       if (cnt.nuevos) {
         var nsT = recNuevosSet(), nl = (REC.nuevos || []).filter(function(x) { return nsT[x.k]; });
         h += '<div style="background:#0f2a22; border:1px solid #06d6a0; border-radius:10px; padding:9px 10px; font-size:0.8rem; margin-bottom:10px;">' +
@@ -12515,7 +12517,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         h += '<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;"><div style="font-size:0.8rem; font-weight:800;">✏️ Mensajes guardados</div><button type="button" onclick="recTplClose()" style="background:transparent; border:1px solid #888; color:#ddd; border-radius:8px; padding:5px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✕ Cerrar</button></div>' +
           '<div style="font-size:0.7rem; color:var(--muted); margin-bottom:8px;">Puedes usar: {nombre} {nombre_completo} {dias} (días sin venir) {veces} (veces en 7 días) {mes} (días en el mes) {quien} (tu nombre).</div>';
         REC.tpls.forEach(function(t, i) {
-          if (t.id === REC_STAFF_ID) return;
+          if (t.id === REC_STAFF_ID || t.id === REC_GOALS_ID) return;
           h += '<div style="border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:6px;"><div style="display:flex; gap:6px; margin-bottom:6px;">' +
             '<select onchange="recTplSet(' + i + ',\'tipo\',this.value)" style="background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:6px; font-size:0.74rem;">' + Object.keys(REC_TIPOS).map(function(k) { return '<option value="' + k + '"' + (t.tipo === k ? ' selected' : '') + '>' + REC_TIPOS[k] + '</option>'; }).join('') + '</select>' +
             '<input type="text" value="' + escHtml(t.titulo || '') + '" oninput="recTplSet(' + i + ',\'titulo\',this.value)" placeholder="Título" style="flex:1; min-width:0; background:#0f1217; color:#fff; border:1px solid var(--border); border-radius:8px; padding:6px; font-size:0.78rem;">' +
@@ -12616,6 +12618,149 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       var ops = recStaffOps(); ops[o.k] = !o.staff; recStaffOpsSave(ops); recRender(); recStaffSync();
     }
     function recStaffEdit() { REC.staffEdit = !REC.staffEdit; recRender(); }
+    // ----- Metas de Recepción (activos, retención, cobro, nuevos del mes): editables por administrador -----
+    function recGoalsGet() {
+      var def = { activos: 350, retencion: 85, cobro: 0, cobroAct: null, nuevos: 30, activosAct: null, mes: '' };
+      var raw = null;
+      try {
+        var t = (REC.tpls || []).filter(function(x) { return x && x.id === REC_GOALS_ID; })[0];
+        if (t && t.texto) raw = JSON.parse(t.texto);
+      } catch (e) {}
+      if (!raw) { try { raw = JSON.parse(localStorage.getItem(REC_GOALS_KEY) || 'null'); } catch (e2) {} }
+      if (raw && typeof raw === 'object') {
+        if (Number(raw.activos) > 0) def.activos = Math.round(Number(raw.activos));
+        if (Number(raw.retencion) > 0 && Number(raw.retencion) <= 100) def.retencion = Math.round(Number(raw.retencion));
+        if (Number(raw.cobro) >= 0) def.cobro = Math.round(Number(raw.cobro));
+        if (raw.cobroAct != null && raw.cobroAct !== '' && !isNaN(Number(raw.cobroAct))) def.cobroAct = Math.max(0, Math.round(Number(raw.cobroAct)));
+        if (Number(raw.nuevos) >= 0) def.nuevos = Math.round(Number(raw.nuevos));
+        if (raw.activosAct != null && raw.activosAct !== '' && !isNaN(Number(raw.activosAct))) def.activosAct = Math.max(0, Math.round(Number(raw.activosAct)));
+        if (raw.mes) def.mes = String(raw.mes);
+      }
+      return def;
+    }
+    function recGoalsSave() {
+      if (REC.rol !== 'admin') return;
+      var vNum = function(id) { var el = document.getElementById(id); var s = el ? String(el.value || '').trim().replace(/[^\d.]/g, '') : ''; return s === '' ? null : Math.max(0, Math.round(Number(s))); };
+      var g = recGoalsGet();
+      var a = vNum('rg_activos'), r = vNum('rg_retencion'), c = vNum('rg_cobro'), n = vNum('rg_nuevos');
+      if (a != null && a > 0) g.activos = a;
+      if (r != null && r > 0 && r <= 100) g.retencion = r;
+      if (c != null) g.cobro = c;
+      if (n != null) g.nuevos = n;
+      g.cobroAct = vNum('rg_cobro_act');
+      g.activosAct = vNum('rg_activos_act');
+      g.mes = (REC.meta.to || todayIso()).slice(0, 7);
+      try { localStorage.setItem(REC_GOALS_KEY, JSON.stringify(g)); } catch (e) {}
+      REC.tpls = (REC.tpls || []).filter(function(x) { return x && x.id !== REC_GOALS_ID; });
+      REC.tpls.push({ id: REC_GOALS_ID, tipo: 'otro', titulo: '⚙️ Metas (no borrar)', texto: JSON.stringify(g) });
+      recSaveLocal();
+      REC.goalsEdit = false;
+      if (recUrl() && REC.pin) {
+        recPost({ a: 'rec_plantillas', pin: REC.pin, items: REC.tpls }).then(function(j) {
+          showToastTop(j && j.ok ? '✅ Metas guardadas para todo Recepción.' : 'Metas guardadas en este dispositivo (no se pudieron subir).');
+        }).catch(function() { showToastTop('Sin conexión: las metas quedaron en este dispositivo.'); });
+      } else { showToastTop('✅ Metas guardadas.'); }
+      recRender();
+    }
+    function recGoalsStats(ref) {
+      var staff = recStaffList(), people = REC.people || {};
+      var cut30 = addDaysIso(ref, -30), cut60 = addDaysIso(ref, -60), mesAct = String(ref || todayIso()).slice(0, 7);
+      var activos30 = 0, prev30 = 0, kept30 = 0, nuevosMes = {}, hasPeople = Object.keys(people).length > 0;
+      var has2Months = !!(REC.meta && REC.meta.from && REC.meta.from <= addDaysIso(ref, -45));
+      var hasPrevMonth = !!(REC.meta && REC.meta.from && REC.meta.from < mesAct + '-01');
+      Object.keys(people).forEach(function(k) {
+        if (staff[k]) return;
+        var q = people[k], d = q.d || [], x = q.x || [];
+        var inCur = d.some(function(dt) { return dt >= cut30 && dt <= ref; });
+        var inPrev = d.some(function(dt) { return dt >= cut60 && dt < cut30; });
+        if (inCur) activos30++;
+        if (inPrev) { prev30++; if (inCur) kept30++; }
+        if (hasPrevMonth) {
+          var first = (d[0] && x[0]) ? (d[0] < x[0] ? d[0] : x[0]) : (d[0] || x[0] || '');
+          if (first && first.slice(0, 7) === mesAct) nuevosMes[k] = 1;
+        }
+      });
+      (REC.nuevos || []).forEach(function(o) {
+        if (o && o.k && !staff[o.k] && String(o.f || '').slice(0, 7) === mesAct) nuevosMes[o.k] = 1;
+      });
+      var retPct = (has2Months && prev30 > 0) ? Math.round((kept30 / prev30) * 100) : null;
+      return {
+        hasPeople: hasPeople,
+        activos30: activos30,
+        retPct: retPct,
+        kept30: kept30,
+        prev30: prev30,
+        has2Months: has2Months,
+        nuevosCount: Object.keys(nuevosMes).length,
+        hasNuevosSrc: hasPrevMonth || (REC.nuevos || []).some(function(o) { return o && String(o.f || '').slice(0, 7) === mesAct; }),
+        mesAct: mesAct
+      };
+    }
+    function recGoalFmtMoney(n) { return '₡' + Number(n || 0).toLocaleString('es-CR'); }
+    function recGoalBarRow(icon, title, curTxt, goalTxt, pct, note) {
+      var hasPct = pct != null && !isNaN(pct);
+      var clamped = hasPct ? Math.max(0, Math.min(100, pct)) : 0;
+      var col = !hasPct ? '#555' : (pct >= 90 ? '#06d6a0' : (pct >= 65 ? '#00e5ff' : (pct >= 40 ? '#ffd166' : '#ff7b54')));
+      return '<div style="margin-bottom:10px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:0.8rem;">' +
+          '<span style="font-weight:800; color:#fff;">' + icon + ' ' + escHtml(title) + '</span>' +
+          '<span style="font-weight:900; color:' + (hasPct ? col : '#9aa4b2') + ';">' + escHtml(curTxt) + (goalTxt ? ' <span style="color:#8a93a6; font-weight:700;">/ ' + escHtml(goalTxt) + '</span>' : '') + (hasPct ? ' <span style="font-size:0.72rem;">(' + pct + '%)</span>' : '') + '</span>' +
+        '</div>' +
+        '<div style="height:8px; background:#1c222e; border-radius:999px; overflow:hidden; margin:4px 0 3px;">' +
+          '<div style="height:100%; width:' + clamped + '%; background:' + col + '; border-radius:999px; transition:width .25s;"></div>' +
+        '</div>' +
+        (note ? '<div style="font-size:0.68rem; color:var(--muted); line-height:1.35;">' + escHtml(note) + '</div>' : '') +
+      '</div>';
+    }
+    function recGoalsHtml(ref) {
+      var g = recGoalsGet(), s = recGoalsStats(ref), isAdmin = REC.rol === 'admin';
+      var sameMonth = !g.mes || g.mes === s.mesAct;
+      var actVal = (g.activosAct != null && sameMonth) ? g.activosAct : (s.hasPeople ? s.activos30 : null);
+      var actPct = (actVal != null && g.activos > 0) ? Math.round((actVal / g.activos) * 100) : null;
+      var actNote = (g.activosAct != null && sameMonth)
+        ? 'Dato de cobro activo ingresado manualmente por administración.'
+        : (s.hasPeople ? 'Calculado con accesos de los últimos 30 días (sin staff). Recepción aún no recibe la lista de cobro.' : 'Carga el Excel de accesos para calcular los activos.');
+      var retPctBar = (s.retPct != null && g.retencion > 0) ? Math.round((s.retPct / g.retencion) * 100) : null;
+      var retNote = s.retPct != null
+        ? (s.kept30 + ' de ' + s.prev30 + ' socios que vinieron hace 31–60 días siguieron viniendo en los últimos 30 días.')
+        : 'Sin historial suficiente (se necesitan reportes que cubran al menos 45 días).';
+      var cobroCur = (g.cobroAct != null && sameMonth) ? g.cobroAct : null;
+      var cobroPct = (cobroCur != null && g.cobro > 0) ? Math.round((cobroCur / g.cobro) * 100) : null;
+      var cobroNote = cobroCur != null
+        ? 'Cobro acumulado ingresado manualmente por administración.'
+        : 'Sin datos automáticos de cobro en Recepción (el reporte actual solo registra accesos).';
+      var nuevosVal = s.hasPeople ? s.nuevosCount : null;
+      var nuevosPct = (nuevosVal != null && g.nuevos > 0) ? Math.round((nuevosVal / g.nuevos) * 100) : null;
+      var nuevosNote = s.hasNuevosSrc
+        ? 'Socios detectados como nuevos en ' + s.mesAct + ' según las cargas de accesos.'
+        : 'Sin historial del mes anterior todavía para distinguir nuevos de existentes.';
+
+      var h = '<div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">' +
+          '<div style="font-size:0.9rem; font-weight:900; color:var(--primary);">🎯 Metas de Recepción <span style="font-size:0.72rem; color:var(--muted); font-weight:700;">(' + escHtml(s.mesAct) + ')</span></div>' +
+          (isAdmin ? '<button type="button" onclick="REC.goalsEdit=!REC.goalsEdit; recRender();" style="background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:8px; padding:4px 9px; font-size:0.72rem; font-weight:800; cursor:pointer;">' + (REC.goalsEdit ? '✕ Cancelar' : '✏️ Editar metas') + '</button>' : '') +
+        '</div>';
+      if (isAdmin && REC.goalsEdit) {
+        h += '<div style="background:#0f1217; border:1px solid #2b3240; border-radius:10px; padding:10px; margin-bottom:10px;">' +
+          '<div style="font-size:0.74rem; color:#ffd166; margin-bottom:8px;">Solo visible para administrador. Los campos opcionales vacíos usan los datos automáticos de accesos.</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+            '<div><label style="display:block; font-size:0.7rem; color:var(--muted); margin-bottom:3px;">Meta activos de cobro</label><input type="number" id="rg_activos" value="' + g.activos + '" min="1" style="width:100%; box-sizing:border-box; background:#151922; color:#fff; border:1px solid #333; border-radius:8px; padding:8px; font-size:0.85rem;"></div>' +
+            '<div><label style="display:block; font-size:0.7rem; color:var(--muted); margin-bottom:3px;">Activos cobro hoy (opcional)</label><input type="number" id="rg_activos_act" value="' + (g.activosAct != null && sameMonth ? g.activosAct : '') + '" min="0" placeholder="Auto: ' + s.activos30 + '" style="width:100%; box-sizing:border-box; background:#151922; color:#fff; border:1px solid #333; border-radius:8px; padding:8px; font-size:0.85rem;"></div>' +
+            '<div><label style="display:block; font-size:0.7rem; color:var(--muted); margin-bottom:3px;">Meta retención (%)</label><input type="number" id="rg_retencion" value="' + g.retencion + '" min="1" max="100" style="width:100%; box-sizing:border-box; background:#151922; color:#fff; border:1px solid #333; border-radius:8px; padding:8px; font-size:0.85rem;"></div>' +
+            '<div><label style="display:block; font-size:0.7rem; color:var(--muted); margin-bottom:3px;">Meta clientes nuevos/mes</label><input type="number" id="rg_nuevos" value="' + g.nuevos + '" min="0" style="width:100%; box-sizing:border-box; background:#151922; color:#fff; border:1px solid #333; border-radius:8px; padding:8px; font-size:0.85rem;"></div>' +
+            '<div><label style="display:block; font-size:0.7rem; color:var(--muted); margin-bottom:3px;">Meta de cobro mensual (₡)</label><input type="number" id="rg_cobro" value="' + (g.cobro || '') + '" min="0" placeholder="Ej: 10500000" style="width:100%; box-sizing:border-box; background:#151922; color:#fff; border:1px solid #333; border-radius:8px; padding:8px; font-size:0.85rem;"></div>' +
+            '<div><label style="display:block; font-size:0.7rem; color:var(--muted); margin-bottom:3px;">Cobro actual del mes (₡, opc.)</label><input type="number" id="rg_cobro_act" value="' + (g.cobroAct != null && sameMonth ? g.cobroAct : '') + '" min="0" placeholder="Sin datos" style="width:100%; box-sizing:border-box; background:#151922; color:#fff; border:1px solid #333; border-radius:8px; padding:8px; font-size:0.85rem;"></div>' +
+          '</div>' +
+          '<button type="button" class="btn-action-primary" style="margin-top:10px; padding:10px; font-size:0.84rem;" onclick="recGoalsSave()">💾 Guardar metas</button>' +
+        '</div>';
+      }
+      h += recGoalBarRow('👥', 'Clientes de cobro activos', actVal != null ? String(actVal) : 'Sin datos', String(g.activos), actPct, actNote);
+      h += recGoalBarRow('🔁', 'Mantenimiento / retención', s.retPct != null ? (s.retPct + '%') : 'Sin datos', g.retencion + '%', retPctBar, retNote);
+      h += recGoalBarRow('💰', 'Meta de cobro', cobroCur != null ? recGoalFmtMoney(cobroCur) : 'Sin datos', g.cobro > 0 ? recGoalFmtMoney(g.cobro) : 'Sin definir', cobroPct, cobroNote);
+      h += recGoalBarRow('🆕', 'Clientes nuevos del mes', nuevosVal != null ? String(nuevosVal) : 'Sin datos', g.nuevos > 0 ? String(g.nuevos) : 'Sin definir', nuevosPct, nuevosNote);
+      h += '</div>';
+      return h;
+    }
     function recNiceName(n) { return String(n || '').trim().toLowerCase().split(/\s+/).map(function(w, i) { return (i && /^(de|del|la|las|los|y)$/.test(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
     function recDM(iso) { return (+iso.slice(8)) + ' ' + REC_MES[+iso.slice(5, 7) - 1]; }
     function recBestData(year) {
