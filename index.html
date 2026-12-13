@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-12-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-12-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1324,6 +1324,7 @@
         <div id="daysList"></div>
         <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="addNewDay()">➕ Añadir Nuevo Día</button>
         <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 8px;" onclick="addRestDay()">🌙 Añadir Día de Descanso</button>
+        <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 8px; border-color:var(--primary); color:var(--primary);" onclick="vidTestAllRoutine()">▶ Probar todos los videos</button>
       </section>
 
       <section class="section-box">
@@ -8103,14 +8104,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
 
     function pickVideoChoose(link) {
       var cm = String(pickVideoState.targetPath || '').match(/^CLS_WORK\.items\[(\d+)\]\.sub\[(\d+)\]\.video$/);
-      if (cm) { closeModal('modal_pick_video'); clsSetVideo(parseInt(cm[1], 10), parseInt(cm[2], 10), link); setTimeout(vidBadgeAll, 250); return; }
+      if (cm) { closeModal('modal_pick_video'); clsSetVideo(parseInt(cm[1], 10), parseInt(cm[2], 10), link); setTimeout(vidBadgeAll, 250); try { vtestOnPicked(pickVideoState.targetPath, link); } catch (eV) {} return; }
       if (pickVideoState.targetPath) {
         try {
           new Function('val', pickVideoState.targetPath + ' = val;')(link);
-          // También lo guarda bajo el nombre del ejercicio actual, para que la próxima
-          // vez que se escriba ese nombre, se sugiera solo.
-          // (targetPath termina en ".video"; hay que pasar la ruta del ejercicio, sin ese final,
-          // o no encuentra el nombre y el link elegido de la lista nunca se guardaba)
           if (/\.altVideo$/.test(pickVideoState.targetPath)) rememberAltVideo(pickVideoState.targetPath.replace(/\.altVideo$/, ''));
           else rememberVideoFromPath(pickVideoState.targetPath.replace(/\.video$/, ''));
         } catch (e) {}
@@ -8118,6 +8115,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       closeModal('modal_pick_video');
       renderDays();
       setTimeout(vidBadgeAll, 150);   // el video elegido de la lista también se comprueba
+      try { vtestOnPicked(pickVideoState.targetPath, link); } catch (eV2) {}
     }
 
     // Búsqueda tolerante de ejercicios: sin acentos ni mayúsculas, palabras en cualquier orden y singular/plural (compara las primeras letras de cada palabra)
@@ -13857,7 +13855,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         if (it.id) { GD_DEMO['b:' + it.id] = true; setTimeout(function() { try { guidePaintAll(); } catch (e2) {} }, 400); }
       } catch (e) {}
     }
-    function demoFloatClose() { var w = document.getElementById('demo_float'); if (w) w.remove(); document.body.classList.remove('demo-float-open'); clearInterval(DEMO_REM_T); DEMO_REM_T = null; DEMO_SLOW = false; }
+    function demoFloatClose() {
+      var w = document.getElementById('demo_float'); if (w) w.remove();
+      document.body.classList.remove('demo-float-open'); clearInterval(DEMO_REM_T); DEMO_REM_T = null; DEMO_SLOW = false;
+      if (VTEST.on && !VTEST.switching) {
+        var hadBad = VTEST.items.some(function(x) { return x.bad; });
+        VTEST.on = false;
+        if (hadBad) vtestRenderSummary();
+      }
+    }
     // ----- Velocidad 0.5× (útil para ver bien la técnica) en la ventana de demostración -----
     var DEMO_SLOW = false;
     function demoToggleSpeed() {
@@ -14091,6 +14097,241 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       paint('Revisando ' + rows.length + ' videos…');
       for (var i = 0; i < rows.length; i++) { if (rows[i].st === 'wait') { rows[i].st = await vidCheckOne(rows[i].v.id); paint('Revisando ' + (i + 1) + ' de ' + rows.length + '…'); } }
       paint(null);
+    }
+
+    // ---- Probar todos los videos uno por uno en la ventana flotante (rutinas, clases y retos) ----
+    var VTEST = { on: false, kind: '', title: '', clsId: '', items: [], idx: 0 };
+    function vtestCollectRoutine() {
+      var seen = {}, out = [];
+      (routineDays || []).forEach(function(d, di) {
+        (d.items || []).forEach(function(it, ii) {
+          (it.sub || []).forEach(function(sb, si) {
+            if (!sb) return;
+            var pushOne = function(url, nm, isAlt) {
+              var raw = String(url || '').trim(); if (!raw) return;
+              var id = ytIdStrict(raw), key = id || raw;
+              var path = 'routineDays[' + di + '].items[' + ii + '].sub[' + si + '].' + (isAlt ? 'altVideo' : 'video');
+              var where = 'Día ' + (di + 1);
+              if (seen[key]) {
+                if (nm && seen[key].names.indexOf(nm) < 0) seen[key].names.push(nm);
+                if (seen[key].where.indexOf(where) < 0) seen[key].where.push(where);
+                seen[key].paths.push(path);
+                return;
+              }
+              seen[key] = { id: id, url: raw, names: [nm || 'Ejercicio'], where: [where], path: path, paths: [path], bad: false, fixed: false };
+              out.push(seen[key]);
+            };
+            if (sb.video) pushOne(sb.video, sb.name || 'Ejercicio', false);
+            if (sb.altVideo) pushOne(sb.altVideo, (sb.alt || sb.name || 'Ejercicio') + ' (alt.)', true);
+          });
+        });
+      });
+      return out;
+    }
+    function vtestCollectClassObj(c) {
+      var seen = {}, out = [];
+      if (!c) return out;
+      (c.items || []).forEach(function(it, bi) {
+        var blk = (it.circ && it.circ.nombre) || ('Bloque ' + (bi + 1));
+        (it.sub || []).forEach(function(sb, si) {
+          if (!sb || sb.filler) return;
+          var raw = String(sb.video || '').trim(); if (!raw) return;
+          var id = ytIdStrict(raw), key = id || raw;
+          var path = 'CLS_WORK.items[' + bi + '].sub[' + si + '].video';
+          if (seen[key]) {
+            if (sb.name && seen[key].names.indexOf(sb.name) < 0) seen[key].names.push(sb.name);
+            if (seen[key].where.indexOf(blk) < 0) seen[key].where.push(blk);
+            seen[key].paths.push(path);
+            return;
+          }
+          seen[key] = { id: id, url: raw, names: [sb.name || 'Ejercicio'], where: [blk], path: path, paths: [path], bad: false, fixed: false };
+          out.push(seen[key]);
+        });
+      });
+      return out;
+    }
+    async function vidTestAllRoutine() {
+      var list = vtestCollectRoutine();
+      if (!list.length) { await appAlert('Esta rutina todavía no tiene videos cargados para probar.'); return; }
+      vtestStart('routine', 'Rutina actual', '', list);
+    }
+    async function vidTestAllClass() {
+      if (!CLS_WORK) return;
+      var list = vtestCollectClassObj(CLS_WORK);
+      if (!list.length) { await appAlert('Esta clase/reto todavía no tiene videos cargados para probar.'); return; }
+      vtestStart('class', CLS_WORK.t || 'Clase / Reto', CLS_EDIT_ID || CLS_WORK.id || '', list);
+    }
+    async function vidTestAllSaved(id) {
+      var c = clsFind(id); if (!c) return;
+      var list = vtestCollectClassObj(c);
+      if (!list.length) { await appAlert('Esta clase/reto todavía no tiene videos cargados para probar.'); return; }
+      vtestStart('saved_class', c.t || 'Clase / Reto', id, list);
+    }
+    function vtestStart(kind, title, clsId, list) {
+      VTEST = { on: true, kind: kind, title: title, clsId: clsId || '', items: list, idx: 0 };
+      vtestShow(0);
+    }
+    function vtestShow(i) {
+      if (!VTEST.on || !VTEST.items.length) return;
+      VTEST.idx = Math.max(0, Math.min(VTEST.items.length - 1, i));
+      var it = VTEST.items[VTEST.idx], total = VTEST.items.length;
+      var label = (VTEST.idx + 1) + '/' + total + ' · ' + it.names[0] + (it.where.length ? ' (' + it.where[0] + ')' : '');
+      DEMO_FIELD = (VTEST.kind === 'routine') ? it.path : '';
+      VTEST.switching = true;
+      var opened = it.id ? demoFloatOpen(it.url, true, false, '', true, label) : false;
+      if (!opened) {
+        // Link inválido o no YouTube: abrimos una ventana flotante mínima con el aviso para que igual pueda marcarse y avanzar
+        demoFloatClose();
+        var w = document.createElement('div'); w.id = 'demo_float';
+        w.style.cssText = 'position:fixed;inset:0;z-index:100015;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:8px;';
+        w.innerHTML = '<div style="width:100%;max-width:680px;background:#111;border:2px solid #ff5252;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.8);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#1a1a1a;">' +
+            '<b id="demo_float_name" style="color:#fff;font-size:.86rem;">' + escHtml(label) + '</b>' +
+            '<button type="button" id="demo_float_x" style="background:#ff1744;color:#fff;border:0;border-radius:8px;font-weight:800;font-size:.85rem;padding:6px 12px;">✖ Cerrar</button>' +
+          '</div>' +
+          '<div style="padding:26px 16px;text-align:center;color:#ff8a80;font-weight:800;">⚠️ Este link no es un video válido de YouTube:<br><span style="font-size:.76rem;color:#aaa;word-break:break-all;font-weight:400;">' + escHtml(it.url) + '</span></div>' +
+          '</div>';
+        document.body.appendChild(w);
+        document.body.classList.add('demo-float-open');
+        document.getElementById('demo_float_x').onclick = demoFloatClose;
+        it.bad = true;
+      }
+      VTEST.switching = false;
+      VTEST.on = true;   // mantiene el estado activo mientras se navega entre videos
+      var inner = document.querySelector('#demo_float > div'); if (!inner) return;
+      var oldBar = document.getElementById('vtest_bar'); if (oldBar) oldBar.remove();
+      var badCount = VTEST.items.filter(function(x) { return x.bad; }).length;
+      var isLast = VTEST.idx === total - 1;
+      var bar = document.createElement('div'); bar.id = 'vtest_bar';
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;background:#151922;border-top:1px solid #2b3240;';
+      bar.innerHTML =
+        '<button type="button" onclick="vtestStep(-1)" ' + (VTEST.idx === 0 ? 'disabled style="opacity:.4;background:#222;color:#aaa;border:1px solid #444;border-radius:8px;padding:8px 12px;font-weight:800;font-size:.82rem;"' : 'style="background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:8px 12px;font-weight:800;font-size:.82rem;cursor:pointer;"') + '>⬅ Anterior</button>' +
+        '<button type="button" id="vtest_bad_btn" onclick="vtestToggleBad()" style="flex:1;min-width:130px;background:' + (it.bad ? '#ff1744' : '#2a1619') + ';color:' + (it.bad ? '#fff' : '#ff8a80') + ';border:1px solid #ff5252;border-radius:8px;padding:8px 10px;font-weight:900;font-size:.82rem;cursor:pointer;">' + (it.bad ? '❌ Marcado: No se ve' : '❌ No se ve') + '</button>' +
+        '<button type="button" onclick="' + (isLast ? 'vtestFinish()' : 'vtestStep(1)') + '" style="background:#06d6a0;color:#000;border:0;border-radius:8px;padding:8px 14px;font-weight:900;font-size:.82rem;cursor:pointer;">' + (isLast ? '📋 Ver resumen' : 'Siguiente ➡') + '</button>' +
+        '<div style="width:100%;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:#9aa;margin-top:2px;">' +
+          '<span>Probando ' + (VTEST.idx + 1) + ' de ' + total + (badCount ? ' · <b style="color:#ff8a80;">' + badCount + ' marcado' + (badCount === 1 ? '' : 's') + ' como «No se ve»</b>' : '') + '</span>' +
+          '<button type="button" onclick="vtestFinish()" style="background:none;border:0;color:#00e5ff;font-weight:800;font-size:.75rem;cursor:pointer;padding:2px 4px;">Terminar ahora</button>' +
+        '</div>';
+      inner.appendChild(bar);
+    }
+    function vtestStep(delta) {
+      if (!VTEST.on) return;
+      var nx = VTEST.idx + delta;
+      if (nx < 0) nx = 0;
+      if (nx >= VTEST.items.length) { vtestFinish(); return; }
+      vtestShow(nx);
+    }
+    function vtestToggleBad() {
+      if (!VTEST.on || !VTEST.items[VTEST.idx]) return;
+      var it = VTEST.items[VTEST.idx];
+      it.bad = !it.bad;
+      var b = document.getElementById('vtest_bad_btn');
+      if (b) {
+        b.style.background = it.bad ? '#ff1744' : '#2a1619';
+        b.style.color = it.bad ? '#fff' : '#ff8a80';
+        b.innerText = it.bad ? '❌ Marcado: No se ve' : '❌ No se ve';
+      }
+      var bar = document.getElementById('vtest_bar');
+      if (bar) {
+        var badCount = VTEST.items.filter(function(x) { return x.bad; }).length;
+        var sp = bar.querySelector('div span');
+        if (sp) sp.innerHTML = 'Probando ' + (VTEST.idx + 1) + ' de ' + VTEST.items.length + (badCount ? ' · <b style="color:#ff8a80;">' + badCount + ' marcado' + (badCount === 1 ? '' : 's') + ' como «No se ve»</b>' : '');
+      }
+    }
+    function vtestFinish() {
+      VTEST.on = false;
+      demoFloatClose();
+      vtestRenderSummary();
+    }
+    function vtestEnsureEditable() {
+      if (VTEST.kind === 'saved_class' && VTEST.clsId) {
+        if (!CLS_WORK || CLS_EDIT_ID !== VTEST.clsId) clsEdit(VTEST.clsId);
+        VTEST.kind = 'class';
+      }
+    }
+    function vtestReplacePick(idx) {
+      var it = VTEST.items[idx]; if (!it) return;
+      vtestEnsureEditable();
+      VTEST.replacingIdx = idx;
+      openPickVideo(it.path);
+    }
+    function vtestSearchYt(idx) {
+      var it = VTEST.items[idx]; if (!it) return;
+      vtestEnsureEditable();
+      openYouTubeFor(it.path);
+    }
+    async function vtestPasteLink(idx) {
+      var it = VTEST.items[idx]; if (!it) return;
+      var url = await appPrompt('Pega el nuevo link de YouTube para «' + it.names[0] + '»:', '');
+      if (url === null) return;
+      url = String(url || '').trim();
+      if (!url) return;
+      vtestEnsureEditable();
+      vtestApplyLink(idx, url);
+    }
+    function vtestApplyLink(idx, url) {
+      var it = VTEST.items[idx]; if (!it) return;
+      if (VTEST.kind === 'class') {
+        var cm = String(it.path || '').match(/^CLS_WORK\.items\[(\d+)\]\.sub\[(\d+)\]\.video$/);
+        if (cm) clsSetVideo(parseInt(cm[1], 10), parseInt(cm[2], 10), url);
+      } else {
+        (it.paths || [it.path]).forEach(function(p) {
+          try {
+            new Function('val', p + ' = val;')(url);
+            if (/\.altVideo$/.test(p)) rememberAltVideo(p.replace(/\.altVideo$/, ''));
+            else rememberVideoFromPath(p.replace(/\.video$/, ''));
+          } catch (e) {}
+        });
+        renderDays();
+      }
+      it.url = url; it.fixed = true; it.bad = false;
+      setTimeout(vidBadgeAll, 150);
+      vtestRenderSummary();
+    }
+    function vtestOnPicked(path, link) {
+      var idx = VTEST.replacingIdx;
+      if (idx == null || !VTEST.items[idx]) return;
+      var it = VTEST.items[idx];
+      if (it.path !== path) return;
+      VTEST.replacingIdx = null;
+      if (VTEST.kind === 'routine' && it.paths && it.paths.length > 1) {
+        it.paths.slice(1).forEach(function(p) { try { new Function('val', p + ' = val;')(link); } catch (e) {} });
+        renderDays();
+      }
+      it.url = link; it.fixed = true; it.bad = false;
+      var m = document.getElementById('modal_video_review');
+      if (m && m.classList.contains('active')) vtestRenderSummary();
+    }
+    function vtestRenderSummary() {
+      var body = document.getElementById('videoReviewBody'); if (!body) return;
+      openModal('modal_video_review');
+      var list = VTEST.items || [];
+      var bads = [];
+      list.forEach(function(it, idx) { if (it.bad || it.fixed) bads.push({ it: it, idx: idx }); });
+      var pending = bads.filter(function(x) { return x.it.bad; }).length;
+      if (!bads.length) {
+        body.innerHTML = '<div style="text-align:center; padding:18px 8px;">' +
+          '<div style="font-size:2rem; margin-bottom:6px;">✅</div>' +
+          '<div style="font-weight:900; color:#06d6a0; font-size:.98rem;">¡Todos los videos se ven bien!</div>' +
+          '<div style="font-size:.8rem; color:var(--muted); margin-top:4px;">Revisaste ' + list.length + ' video' + (list.length === 1 ? '' : 's') + ' de ' + escHtml(VTEST.title || 'esta lista') + ' y ninguno quedó marcado como «No se ve».</div></div>';
+        return;
+      }
+      body.innerHTML = '<div style="font-size:0.82rem; color:' + (pending ? '#ffd166' : '#06d6a0') + '; font-weight:800; margin-bottom:10px;">' +
+        (pending ? ('⚠️ ' + pending + ' video' + (pending === 1 ? '' : 's') + ' marcado' + (pending === 1 ? '' : 's') + ' como «No se ve» (de ' + list.length + '):') : '✅ ¡Listo! Todos los videos marcados ya fueron reemplazados.') +
+        '</div>' +
+        bads.map(function(row) {
+          var it = row.it, idx = row.idx;
+          return '<div style="border:1px solid ' + (it.fixed ? '#06d6a0' : '#ff5252') + '; background:#141414; border-radius:10px; padding:10px; margin-bottom:8px;">' +
+            '<div style="font-weight:800; font-size:0.85rem; color:#fff;">' + (it.fixed ? '✅ ' : '❌ ') + escHtml(it.names.join(' / ')) +
+              (it.where.length ? ' <span style="color:var(--muted); font-weight:400;">(' + escHtml(it.where.join(', ')) + ')</span>' : '') + '</div>' +
+            '<a href="' + escHtml(it.url) + '" target="_blank" rel="noopener" style="display:block; font-size:0.7rem; color:var(--primary); word-break:break-all; margin:4px 0 8px;">' + escHtml(it.url) + '</a>' +
+            '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn-pick-ex" onclick="vtestReplacePick(' + idx + ')">🎥 Reemplazar (biblioteca)</button>' +
+              '<button type="button" class="btn-pick-ex" onclick="vtestPasteLink(' + idx + ')">✏️ Pegar link</button>' +
+              '<button type="button" class="btn-pick-ex" onclick="vtestSearchYt(' + idx + ')">▶️ YouTube</button>' +
+            '</div></div>';
+        }).join('') +
+        (VTEST.kind === 'class' ? '<div style="font-size:0.74rem; color:#9fe8c8; margin-top:6px;">💡 Recuerda tocar «💾 Guardar» en la clase o reto cuando termines de reemplazar los videos.</div>' : '');
     }
 
     function ctOpenDemo() {
@@ -19354,7 +19595,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         });
         h += '</div>';
       });
-      h += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"><button type="button" class="btn btn-accent" style="flex:1; min-width:130px;" onclick="clsStore(false)">💾 Guardar</button>' +
+      h += '<button type="button" class="btn btn-secondary" style="width:100%; margin-top:10px; border-color:var(--primary); color:var(--primary);" onclick="vidTestAllClass()">▶ Probar todos los videos</button>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"><button type="button" class="btn btn-accent" style="flex:1; min-width:130px;" onclick="clsStore(false)">💾 Guardar</button>' +
         (c.k === 'c' ? '<button type="button" class="btn btn-export-wa" style="flex:1; min-width:150px;" onclick="clsStore(true)">⭐ Guardar como clase de hoy</button>' : '') + '</div>';
       box.innerHTML = h;
       clsAnimSync();
@@ -19499,6 +19741,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         '<div style="font-size:0.72rem; color:var(--muted); margin:2px 0 8px;">📅 ' + fmtDate(c.f) + (dur ? ' · ⏱ ' + dur : '') + ' · ' + c.items.length + ' bloque' + (c.items.length === 1 ? '' : 's') + (c.m ? ' · 💪 ' + escHtml(c.m) : '') + '</div>' +
         '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
         '<button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.74rem;" onclick="clsPlay(clsFind(\'' + c.id + '\'))">▶ Probar</button>' +
+        '<button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.74rem; border-color:var(--primary); color:var(--primary);" onclick="vidTestAllSaved(\'' + c.id + '\')">▶ Probar todos</button>' +
         (c.k === 'c' && !isToday ? '<button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.74rem;" onclick="clsSetToday(\'' + c.id + '\')">⭐ Poner de hoy</button>' : '') +
         (isToday ? '<span style="font-size:0.74rem; font-weight:800; color:#06d6a0;">⭐ Clase de hoy</span>' : '<label style="font-size:0.74rem; color:#ddd; display:inline-flex; gap:5px; align-items:center;"><input type="checkbox"' + (c.vis ? ' checked' : '') + ' onchange="clsToggleVis(\'' + c.id + '\')"> ' + (c.k === 'r' ? 'Visible en Retos' : 'Visible en anteriores') + '</label>') +
         '<button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.74rem;" onclick="clsEdit(\'' + c.id + '\')">✏️ Editar</button>' +
