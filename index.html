@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-13-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-13-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -504,6 +504,8 @@
     .cal-grid .cal-d.gym { border-color: #06d6a0; color: #06d6a0; }
     .cal-grid .cal-d.hoy { box-shadow: 0 0 0 2px #fff; }
     .cal-grid .cal-d.fut { color: #565b64; }
+    .cal-grid .cal-d.per { background: #ff6b9a; color: #240410; }
+    .cal-grid .cal-d.per-est { border-color: #ff6b9a; border-style: dashed; color: #ffb3cc; }
     .cal-leg { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: .72rem; color: #cfd3da; }
     .cal-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #06d6a0; vertical-align: -2px; }
     .cal-leg i.app { background: #06d6a0; }
@@ -1522,7 +1524,7 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
           <div class="form-group"><label>📅 Fecha de la medición</label><input type="date" id="m_fecha"></div>
           <div class="form-group"><label>Objetivo Principal</label><input type="text" id="m_objetivo" placeholder="Ej: Hipertrofia muscular"></div>
           <div class="form-group"><label>Estatura</label><input type="text" id="m_estatura" placeholder="Ej: 178 cm"></div>
-          <div class="form-group" id="m_ciclo_wrap" style="display:none;"><label>Momento del ciclo ese día</label><select id="m_ciclo"><option value="">Sin marcar</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option><option value="ovu">Ovulación</option><option value="pre">Premenstrual</option></select></div>
+          <div class="form-group" id="m_ciclo_wrap" style="display:none;"><label>Momento del ciclo ese día</label><select id="m_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select></div>
           <div class="form-group" id="m_etapa_wrap" style="display:none;"><label>Etapa</label><select id="m_etapa" onchange="syncFemFields('m_')"><option value="">Sin marcar</option><option value="premeno">Premenopausia</option><option value="meno">Menopausia</option></select></div>
           <div class="form-group" style="grid-column:1/-1;"><label>Nota de esta medición</label><input type="text" id="m_nota" placeholder="Ej: Toma de datos efectuada por el entrenador Kenneth"></div>
         </div>
@@ -1674,6 +1676,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       <div id="ath_month_box"></div>
       <div id="ath_logros_box"></div>
       <div id="ath_cal_box"></div>
+      <div id="ath_per_box"></div>
       <div id="ath_rank_box"></div>
       <div class="metrics-grid" id="ath_metricsGrid"></div>
       <div id="ath_medBody"></div>
@@ -1684,7 +1687,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         <summary id="med_add_sum" style="cursor:pointer; font-weight:800; color:var(--accent); font-size:0.9rem;">➕ Agregar una medición</summary>
         <div style="margin-top:10px;">
           <label class="med-lbl">Fecha</label>
-          <input type="date" id="med_new_date" class="med-in">
+          <input type="date" id="med_new_date" class="med-in" onchange="perMedSugPaint()">
           <div id="med_new_fields" class="med-form-grid"></div>
           <p class="med-sum" id="med_add_note">Llena solo lo que te midas. Se guarda en este teléfono y se suma a tu gráfico.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
@@ -2002,7 +2005,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       anchor.insertAdjacentHTML('beforebegin', h);
     })();
     var NIVEL_TXT = { 1: 'Bajo', 2: 'Medio', 3: 'Alto' }, NIVEL_ARW = { 1: '↘', 2: '⇒', 3: '↗' };
-    var CICLO_LABELS = { pre: 'Premenstrual', per: 'En el periodo', post: 'Post periodo', ovu: 'Ovulación' };
+    var CICLO_LABELS = { pre: 'Premenstrual', per: 'En el periodo', post: 'Post periodo' };
     var ETAPA_LABELS = { premeno: 'Premenopausia', meno: 'Menopausia' };
     function copyFemMeta(src, dst) {
       if (!src || !dst) return;
@@ -2644,7 +2647,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }
         h += '<div><label class="med-lbl">' + f.label + (f.unit && f.unit !== 'nivel' ? ' (' + f.unit + ')' : '') + '</label>' + measureInputHtml(f, pre) + '</div>';
       });
-      h += '<div id="' + pre + 'ciclo_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Momento del ciclo ese día</label><select class="med-in" id="' + pre + 'm_ciclo"><option value="">Sin marcar</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option><option value="ovu">Ovulación</option><option value="pre">Premenstrual</option></select></div>' +
+      h += '<div id="' + pre + 'ciclo_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Momento del ciclo ese día</label><select class="med-in" id="' + pre + 'm_ciclo"><option value="">Sin marcar</option><option value="pre">Premenstrual</option><option value="per">En el periodo</option><option value="post">Post periodo (hasta 5 días)</option></select><div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">Esto se guarda con tu medición y lo ve tu coach.</div><div id="' + pre + 'ciclo_sug" style="display:none; margin-top:6px;"></div></div>' +
         '<div id="' + pre + 'etapa_wrap" style="grid-column:1 / -1; display:none;"><label class="med-lbl">Etapa</label><select class="med-in" id="' + pre + 'm_etapa" onchange="syncFemFields(\'' + pre + '\')"><option value="">Sin marcar</option><option value="premeno">Premenopausia</option><option value="meno">Menopausia</option></select></div>';
       return h;
     }
@@ -2718,18 +2721,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       } catch (e) {}
       var dEl = document.getElementById('med_new_date');
       if (dEl && !dEl.value) dEl.value = todayIso();
-      try { var mc0 = document.getElementById('med_new_m_ciclo'); if (mc0 && !mc0.value && dEl && dEl.value === todayIso()) { var ct0 = cicloToday(); if (ct0) mc0.value = ct0; } } catch (eC) {}
+      try { perMedSugPaint(); } catch (ePs) {}
       var entries = athleteEntries(st);
-      try {
-        var cMap = cicloLogMap();
-        entries = entries.map(function(e) {
-          if (e && e.v && !e.v.m_ciclo && e.v.m_etapa !== 'meno' && cMap[e.d]) {
-            var nv = Object.assign({}, e.v); nv.m_ciclo = cMap[e.d];
-            return { d: e.d, v: nv, src: e.src };
-          }
-          return e;
-        });
-      } catch (eCm) {}
       if (!entries.length) {
         var m0 = {};
         Object.keys(st.measures || {}).forEach(function(k) { m0[k] = escHtml(st.measures[k]); });
@@ -2749,7 +2742,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           '<div class="metric-card"><div class="metric-title">Pantorrillas</div><div class="metric-val" style="font-size:0.85rem;">' + (m0.m_pant_der || '-') + ' / ' + (m0.m_pant_izq || '-') + '</div></div>' +
           '<div class="metric-card"><div class="metric-title">Pecho</div><div class="metric-val">' + (m0.m_pecho || '-') + '</div></div>' +
           '<div class="metric-card"><div class="metric-title">Brazos</div><div class="metric-val" style="font-size:0.85rem;">' + (m0.m_brazo_der || '-') + ' / ' + (m0.m_brazo_izq || '-') + '</div></div>';
-        body.innerHTML = '<div class="med-sum" style="margin-top:12px;">Todavía no hay mediciones con fecha. Toca "➕ Agregar una medición" para empezar tu historial y ver tu evolución en un gráfico.</div>' + cicloLogHtml();
+        body.innerHTML = '<div class="med-sum" style="margin-top:12px;">Todavía no hay mediciones con fecha. Toca "➕ Agregar una medición" para empezar tu historial y ver tu evolución en un gráfico.</div>';
         return;
       }
       var m = st.measures || {};
@@ -2761,7 +2754,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       body.innerHTML = silHtml(entries) + '<div class="med-h">Última medición · ' + fmtDate(lastDate) + '</div><div class="metrics-grid">' + cards + '</div>' +
         last3Html(entries, keys) + '<div class="med-h">Evolución</div><div id="med_chart_box">' + medChartBlock(entries, athMedKey, 'selectMedMetric') + '</div>' +
         '<div class="med-h">Historial de mediciones</div>' + medTableHtml(entries, coachMeasureOn() ? 'cv' : 'athlete') +
-        '<div class="med-sum">👤 = medición que ' + (isCoachView() ? 'anotó el cliente' : 'anotaste tú') + ' · sin ícono = medición del coach</div>' + cicloLogHtml();
+        '<div class="med-sum">👤 = medición que ' + (isCoachView() ? 'anotó el cliente' : 'anotaste tú') + ' · sin ícono = medición del coach</div>';
     }
     function readNewMeasureForm() {
       var d = document.getElementById('med_new_date').value, v = {}, numKeys = [];
@@ -6053,8 +6046,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (/^(momento del )?ciclo/.test(key)) {
         var cw = importNorm(val);
         if (/pre/.test(cw)) { out.m_ciclo = 'pre'; return true; }
-        if (/post|folic/.test(cw)) { out.m_ciclo = 'post'; return true; }
-        if (/ovul/.test(cw)) { out.m_ciclo = 'ovu'; return true; }
+        if (/post/.test(cw)) { out.m_ciclo = 'post'; return true; }
         if (/periodo|menstru/.test(cw)) { out.m_ciclo = 'per'; return true; }
         return false;
       }
@@ -6621,12 +6613,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var entries = coachLog.map(function(e) { return { d: e.d, v: e.v, src: 'c' }; });
       (own || []).forEach(function(e) { if (indexOfDate(entries, e.d) < 0) entries.push({ d: e.d, v: e.v, src: 'a' }); });
       entries.sort(byDate);
-      try {
-        var cMapExp = cicloLogMapFor(st.clientName);
-        entries.forEach(function(e) { if (e && e.v && !e.v.m_ciclo && e.v.m_etapa !== 'meno' && cMapExp[e.d]) e.v = Object.assign({}, e.v, { m_ciclo: cMapExp[e.d] }); });
-        var cDates = Object.keys(cMapExp).sort().slice(-12);
-        if (st.clientGender === 'a' && cDates.length) L.push('Registro ciclo: ' + cDates.map(function(d0) { return d0 + ' ' + (CICLO_LABELS[cMapExp[d0]] || cMapExp[d0]); }).join(' | '));
-      } catch (eCe) {}
       var last = entries.length ? entries[entries.length - 1] : null;
       if (last) { expMeasureLines(L, last.v); L.push('Fecha medicion: ' + last.d); }
       expHistoryBlocks(L, entries, last ? last.d : '');
@@ -7304,10 +7290,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return map[code] || 'No se pudo conectar con el servicio (revisa tu internet).';
     }
 
-    function buildWaText(state, link) {
+    function buildWaText(state, link, modo) {
+      var priv = (modo !== 'mismo' && modo !== 'espera')
+        ? '🔒 *Este link es personal, no lo compartas.* Funciona como una llave: quien lo tenga puede ver tu rutina, tus medidas, tu historial y los datos de salud que anotes. Tampoco lo publiques en grupos ni en redes. Si alguien quiere su propia rutina, dile que me escriba. 😊\n\n'
+        : '';
       return '¡Hola ' + state.clientName + '! 💪 Te saluda ' + displayCoach(state.coachName) + ' de Benessere Gym.\n\n' +
         'Aquí tienes tu rutina interactiva:\n' +
         '🔗 ' + link + '\n\n' +
+        priv +
         '📌 Ábrela en Safari (iPhone) o Chrome (Android). Para tenerla como app: Compartir / Menú → "Agregar a pantalla de inicio", y ábrela siempre desde ese ícono. Si el ícono no muestra tu rutina, vuelve a tocar este enlace.\n\n' +
         '¡Juntos somos más fuertes! 🔥';
     }
@@ -7332,7 +7322,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
 
     function finishShare(state, link, reason, modo) {
       var phone = cleanPhone(document.getElementById('clientPhone').value);
-      var text = (modo === 'espera') ? buildWaTextPending(state, link) : buildWaText(state, link);
+      var text = (modo === 'espera') ? buildWaTextPending(state, link) : buildWaText(state, link, modo);
       var enc = encodeURIComponent(text);
       var waUrl = phone ? ('https://wa.me/' + phone + '?text=' + enc) : ('https://wa.me/?text=' + enc);
       lastShare = { text: text, waUrl: waUrl };
@@ -8469,7 +8459,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       { id: '2026-12-12-compartir', title: '📸 Comparte tu entreno en Instagram y WhatsApp', text: 'Al terminar tu entreno (o clase), puedes tocar «📸 ¿Quieres compartir tu entreno?» para crear tu tarjeta 9:16 con tus kg levantados, series, ejercicios, reps y fecha. Puedes tomar una foto o elegir una de tu galería de fondo, escoger entre 3 diseños, compartirla directo o descargarla.' },
       { id: '2026-12-12-tabla-corporal', title: '🤸 Tabla final más clara en ejercicios sin peso', text: 'Al cerrar un bloque, si el ejercicio es de peso corporal, banda/liga, TRX u otro implemento sin carga, la tabla ya no te pide peso en libras: muestra directamente «Corporal», «Banda», «TRX», etc.' },
       { id: '2026-12-12-tempo', title: '⏱ Guía de tempo (ejercicios con pausa)', text: 'Cuando un ejercicio tiene tempo (por ejemplo 3-2-1: baja 3 s, pausa 2 s, sube 1 s), el temporizador ahora te guía en vivo cada bajada, pausa y subida con barra de avance, contador de repeticiones y aviso por voz o pitidos, tanto en rutinas como en clases y retos.' },
-      { id: '2026-12-12-ciclo', title: '🌸 Fase del ciclo al iniciar tu rutina', text: 'En rutinas de mujeres, al iniciar el entreno puedes marcar opcionalmente en qué fase del ciclo estás hoy (o tocar «Prefiero no decir»). Se guarda junto a tus marcas y en tu ficha para ayudar a interpretar tu peso y planificar tu siguiente rutina.' },
+      { id: '2026-12-12-ciclo', title: '🗓️ Mi calendario de periodo (opcional)', text: 'En rutinas de mujeres, dentro de «Datos y asistencia» ahora puedes activar opcionalmente «Mi calendario de periodo» (viene apagado por defecto). Marca tus días para ver una fecha aproximada del próximo periodo y recibir una sugerencia al anotar tus medidas.' },
       { id: '2026-12-12-audio', title: '🔊 Elige cómo te avisa el temporizador', text: 'Ahora puedes escoger tu «Modo de avisos» desde el inicio («Avisos del temporizador») o dentro de «⚙️ Más» en el temporizador: Voz (anuncia ejercicios, reps/tiempo e inicio), Pitidos (bips cortos que cuidan tu música en iPhone), Guiado (voz pausada y clara) o Silencio / solo vibración. Incluye botón «Probar sonido».' },
       { id: '2026-11-30-datos-ranking', title: '📏 Todo tu avance en un solo lugar', text: 'El «Ranking del mes» ahora está dentro de «Datos y asistencia», debajo del calendario. En el calendario, cada día que entrenaste sale marcado.' },
       { id: '2026-11-29-ranking', title: '🏆 Ranking con los socios del gym', text: 'En «Ranking del mes» ahora aparecen los socios del gym que han venido en el último mes, con su nombre y la inicial del apellido.' },
@@ -9222,7 +9212,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function addSession(sess) {
       try { if (sess && !isMetaSess(sess) && !sess.nu) { var nu0 = nuSnap(sess.d || todayIso()); if (nu0) sess.nu = nu0; } } catch (eNu) {}
-      try { if (sess && !isMetaSess(sess) && !sess.cic) { var c0 = cicloToday(sess.d || todayIso()); if (c0) sess.cic = c0; } } catch (eCi) {}
       var a = loadSessions();
       a.push(sess);
       a = recortarSesiones(a);
@@ -9333,7 +9322,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
             '<button type="button" onclick="mountFromSession(\'' + escHtml(s.t) + '\',' + idx + ')" style="background:#1b282c; border:1px solid var(--primary); color:var(--primary); font-size:0.68rem; font-weight:800; padding:4px 8px; border-radius:4px; cursor:pointer; margin-top:4px;">⤴️ Montar</button></div></div>';
         }).join('');
         html += '<details class="hist-sess" style="background:var(--card); border:1px solid var(--border); border-left:4px solid var(--primary); border-radius:8px; padding:12px;">' +
-          '<summary style="display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; list-style:none; font-size:0.72rem; color:var(--primary); font-weight:800;"><span>📅 ' + escHtml(s.hd || fmtDate(s.d)) + (s.day ? ' · ' + escHtml(s.day) : '') + (s.dur ? ' · ⏱ ' + wkFmt(s.dur) : '') + (s.wc ? ' · 🔥 ' + s.wc : '') + (s.hr ? ' · ❤️ ' + s.hr : '') + (s.cic && CICLO_LABELS[s.cic] ? ' · 🌸 ' + escHtml(CICLO_LABELS[s.cic]) : '') + (s.o && s.o !== 'atleta' ? ' · ✍️ ' + escHtml(s.o) : '') + ((s.ex || []).length ? '' : ' · sin marcas') + ((s.sc && !s.dur) ? ' · sin cerrar' : '') + '</span><span class="hist-arrow">▾</span></summary>' +
+          '<summary style="display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; list-style:none; font-size:0.72rem; color:var(--primary); font-weight:800;"><span>📅 ' + escHtml(s.hd || fmtDate(s.d)) + (s.day ? ' · ' + escHtml(s.day) : '') + (s.dur ? ' · ⏱ ' + wkFmt(s.dur) : '') + (s.wc ? ' · 🔥 ' + s.wc : '') + (s.hr ? ' · ❤️ ' + s.hr : '') + (s.o && s.o !== 'atleta' ? ' · ✍️ ' + escHtml(s.o) : '') + ((s.ex || []).length ? '' : ' · sin marcas') + ((s.sc && !s.dur) ? ' · sin cerrar' : '') + '</span><span class="hist-arrow">▾</span></summary>' +
           '<div style="margin-top:8px;">' + histNutriHtml(s) +
           '<div style="border:1px solid #2c3a44; border-radius:10px; padding:8px; margin-bottom:8px; background:#10171c;">' +
           '<div style="font-size:0.72rem; font-weight:800; color:var(--primary); margin-bottom:6px;">⌚ Reloj y actividad del día</div>' +
@@ -10381,11 +10370,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function wkDayName(id) { var el = document.getElementById(id); return (el && el.getAttribute('data-day-title')) || 'otro día'; }
     // Devuelve false si el cliente cancela (no se inicia nada)
-    // ----- Fase del ciclo menstrual al iniciar la rutina (solo rutinas de mujeres, opcional) -----
-    function cicloKey(d) { return tk('ciclo_day_' + (d || todayIso())); }
-    function cicloToday(d) {
-      try { var v = localStorage.getItem(cicloKey(d)); return (v && CICLO_LABELS[v]) ? v : ''; } catch (e) { return ''; }
-    }
+    // Verifica si la clienta tiene registrada la etapa Menopausia en su ficha/mediciones
     function cicloIsMeno(st) {
       try {
         var entries = athleteEntries(st);
@@ -10394,105 +10379,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }
       } catch (e) {}
       return false;
-    }
-    function cicloShouldAsk() {
-      try {
-        if (!athleteActiveState || athleteActiveState.clientGender !== 'a' || isCoachView() || PRUEBA.on) return false;
-        if (cicloIsMeno(athleteActiveState)) return false;
-        return localStorage.getItem(cicloKey()) === null;
-      } catch (e) { return false; }
-    }
-    function cicloSaveToday(val) {
-      var clean = (val && CICLO_LABELS[val]) ? val : '';
-      try { localStorage.setItem(cicloKey(), clean); } catch (e) {}
-      if (!clean) return;
-      try {
-        var st = athleteActiveState, today = todayIso();
-        if (st && st.clientName) {
-          var own = loadOwnMeasures(st.clientName), idx = indexOfDate(own, today);
-          if (idx >= 0 && own[idx].v && own[idx].v.m_etapa !== 'meno') {
-            own[idx].v.m_ciclo = clean;
-            saveOwnMeasures(st.clientName, own);
-          }
-        }
-        var mc = document.getElementById('med_new_m_ciclo'), md = document.getElementById('med_new_date');
-        if (mc && md && md.value === today) mc.value = clean;
-        measurePush();
-      } catch (e) {}
-    }
-    function cicloAskToday() {
-      if (!cicloShouldAsk()) return Promise.resolve('');
-      return new Promise(function(resolve) {
-        var old = document.getElementById('ciclo_start_modal'); if (old) old.remove();
-        var m = document.createElement('div'); m.id = 'ciclo_start_modal'; m.className = 'modal-overlay active'; m.style.zIndex = '100025';
-        var opts = [
-          ['per',  '🩸 En el periodo', 'Fase menstrual'],
-          ['post', '🌱 Post periodo', 'Fase folicular (hasta 5 días después)'],
-          ['ovu',  '✨ Ovulación', 'Mitad del ciclo'],
-          ['pre',  '🌙 Premenstrual', 'Fase lútea / días previos al periodo']
-        ];
-        m.innerHTML = '<div class="modal-inner" style="text-align:center; max-width:420px;">' +
-          '<div style="font-size:1.8rem; margin-bottom:4px;">🌸</div>' +
-          '<div style="font-size:1.05rem; font-weight:900; color:var(--primary);">¿En qué fase de tu ciclo estás hoy?</div>' +
-          '<div style="font-size:0.78rem; color:var(--muted); margin:6px 0 12px; line-height:1.45;">Opcional. Se guarda junto a tus marcas y en tu ficha para ayudar a interpretar tu peso, energía y planificar tu próxima rutina.</div>' +
-          '<div style="display:flex; flex-direction:column; gap:8px;">' +
-          opts.map(function(o) {
-            return '<button type="button" data-cic="' + o[0] + '" style="text-align:left; background:#141820; border:1px solid #2e3848; border-radius:10px; padding:11px 12px; color:#fff; cursor:pointer;">' +
-              '<div style="font-weight:800; font-size:0.9rem;">' + o[1] + '</div>' +
-              '<div style="font-size:0.72rem; color:#9aa4b2; margin-top:2px;">' + o[2] + '</div></button>';
-          }).join('') +
-          '<button type="button" data-cic="" style="background:transparent; border:1px solid #444; border-radius:10px; padding:10px; color:#bbb; font-weight:700; font-size:0.84rem; cursor:pointer; margin-top:2px;">Prefiero no decir</button>' +
-          '</div></div>';
-        document.body.appendChild(m);
-        m.querySelectorAll('button[data-cic]').forEach(function(btn) {
-          btn.onclick = function() {
-            var v = btn.getAttribute('data-cic') || '';
-            cicloSaveToday(v);
-            m.remove();
-            resolve(v);
-          };
-        });
-      });
-    }
-    function cicloLogMapFor(clientName) {
-      var map = {};
-      try {
-        var key = 'benessere_sess_' + String(clientName || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        var all = JSON.parse(localStorage.getItem(key) || '[]');
-        if (Array.isArray(all)) {
-          all.forEach(function(s) {
-            if (!s) return;
-            var d = sessDateIso(s);
-            if (isIsoDate(d) && s.cic && CICLO_LABELS[s.cic]) map[d] = s.cic;
-          });
-        }
-      } catch (e) {}
-      return map;
-    }
-    function cicloLogMap() {
-      var map = {};
-      try {
-        loadSessions().forEach(function(s) {
-          if (!s) return;
-          var d = sessDateIso(s);
-          if (isIsoDate(d) && s.cic && CICLO_LABELS[s.cic]) map[d] = s.cic;
-        });
-        var t = todayIso(), cur = cicloToday(t);
-        if (cur) map[t] = cur;
-      } catch (e) {}
-      return map;
-    }
-    function cicloLogHtml() {
-      if (!athleteActiveState || athleteActiveState.clientGender !== 'a') return '';
-      var map = cicloLogMap(), dates = Object.keys(map).sort().reverse();
-      if (!dates.length) return '';
-      return '<div class="med-h">🌸 Fases del ciclo registradas</div>' +
-        '<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px;">' +
-        '<div style="font-size:0.72rem; color:var(--muted); margin-bottom:6px;">Referencia para el seguimiento del peso y el armado de tu próxima rutina.</div>' +
-        '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
-        dates.slice(0, 14).map(function(d) {
-          return '<span class="med-tag" style="padding:4px 8px; font-size:0.74rem;">' + fmtDateShort(d) + ' · ' + escHtml(CICLO_LABELS[map[d]]) + '</span>';
-        }).join('') + '</div></div>';
     }
     async function wkStart(dayId) {
       if (WK.start && WK.dayId !== dayId) {
@@ -10516,7 +10402,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }
       }
       tmrAudio();
-      await cicloAskToday();
       wkNmCommit(0, 0);   // si había un entreno anterior sin enviar, se envía antes de empezar otro
       WK.dayId = dayId; WK.start = Date.now();
       try { localStorage.setItem(tk(WK_KEY), JSON.stringify({ d: dayId, s: WK.start })); localStorage.removeItem(tk('wknm_' + dayId)); localStorage.removeItem(tk('wkdur_' + dayId)); localStorage.removeItem(tk('wklast_' + dayId)); } catch (e) {}
@@ -11044,8 +10929,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       } catch (e) {}
       try {   // viaja a la hoja dentro de un registro 'meta' (no cuenta como entreno)
         if (athleteRoutineId) {
+          var recP = dailyLocal(hoy);
           var s = { d: hoy, t: new Date().toISOString(), k: 'meta', ex: [], pq: r };
-          var a = loadSessions(); a.push(s);
+          if (recP.kcal || recP.pasos || recP.agua || recP.sueno || (recP.act && recP.act.length)) s.g = recP;
+          if (!COACH) {
+            var mdP = ownMeasuresPayload(); if (mdP.length) s.md = mdP;
+            var ctP = contactLoad(); if (ctP) s.ct = ctP;
+            perMetaAttach(s);
+          }
+          var a = loadSessions().filter(function(x) { return !(x && x.k === 'meta' && x.d === hoy); });
+          a.push(s);
           localStorage.setItem(sessKey(), JSON.stringify(recortarSesiones(a)));
           pushSession(s);
         }
@@ -11126,7 +11019,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function recortarSesiones(a) {
       var sobra = a.length - 300; if (sobra <= 0) return a;
       var corte = addDaysIso(todayIso(), -45);
-      a = a.filter(function(x) { if (sobra > 0 && x && (x.k === 'vis' || (x.k === 'meta' && x.pq && !x.g && !x.md && !x.ct)) && String(x.d || '') < corte) { sobra--; return false; } return true; });
+      a = a.filter(function(x) { if (sobra > 0 && x && (x.k === 'vis' || (x.k === 'meta' && x.pq && !x.g && !x.md && !x.ct && !x.cp)) && String(x.d || '') < corte) { sobra--; return false; } return true; });
       return a.length > 300 ? a.slice(a.length - 300) : a;
     }
     // Lleva a la nutrición del día (la que armó el coach en el constructor); deja de parpadear una vez tocado
@@ -11626,7 +11519,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         var ct0 = contactLoad(); if (ct0) s.ct = ct0;
         if (rec.kcal || rec.pasos || rec.agua || rec.sueno || (rec.act && rec.act.length)) s.g = rec;   // sin metas del día no se pone "g" para no tapar las metas anteriores
         var pq0 = pregDe(today); if (pq0) s.pq = pq0;
-        var cic0 = cicloToday(today); if (cic0) s.cic = cic0;
+        perMetaAttach(s);
         var a = loadSessions().filter(function(x) { return !(x && x.k === 'meta' && x.d === today); });
         a.push(s);
         try { localStorage.setItem(sessKey(), JSON.stringify(recortarSesiones(a))); } catch (e) {}
@@ -11651,14 +11544,21 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         localStorage.setItem(tk('metasig_' + today), sig);
         var s = { d: today, t: new Date().toISOString(), k: 'meta', ex: [], g: rec };
         var pq1 = pregDe(today); if (pq1) s.pq = pq1;
-        if (COACH) s.o = COACH.name; else { s.md = ownMeasuresPayload(); var ct1 = contactLoad(); if (ct1) s.ct = ct1; }   // las mediciones propias y los datos de contacto del cliente viajan en el mismo registro (el coach los ve)
+        if (COACH) s.o = COACH.name; else { s.md = ownMeasuresPayload(); var ct1 = contactLoad(); if (ct1) s.ct = ct1; perMetaAttach(s); }   // las mediciones propias, contacto y calendario (si existe) viajan en el mismo registro
         var a = loadSessions().filter(function(x) { return !(x && x.k === 'meta' && x.d === today); });   // en el celular solo queda el último del día
         a.push(s);
         try { localStorage.setItem(sessKey(), JSON.stringify(recortarSesiones(a))); } catch (e) {}
         pushSession(s);
       } catch (e) {}
     }
-    document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden' && META_TIMER) { clearTimeout(META_TIMER); metaPush(); } });
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') {
+        if (META_TIMER) { clearTimeout(META_TIMER); metaPush(); }
+        if (PER_TIMER || PER_DIRTY) perPush(false);
+      }
+    });
+    window.addEventListener('pagehide', function() { if (PER_TIMER || PER_DIRTY) perPush(false); });
+    window.addEventListener('online', function() { try { flushPending(); } catch (e) {} });
     function dailyStepsKcal(rec) { return (rec && rec.pasos && rec.pasos.v > 0) ? stepsKcal(rec.pasos.v) : 0; }
     function dailyActKcal(rec) { return (rec && Array.isArray(rec.act)) ? rec.act.reduce(function(t, a) { return t + (parseInt(a && a.kc, 10) || 0); }, 0) : 0; }
 
@@ -12081,7 +11981,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       work.slice(0, 14).forEach(function(x) {
         var n = (x.ex || []).length, kc = sessKcal(x);
         h += '<div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--border); font-size:0.8rem;">' +
-          '<span>' + fmtDate(sessDateIso(x)) + (x.day ? ' · ' + escHtml(x.day) : '') + (x.cic && CICLO_LABELS[x.cic] ? ' <span class="med-tag" style="font-size:0.66rem;">🌸 ' + escHtml(CICLO_LABELS[x.cic]) + '</span>' : '') + '</span>' +
+          '<span>' + fmtDate(sessDateIso(x)) + (x.day ? ' · ' + escHtml(x.day) : '') + '</span>' +
           '<span style="text-align:right;">' + (x.dur ? '⏱ ' + wkHM(x.dur) : '') + (kc ? ' · ~' + kc + ' kcal' : '') + ' · ' + (n ? '<span style="color:var(--primary);">' + n + ' ejerc.</span>' : '<span style="color:#ffb703;">sin marcas' + ((x.sc && !x.dur) ? ' · sin cerrar' : '') + '</span>') + '</span></div>';
       });
       // metas diarias (últimos 7 días)
@@ -12100,10 +12000,6 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       h += '<div style="font-size:0.7rem; font-weight:800; color:var(--primary); margin:12px 0 2px;">PREGUNTA DEL DÍA (ÚLTIMAS RESPUESTAS)</div>' + (pgs.length ? pgs.map(function(x) {
         return '<div style="padding:6px 0; border-top:1px solid var(--border); font-size:0.8rem; line-height:1.4;"><div style="color:var(--muted);">' + fmtDate(x.d) + ' · ' + escHtml(x.pq.q) + '</div><div style="font-weight:800; color:' + (x.pq.f ? '#ffb703' : '#fff') + ';">' + escHtml(x.pq.a) + '</div></div>';
       }).join('') : '<div style="font-size:0.8rem; color:var(--muted);">Sin respuestas.</div>');
-      if (st.clientGender === 'a') {
-        var cmS = cicloLogMap(), cdS = Object.keys(cmS).sort().reverse().slice(0, 10);
-        if (cdS.length) h += '<div style="font-size:0.7rem; font-weight:800; color:var(--primary); margin:12px 0 4px;">🌸 FASES DEL CICLO REGISTRADAS</div><div style="display:flex; flex-wrap:wrap; gap:5px;">' + cdS.map(function(d0) { return '<span class="med-tag">' + fmtDateShort(d0) + ' · ' + escHtml(CICLO_LABELS[cmS[d0]]) + '</span>'; }).join('') + '</div>';
-      }
       h += '<button type="button" class="btn-action-primary" style="margin-top:14px;" onclick="closeModal(\'coach_sum_modal\')">Cerrar</button></div>';
       coachSumEl().innerHTML = h;
     }
@@ -17323,10 +17219,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         local.sort(function(a, b) { return a.t < b.t ? -1 : (a.t > b.t ? 1 : 0); });
         local = recortarSesiones(local);
         try { localStorage.setItem(sessKey(), JSON.stringify(local)); } catch (e) {}
+        try { perSyncFromSessions(local, true); perSyncMarkDone(); } catch (eP) {}
         var hm = document.getElementById('ath_modal_historial');
         if (added && hm && hm.classList.contains('active')) renderHistorial();
         if (added) wkHomeRefresh();
-        try { var mm = document.getElementById('ath_modal_medidas'); if (added && mm && mm.classList.contains('active')) { renderAthleteMeasures(); datosExtraPaint(); } } catch (e) {}
+        try { var mm = document.getElementById('ath_modal_medidas'); if (mm && mm.classList.contains('active')) { if (added) renderAthleteMeasures(); datosExtraPaint(); perMedSugPaint(); } } catch (e) {}
         coachSummaryRefresh();
         try { pregPaint(); } catch (e) {}
         if (up) flushPending();
@@ -19216,7 +19113,251 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var d = new Date(iso + 'T12:00:00'), lbl = WD_NAMES[(d.getDay() + 6) % 7] + ' ' + d.getDate() + ' de ' + PEND_MESES[d.getMonth()];
       el.innerHTML = '<b style="color:#fff;">' + escHtml(lbl) + ':</b> ' + (txt.length ? txt.map(escHtml).join(' · ') : (isCoachView() ? 'entrada al gym' : 'entrenado ✔'));
     }
-    function datosExtraPaint() { var v = null; try { v = visitData(); } catch (e) {} try { calPaint(v); } catch (e) {} try { logrosPaint(v); } catch (e) {} }
+    // ----- Mi calendario de periodo (opcional, solo clientGender === 'a', sin menopausia, oculto a coaches y clases) -----
+    var PER_YM = '', PER_TIMER = null, PER_DIRTY = false, PER_SYNC_OK = {};
+    function perSyncKey() { return (athleteActiveState ? normName(athleteActiveState.clientName) : '') + '|' + (athleteRoutineId || ''); }
+    function perSyncDone() { var k = perSyncKey(); return !!(k && PER_SYNC_OK[k]); }
+    function perSyncMarkDone() { var k = perSyncKey(); if (k) PER_SYNC_OK[k] = true; }
+    function perCanShow() {
+      try {
+        var st = athleteActiveState;
+        if (!st || st.clientGender !== 'a') return false;
+        if (isCoachView() || (typeof COACH !== 'undefined' && !!COACH)) return false;
+        if (typeof PRUEBA !== 'undefined' && (PRUEBA.on || PRUEBA.preview)) return false;
+        if (typeof CLS_VIEW !== 'undefined' && CLS_VIEW) return false;
+        if (st.coachMsgTitle === '__CLASES__') return false;
+        if (cicloIsMeno(st)) return false;
+        return true;
+      } catch (e) { return false; }
+    }
+    function perCanSync() {
+      return perCanShow() && !!athleteRoutineId;
+    }
+    function perCleanDates(arr) {
+      var today = todayIso(), cut = addDaysIso(today, -366), set = {};
+      (Array.isArray(arr) ? arr : []).forEach(function(d) {
+        var s = String(d || '').trim();
+        if (isIsoDate(s) && s <= today && s >= cut) set[s] = 1;
+      });
+      return Object.keys(set).sort();
+    }
+    function perIsOn() {
+      try { return localStorage.getItem(tk('per_on')) === '1'; } catch (e) { return false; }
+    }
+    function perLoad() {
+      try {
+        var o = JSON.parse(localStorage.getItem(tk('per_cal_v1')) || 'null');
+        if (o && typeof o === 'object') return { at: String(o.at || ''), f: perCleanDates(o.f), nb: String(o.nb || '') };
+      } catch (e) {}
+      return { at: '', f: [], nb: '' };
+    }
+    function perSaveLocal(obj) {
+      var clean = { at: String((obj && obj.at) || ''), f: perCleanDates(obj && obj.f) };
+      if (obj && obj.nb) clean.nb = String(obj.nb);
+      try { localStorage.setItem(tk('per_cal_v1'), JSON.stringify(clean)); } catch (e) {}
+      return clean;
+    }
+    function perPayload() {
+      if (!perCanShow()) return null;
+      var cur = perLoad();
+      if (!cur.at) return null;
+      return { at: cur.at, f: cur.f };
+    }
+    function perMetaAttach(s) {
+      try {
+        if (!s || !perCanShow()) return;
+        var cp = perPayload();
+        if (cp) s.cp = cp;
+      } catch (e) {}
+    }
+    function perQueuePush() {
+      if (!perCanSync() || !perIsOn()) return;
+      PER_DIRTY = true;
+      clearTimeout(PER_TIMER);
+      PER_TIMER = setTimeout(function() { perPush(false); }, 4000);
+    }
+    function perPush(force) {
+      clearTimeout(PER_TIMER); PER_TIMER = null;
+      try {
+        if (!perCanSync()) { PER_DIRTY = false; return; }
+        if (!force && !perIsOn()) { PER_DIRTY = false; return; }
+        var cp = perPayload();
+        if (!cp) { PER_DIRTY = false; return; }
+        PER_DIRTY = false;
+        var today = todayIso(), rec = dailyLocal(today);
+        var s = { d: today, t: new Date().toISOString(), k: 'meta', ex: [], cp: cp };
+        var md0 = ownMeasuresPayload(); if (md0.length) s.md = md0;
+        var ct0 = contactLoad(); if (ct0) s.ct = ct0;
+        if (rec.kcal || rec.pasos || rec.agua || rec.sueno || (rec.act && rec.act.length)) s.g = rec;
+        var pq0 = pregDe(today); if (pq0) s.pq = pq0;
+        var a = loadSessions().filter(function(x) { return !(x && x.k === 'meta' && x.d === today); });
+        a.push(s);
+        try { localStorage.setItem(sessKey(), JSON.stringify(recortarSesiones(a))); } catch (e) {}
+        pushSession(s);
+      } catch (e) {}
+    }
+    function perSyncFromSessions(sessions, fromSync) {
+      if (!fromSync || !perCanShow()) return false;
+      var list = Array.isArray(sessions) ? sessions : [];
+      var local = perLoad();
+      if (local.nb) {
+        // Celular nuevo con toques antes de bajar la hoja: unir con el último cp anterior a nb (si estaba vacío por borrado, no revivir fechas más viejas)
+        var prev = null;
+        list.forEach(function(x) {
+          if (!x || x.k !== 'meta' || !x.cp || typeof x.cp !== 'object' || !x.cp.at || !Array.isArray(x.cp.f)) return;
+          var at = String(x.cp.at);
+          if (at < local.nb && (!prev || at > prev.at)) prev = { at: at, f: perCleanDates(x.cp.f) };
+        });
+        if (prev && prev.f.length) {
+          var merged = perCleanDates(prev.f.concat(local.f));
+          var newAt = new Date().toISOString();
+          if (local.at && newAt <= local.at) newAt = new Date(Date.parse(local.at) + 1).toISOString();
+          perSaveLocal({ at: newAt, f: merged });
+          if (athleteRoutineId) perPush(true);
+          return true;
+        }
+        perSaveLocal({ at: local.at, f: local.f });   // sin cp anterior (o era borrado vacío): solo quita nb
+        var hasLocal = list.some(function(x) { return x && x.k === 'meta' && x.cp && String(x.cp.at) === local.at; });
+        if (local.at && !hasLocal && perIsOn() && athleteRoutineId) perQueuePush();
+        return false;
+      }
+      var best = null;
+      list.forEach(function(x) {
+        if (!x || x.k !== 'meta' || !x.cp || typeof x.cp !== 'object' || !x.cp.at || !Array.isArray(x.cp.f)) return;
+        if (!best || String(x.cp.at) > String(best.at)) best = { at: String(x.cp.at), f: perCleanDates(x.cp.f) };
+      });
+      if (best && (!local.at || best.at > local.at)) {
+        perSaveLocal(best);
+        return true;
+      }
+      if (local.at && (!best || local.at > best.at) && perIsOn() && athleteRoutineId) {
+        perQueuePush();
+      }
+      return false;
+    }
+    function perCalc(dates) {
+      var list = perCleanDates(dates), set = {};
+      list.forEach(function(d) { set[d] = 1; });
+      var starts = list.filter(function(d) { return !set[addDaysIso(d, -1)]; });
+      var intervals = [];
+      for (var i = 1; i < starts.length; i++) {
+        var diff = dayNum(starts[i]) - dayNum(starts[i - 1]);
+        if (diff >= 21 && diff <= 40) intervals.push(diff);
+      }
+      var recent = intervals.slice(-6);
+      var avg = recent.length ? Math.round(recent.reduce(function(a, b) { return a + b; }, 0) / recent.length) : 0;
+      var nextIso = (starts.length >= 2 && avg > 0) ? addDaysIso(starts[starts.length - 1], avg) : '';
+      return { list: list, set: set, starts: starts, intervals: recent, avg: avg, nextIso: nextIso };
+    }
+    function perSuggestForDate(iso) {
+      if (!perCanShow() || !perIsOn() || !isIsoDate(iso)) return null;
+      var info = perCalc(perLoad().f);
+      if (info.set[iso]) return { code: 'per', label: 'En el periodo' };
+      if (info.nextIso) {
+        var diff = dayNum(info.nextIso) - dayNum(iso);
+        if (diff >= 1 && diff <= 5) return { code: 'pre', label: 'Premenstrual' };
+      }
+      return null;
+    }
+    function perMedSugPaint() {
+      var box = document.getElementById('med_new_ciclo_sug'); if (!box) return;
+      var dEl = document.getElementById('med_new_date');
+      var sug = perSuggestForDate((dEl && dEl.value) || todayIso());
+      if (!sug) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = 'block';
+      box.innerHTML = '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#23131b; border:1px solid #ff6b9a; border-radius:8px; padding:7px 10px; font-size:0.78rem; color:#ffd6e5;">' +
+        '<span>Según tu calendario: <b>' + escHtml(sug.label) + '</b>.</span>' +
+        '<button type="button" onclick="perUseSug(\'' + sug.code + '\')" style="background:#ff6b9a; color:#240410; border:none; border-radius:6px; padding:5px 10px; font-weight:900; font-size:0.76rem; cursor:pointer; flex-shrink:0;">Usar</button></div>';
+    }
+    function perUseSug(code) {
+      var sel = document.getElementById('med_new_m_ciclo');
+      if (sel && CICLO_LABELS[code]) sel.value = code;
+    }
+    function perToggle(on) {
+      if (!perCanShow()) return;
+      try { localStorage.setItem(tk('per_on'), on ? '1' : '0'); } catch (e) {}
+      perPaint();
+      perMedSugPaint();
+    }
+    function perMove(n) { PER_YM = calShift(PER_YM || todayIso().slice(0, 7), n); perPaint(); }
+    function perTapDay(iso) {
+      if (!perCanShow() || !perIsOn()) return;
+      var today = todayIso();
+      if (!isIsoDate(iso) || iso > today) return;
+      var cur = perLoad(), set = {};
+      cur.f.forEach(function(d) { set[d] = 1; });
+      if (set[iso]) delete set[iso]; else set[iso] = 1;
+      var nowAt = new Date().toISOString();
+      var nb = cur.nb || ((!cur.at && !perSyncDone()) ? nowAt : '');
+      perSaveLocal({ at: nowAt, f: Object.keys(set).sort(), nb: nb });
+      perQueuePush();
+      perPaint();
+      perMedSugPaint();
+    }
+    async function perClear() {
+      if (!perCanShow()) return;
+      if (!(await appConfirm('Se borrará de la app. Para borrar también las copias guardadas en la hoja, pídeselo al gym.'))) return;
+      clearTimeout(PER_TIMER); PER_TIMER = null; PER_DIRTY = false;
+      var nowAt = new Date().toISOString();
+      perSaveLocal({ at: nowAt, f: [] });
+      try {   // quita cp de los registros guardados en este celular
+        var a = loadSessions(), ch = false;
+        a.forEach(function(x) { if (x && x.cp) { delete x.cp; ch = true; } });
+        if (ch) localStorage.setItem(sessKey(), JSON.stringify(a));
+      } catch (e) {}
+      try {   // quita cp de la cola pendiente del mismo enlace
+        if (athleteRoutineId) {
+          var q = loadPending(), qCh = false;
+          q.forEach(function(it) {
+            if (!it || it.id !== athleteRoutineId) return;
+            try { var o = JSON.parse(it.s); if (o && o.cp) { delete o.cp; it.s = JSON.stringify(o); qCh = true; } } catch (e2) {}
+          });
+          if (qCh) savePending(q);
+        }
+      } catch (e) {}
+      perPush(true);
+      perPaint();
+      perMedSugPaint();
+      try { wkToast('🗑️ Calendario de periodo borrado de la app.'); } catch (e) {}
+    }
+    function perPaint() {
+      var el = document.getElementById('ath_per_box'); if (!el) return;
+      if (!perCanShow()) { el.innerHTML = ''; return; }
+      var on = perIsOn();
+      var hdr = '<div class="dx-card" style="border-color:' + (on ? '#5a2b3d' : 'var(--border)') + ';">' +
+        '<label style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;">' +
+          '<span class="dx-ttl" style="color:#ff8fb3;">🗓️ Mi calendario de periodo (opcional)</span>' +
+          '<input type="checkbox" id="per_tog" ' + (on ? 'checked ' : '') + 'onchange="perToggle(this.checked)" style="width:20px; height:20px; accent-color:#ff6b9a; flex-shrink:0;">' +
+        '</label>' +
+        '<div class="dx-note" style="margin-top:6px;">Es opcional. Tus fechas se guardan en la hoja de datos del gym para que no las pierdas si cambias de celular. Tu coach no las ve en la app, pero quien administra la hoja o tenga tu link podría verlas. No compartas tu link.</div>';
+      if (!on) { el.innerHTML = hdr + '</div>'; return; }
+      var cur = perLoad(), info = perCalc(cur.f), today = todayIso(), nowYm = today.slice(0, 7), minYm = addDaysIso(today, -365).slice(0, 7);
+      if (!PER_YM || PER_YM > nowYm) PER_YM = nowYm;
+      if (PER_YM < minYm) PER_YM = minYm;
+      var ym = PER_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
+      for (var i = 0; i < off; i++) cells += '<span></span>';
+      for (var d = 1; d <= nDays; d++) {
+        var iso = ym + '-' + pad2(d), mk = !!info.set[iso], isEst = !mk && info.nextIso === iso;
+        if (mk) count++;
+        var cls = 'cal-d' + (mk ? ' per' : (isEst ? ' per-est' : '')) + (iso === today ? ' hoy' : '') + (iso > today ? ' fut' : '');
+        cells += (iso <= today)
+          ? '<button type="button" class="' + cls + '" onclick="perTapDay(\'' + iso + '\')" aria-pressed="' + mk + '">' + d + '</button>'
+          : '<span class="' + cls + '">' + d + '</span>';
+      }
+      var estHtml = info.nextIso
+        ? '<div style="margin-top:8px; background:#23131b; border:1px solid #5a2b3d; border-radius:8px; padding:8px 10px; font-size:0.82rem; color:#ffd6e5;">📅 Próximo periodo: alrededor del <b>' + escHtml(fechaLargaEs(info.nextIso)) + '</b></div>'
+        : '<div class="dx-note" style="margin-top:8px;">Marca dos periodos (con 21 a 40 días entre inicios) para ver una fecha aproximada.</div>';
+      el.innerHTML = hdr +
+        '<div class="cal-nav" style="margin-top:10px;"><button type="button" aria-label="Mes anterior" onclick="perMove(-1)"' + (ym <= minYm ? ' disabled' : '') + '>‹</button><b>' + calMesTxt(ym) + '</b><button type="button" aria-label="Mes siguiente" onclick="perMove(1)"' + (ym >= nowYm ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="cal-grid">' + cells + '</div>' +
+        '<div class="dx-note">Toca un día para marcarlo o desmarcarlo.' + (count ? ' (' + count + (count === 1 ? ' día marcado este mes)' : ' días marcados este mes)') : '') + '</div>' +
+        estHtml +
+        '<div class="dx-note" style="margin-top:4px;">Es un cálculo aproximado. No sirve como método anticonceptivo.</div>' +
+        (cur.f.length ? '<button type="button" onclick="perClear()" style="margin-top:10px; width:100%; background:transparent; border:1px solid #7a334a; color:#ff9bb9; border-radius:8px; padding:8px; font-size:0.78rem; font-weight:800; cursor:pointer;">🗑️ Borrar mi calendario</button>' : '') +
+        '</div>';
+    }
+    function datosExtraPaint() { var v = null; try { v = visitData(); } catch (e) {} try { calPaint(v); } catch (e) {} try { perPaint(); } catch (e) {} try { logrosPaint(v); } catch (e) {} }
     // Silueta del cuerpo: la última medida de cada zona y su cambio contra la anterior
     var SIL_PARTS = [
       { t: 'Pecho', side: 0, y: 100, ax: 150, ay: 108, keys: [['m_pecho', '']] },
@@ -21324,7 +21465,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openRestDays"]', t: 'Días de descanso', x: 'Una sola tarjeta para todos tus descansos: ahí encuentras tu nutrición y recomendaciones de recuperación. Si hoy toca descanso, te lo avisa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openClasesTab"]', t: 'Clases', x: 'La clase de hoy, las anteriores y los retos, con cronómetro guiado. Muchos ejercicios muestran su animación junto al nombre: tócala para verla en grande. Al terminar una clase, queda anotada en tu mes con sus calorías estimadas.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openHistorialModal"]', t: 'Historial de Cargas', x: 'Los pesos y marcas de tus entrenos anteriores, para que sepas cuánto levantaste la última vez y puedas superarlo.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. Aquí también puedes ver el resumen del mes pasado. Y el «Ranking del mes»: quién ha entrenado más entre los socios que han venido en el último mes (nombre e inicial del apellido) y en qué puesto vas; con «Ver más puestos» se despliega y con «Mes pasado» ves cómo terminó el anterior.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. En rutinas de mujeres, además puedes activar «Mi calendario de periodo (opcional)», que viene apagado por defecto, para llevar tus días y ver una fecha aproximada. Aquí también puedes ver el resumen del mes pasado. Y el «Ranking del mes»: quién ha entrenado más entre los socios que han venido en el último mes (nombre e inicial del apellido) y en qué puesto vas; con «Ver más puestos» se despliega y con «Mes pasado» ves cómo terminó el anterior.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, los medicamentos que tomas y a quién llamar en una emergencia, y toca «Guardar». Arriba ves si tu coach ya te marcó como apto para entrenar y en qué fecha. Solo la ven tú y los coaches de Benessere.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Actívalas para que tu celular te avise, aunque la app esté cerrada: mensajes de tu coach, rutina nueva o cambiada, tu día de entreno (a las 7 a. m.) y el pesaje. Toca la tarjeta, «Activar notificaciones» y «Permitir». Ahí mismo las puedes probar o desactivar. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { sel: '#ath_capsuleGroup .cap-audio', t: 'Avisos del temporizador', x: 'Elige cómo quieres que te avise el temporizador: Voz (anuncia el ejercicio, reps o tiempo, inicio y descanso), Pitidos (solo bips cortos que cuidan tu música en iPhone), Guiado (voz más pausada y clara) o Silencio / vibración. También puedes cambiarlo dentro de «⚙️ Más» en el temporizador y tocar «Probar sonido».' },
@@ -21332,7 +21473,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       { sel: '#ath_install_btn', t: 'Instalar la app', x: 'Deja el ícono de Benessere en tu pantalla de inicio para abrirla con un toque, como cualquier app.' },
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra la app cuando termines (tu rutina y tus marcas quedan guardadas en tu celular).' },
       { t: 'Dentro de un día: el objetivo', x: 'Lo primero que ves es «💡 Objetivo de este entreno»: qué vas a trabajar hoy y para qué te sirve.' },
-      { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día. En rutinas de mujeres, al iniciar el entreno puedes marcar opcionalmente en qué fase de tu ciclo estás (o elegir «Prefiero no decir»); queda guardado con tus marcas y en tu ficha.' },
+      { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día.' },
       { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca el botón redondo «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías, el resumen de la semana y el botón «📸 ¿Quieres compartir tu entreno?» para crear una tarjeta 9:16 con foto para Instagram o WhatsApp. Ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
       { t: 'Dentro de un día: reiniciar un bloque', x: 'Cuando un bloque ya está completado (✔), a la izquierda de su franja aparece un botón redondo verde «↺». Tócalo y confirma para hacer ese bloque de nuevo; tus marcas guardadas no se borran.' },
       { t: 'Dentro de un día: registrar tus series', x: 'Cada ejercicio dice cuántas series y repeticiones hacer y qué tan pesado ir, por ejemplo «3 series × 14 reps · peso moderado». En cada ejercicio toca el botoncito «📝 Marcas anteriores»: se abre una ventana para anotar el peso y las repeticiones de cada serie. Arriba de esa ventana ves tu «Marca anterior» con su fecha y el botón «⤴️ Montar marca anterior» para llenarla con un toque. La app guarda lo que anotas para el próximo entreno. En el temporizador, bajo el ejercicio, ves tu «Marca anterior» de esa serie (por ejemplo «30 lbs × 8 reps»); si al anotar la superas, aparece una celebración corta 🏆.' },
@@ -21351,7 +21492,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales del temporizador, te quedas en tu entreno: ves los bloques hechos (✔) y los que faltan. Toca el botón verde «▶ Continuar mi entreno» y sigues donde ibas.' },
       { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
       { t: 'Al terminar', x: 'Tu entreno se guarda solo. Te preguntamos cómo te sentiste y, si quieres, puedes tocar «📸 Compartir mi entreno» para crear tu tarjeta para WhatsApp o Instagram.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes. En rutinas de mujeres también tienes el interruptor opcional «Mi calendario de periodo» (viene apagado).' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, medicamentos y a quién llamar en una emergencia.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Toca aquí y elige «Permitir»: tu celular te avisará cuando te toque entrenar y cuando tu coach te escriba.' },
       { sel: '#ath_capsuleGroup .cap-audio', t: 'Avisos del temporizador', x: 'Aquí puedes elegir si el temporizador te guía con voz pausada (Guiado), voz normal, pitidos o silencio, y tocar «Probar sonido» para escucharlo.' },
