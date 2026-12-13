@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-12-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-12-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1730,6 +1730,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
             <input type="number" inputmode="numeric" id="cg_hr" placeholder="Pulso promedio" style="flex:1; background:#0f0f0f; color:#fff; border:1px solid #333; border-radius:8px; padding:10px; font-size:0.95rem; min-width:0;">
           </div>
         </div>
+        <button type="button" style="display:block; width:100%; margin-bottom:10px; background:linear-gradient(135deg,#00e5ff,#ff6d00); color:#000; border:none; border-radius:12px; padding:13px; font-weight:900; font-size:0.95rem; cursor:pointer;" onclick="wkShareOpen()">📸 ¿Quieres compartir tu entreno?</button>
         <button class="btn-action-primary" style="margin-bottom:8px;" onclick="congratsExit()">✅ Cerrar y salir</button>
         <button type="button" class="gm-back" style="margin-top:0;" onclick="congratsAccept()">🏠 Quedarme en el inicio</button>
       </div>
@@ -8459,6 +8460,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { id: '2026-12-08-boton-iniciar', title: '▶ Botón «Iniciar» más grande y redondo', text: 'Al abrir un bloque, el botón «▶ INICIAR» de la franja de arriba ahora es redondo y más grande, para tocarlo con más comodidad.' },
       { id: '2026-12-08-medidas-ciclo', title: '📅 Ciclo en tus mediciones', text: 'En fichas de mujeres, al registrar una medición en «Datos y asistencia» ahora puedes marcar opcionalmente el momento del ciclo ese día (y la etapa a partir de los 40 años). Queda como etiqueta en el historial de mediciones.' },
       { id: '2026-11-30-animaciones-clases', title: '🎞 Animaciones también en las clases', text: 'Si entras a «Clases» desde tu rutina, el temporizador de la clase muestra la animación del ejercicio junto al nombre. Tócala para verla en grande. El video sigue igual, más abajo.' },
+      { id: '2026-12-12-compartir', title: '📸 Comparte tu entreno en Instagram y WhatsApp', text: 'Al terminar tu entreno (o clase), puedes tocar «📸 ¿Quieres compartir tu entreno?» para crear tu tarjeta 9:16 con tus kg levantados, series, ejercicios, reps y fecha. Puedes tomar una foto o elegir una de tu galería de fondo, escoger entre 3 diseños, compartirla directo o descargarla.' },
       { id: '2026-12-12-tabla-corporal', title: '🤸 Tabla final más clara en ejercicios sin peso', text: 'Al cerrar un bloque, si el ejercicio es de peso corporal, banda/liga, TRX u otro implemento sin carga, la tabla ya no te pide peso en libras: muestra directamente «Corporal», «Banda», «TRX», etc.' },
       { id: '2026-12-12-tempo', title: '⏱ Guía de tempo (ejercicios con pausa)', text: 'Cuando un ejercicio tiene tempo (por ejemplo 3-2-1: baja 3 s, pausa 2 s, sube 1 s), el temporizador ahora te guía en vivo cada bajada, pausa y subida con barra de avance, contador de repeticiones y aviso por voz o pitidos.' },
       { id: '2026-12-12-ciclo', title: '🌸 Fase del ciclo al iniciar tu rutina', text: 'En rutinas de mujeres, al iniciar el entreno puedes marcar opcionalmente en qué fase del ciclo estás hoy (o tocar «Prefiero no decir»). Se guarda junto a tus marcas y en tu ficha para ayudar a interpretar tu peso y planificar tu siguiente rutina.' },
@@ -9446,6 +9448,443 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       } catch (e) {}
     }
     function byeClose() { var w = document.getElementById('bye_end'); if (w) w.remove(); try { window.scrollTo(0, 0); wkHomeRefresh(); } catch (e) {} }
+
+    // ================= TARJETA 9:16 PARA COMPARTIR ENTRENO EN REDES (Instagram / WhatsApp) =================
+    var GYM_SHARE_WEB = '@benesseregym · benesseregym.com';
+    var WK_SHARE_CLS = null;
+    var WK_SHARE = { theme: 'urbano', photo: null, logo: null, logoReady: false, stats: null };
+    function wkShareNumVal(s) {
+      var m = String(s == null ? '' : s).replace(',', '.').match(/\d+(?:\.\d+)?/);
+      return m ? parseFloat(m[0]) : 0;
+    }
+    function wkShareSetKg(wStr, rStr) {
+      var wRaw = String(wStr == null ? '' : wStr).trim().toLowerCase();
+      var w = wkShareNumVal(wRaw);
+      if (!(w > 0)) return 0;
+      var kg = /\bkg\b/.test(wRaw) ? w : (w * 0.453592);
+      var rRaw = String(rStr == null ? '' : rStr).trim();
+      var reps = 1;
+      if (rRaw && !isTimeText(rRaw)) {
+        if (rRaw.indexOf('/') >= 0) {
+          var sumR = rRaw.split('/').reduce(function(a, p) { return a + (parseInt(p, 10) || 0); }, 0);
+          if (sumR > 0) reps = sumR;
+        } else {
+          var rn = parseInt(rRaw, 10);
+          if (rn > 0 && rn <= 200) reps = rn;
+        }
+      }
+      return kg * reps;
+    }
+    function wkShareCollectStats(dayId) {
+      var sess = lastSavedSess || CONGRATS_PENDING || null;
+      var today = todayIso();
+      if (!sess) {
+        var wks = loadWorkouts().filter(function(x) { return sessDateIso(x) === today; });
+        if (wks.length) sess = wks[wks.length - 1];
+      }
+      var kg = 0, series = 0, ejercicios = 0, reps = 0, dur = (sess && sess.dur) || 0;
+      var dayTitle = (sess && sess.day) || '';
+      if (!dayTitle && (dayId || lastActiveDayId)) {
+        var dEl0 = document.getElementById(dayId || lastActiveDayId);
+        if (dEl0) dayTitle = dEl0.getAttribute('data-day-title') || '';
+      }
+      if (sess && Array.isArray(sess.ex) && sess.ex.length) {
+        ejercicios = sess.ex.length;
+        sess.ex.forEach(function(ex) {
+          var sets = Array.isArray(ex.sets) ? ex.sets : [];
+          if (sets.length) {
+            sets.forEach(function(st) {
+              if (!st) return;
+              var hasAny = String(st.w || '').trim() || String(st.r || '').trim();
+              if (!hasAny) return;
+              series++;
+              var rRaw = String(st.r || '').trim();
+              if (rRaw && !isTimeText(rRaw)) {
+                if (rRaw.indexOf('/') >= 0) reps += rRaw.split('/').reduce(function(a, p) { return a + (parseInt(p, 10) || 0); }, 0);
+                else { var rn = parseInt(rRaw, 10); if (rn > 0 && rn <= 500) reps += rn; }
+              }
+              kg += wkShareSetKg(st.w, st.r);
+            });
+          } else {
+            var sn = parseInt(ex.s, 10) || 1;
+            series += sn;
+            var rn0 = parseInt(ex.r, 10) || 0;
+            if (rn0 > 0 && !isTimeText(ex.r)) reps += rn0 * sn;
+            kg += wkShareSetKg(ex.l, ex.r) * sn;
+          }
+        });
+      } else if (dayId || lastActiveDayId) {
+        var dEl = document.getElementById(dayId || lastActiveDayId);
+        if (dEl) {
+          dEl.querySelectorAll('.exercise-variant:not([style*="display: none"]) .exercise-item-box:not(.alt-off)').forEach(function(bx) {
+            ejercicios++;
+            var rBox = null; try { rBox = readBoxSets(bx); } catch (e) {}
+            if (rBox && rBox.sets && rBox.sets.length) {
+              rBox.sets.forEach(function(st) {
+                if (!st || (!String(st.w || '').trim() && !String(st.r || '').trim())) return;
+                series++;
+                if (st.r && !isTimeText(st.r)) { var rn1 = parseInt(st.r, 10); if (rn1 > 0) reps += rn1; }
+                kg += wkShareSetKg(st.w, st.r);
+              });
+            }
+          });
+          if (!series) {
+            dEl.querySelectorAll('.set-runner').forEach(function(srEl) {
+              var sid = parseInt(String(srEl.id || '').replace('sr_', ''), 10);
+              if (SR[sid]) series += Math.max(SR[sid].cur || 0, SR[sid].base || 0);
+            });
+          }
+        }
+      }
+      return {
+        day: dayTitle || 'Entrenamiento del día',
+        kg: Math.round(kg),
+        series: series,
+        ejercicios: ejercicios,
+        reps: reps,
+        dur: dur,
+        fecha: fechaLargaEs(today),
+        iso: today
+      };
+    }
+    function wkShareEnsureLogo(cb) {
+      if (WK_SHARE.logoReady) { if (cb) cb(); return; }
+      var img = new Image();
+      img.onload = function() { WK_SHARE.logo = img; WK_SHARE.logoReady = true; if (cb) cb(); };
+      img.onerror = function() { WK_SHARE.logo = null; WK_SHARE.logoReady = true; if (cb) cb(); };
+      img.src = 'icons/logo.png';
+    }
+    function wkShareOpenClass() {
+      var c = WK_SHARE_CLS || {};
+      WK_SHARE.stats = {
+        day: c.day || 'Clase grupal',
+        kg: 0,
+        series: c.series || 0,
+        ejercicios: c.ex || 0,
+        reps: 0,
+        dur: c.dur || 0,
+        fecha: fechaLargaEs(todayIso()),
+        iso: todayIso()
+      };
+      wkShareShowModal();
+    }
+    function wkShareOpen(dayId) {
+      WK_SHARE.stats = wkShareCollectStats(dayId || lastActiveDayId);
+      wkShareShowModal();
+    }
+    function wkShareShowModal() {
+      var m = document.getElementById('wk_share_modal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'wk_share_modal'; m.className = 'modal-overlay'; m.style.zIndex = '100040';
+        document.body.appendChild(m);
+      }
+      var themes = [
+        ['urbano', '⚡ Urbano'],
+        ['impacto', '🔥 Impacto'],
+        ['minimal', '✨ Minimal']
+      ];
+      m.innerHTML = '<div class="modal-inner" style="max-width:460px; max-height:92vh; overflow:auto; text-align:center; padding:14px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+          '<div style="font-size:1rem; font-weight:900; color:var(--primary);">📸 Compartir entreno</div>' +
+          '<button type="button" onclick="wkShareClose()" style="background:transparent; border:none; color:#fff; font-size:1.25rem; cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">' +
+          themes.map(function(t) {
+            var on = WK_SHARE.theme === t[0];
+            return '<button type="button" id="wks_th_' + t[0] + '" onclick="wkShareSetTheme(\'' + t[0] + '\')" style="flex:1; padding:8px 6px; border-radius:999px; font-weight:800; font-size:0.78rem; cursor:pointer; border:1.5px solid ' + (on ? '#00e5ff' : '#3a3a3a') + '; background:' + (on ? '#00e5ff' : '#141414') + '; color:' + (on ? '#000' : '#ddd') + ';">' + t[1] + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div style="display:flex; gap:6px; margin-bottom:10px;">' +
+          '<label style="flex:1; background:#141a24; border:1px solid #00e5ff; color:#00e5ff; border-radius:10px; padding:9px 6px; font-weight:800; font-size:0.78rem; cursor:pointer; text-align:center;">📷 Tomar foto<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="wkShareLoadPhoto(this)"></label>' +
+          '<label style="flex:1; background:#141a24; border:1px solid #ff6d00; color:#ff9e43; border-radius:10px; padding:9px 6px; font-weight:800; font-size:0.78rem; cursor:pointer; text-align:center;">🖼️ Galería<input type="file" accept="image/*" style="display:none;" onchange="wkShareLoadPhoto(this)"></label>' +
+          '<button type="button" id="wks_clr_ph" onclick="wkShareClearPhoto()" style="display:' + (WK_SHARE.photo ? 'inline-block' : 'none') + '; background:#241414; border:1px solid #ff5252; color:#ff8a80; border-radius:10px; padding:9px 10px; font-weight:800; font-size:0.78rem; cursor:pointer;">🗑</button>' +
+        '</div>' +
+        '<div style="background:#000; border-radius:14px; overflow:hidden; display:inline-block; max-width:270px; width:100%; border:1px solid #2b2b2b; box-shadow:0 8px 26px rgba(0,0,0,.6);">' +
+          '<canvas id="wks_canvas" width="1080" height="1920" style="display:block; width:100%; height:auto;"></canvas>' +
+        '</div>' +
+        '<div style="font-size:0.72rem; color:var(--muted); margin:6px 0 10px;">Formato 9:16 listo para historia de Instagram o estado de WhatsApp.</div>' +
+        '<div style="display:flex; gap:8px;">' +
+          '<button type="button" onclick="wkShareDirect()" style="flex:1.4; background:linear-gradient(135deg,#00e5ff,#06d6a0); color:#000; border:none; border-radius:10px; padding:12px 10px; font-weight:900; font-size:0.9rem; cursor:pointer;">📤 Compartir</button>' +
+          '<button type="button" onclick="wkShareDownload()" style="flex:1; background:#1d1d1d; color:#fff; border:1px solid #555; border-radius:10px; padding:12px 10px; font-weight:800; font-size:0.86rem; cursor:pointer;">📥 Descargar</button>' +
+        '</div>' +
+      '</div>';
+      m.classList.add('active');
+      wkShareEnsureLogo(wkShareRender);
+      wkShareRender();
+    }
+    function wkShareClose() { var m = document.getElementById('wk_share_modal'); if (m) m.classList.remove('active'); }
+    function wkShareSetTheme(th) {
+      WK_SHARE.theme = th;
+      ['urbano', 'impacto', 'minimal'].forEach(function(k) {
+        var b = document.getElementById('wks_th_' + k); if (!b) return;
+        var on = k === th;
+        b.style.borderColor = on ? '#00e5ff' : '#3a3a3a';
+        b.style.background = on ? '#00e5ff' : '#141414';
+        b.style.color = on ? '#000' : '#ddd';
+      });
+      wkShareRender();
+    }
+    function wkShareLoadPhoto(inp) {
+      var f = inp && inp.files && inp.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function() {
+        var im = new Image();
+        im.onload = function() {
+          WK_SHARE.photo = im;
+          var cl = document.getElementById('wks_clr_ph'); if (cl) cl.style.display = 'inline-block';
+          wkShareRender();
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+      inp.value = '';
+    }
+    function wkShareClearPhoto() {
+      WK_SHARE.photo = null;
+      var cl = document.getElementById('wks_clr_ph'); if (cl) cl.style.display = 'none';
+      wkShareRender();
+    }
+    function wkShareRRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+    function wkShareDrawCover(c, img, W, H) {
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+      var scale = Math.max(W / iw, H / ih);
+      var dw = iw * scale, dh = ih * scale;
+      c.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    }
+    function wkShareWrap(c, text, maxW, maxLines) {
+      var words = String(text || '').split(/\s+/), lines = [], cur = '';
+      words.forEach(function(w) {
+        var test = cur ? (cur + ' ' + w) : w;
+        if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+      });
+      if (cur) lines.push(cur);
+      if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/\s+\S*$/, '') + '…'; }
+      return lines;
+    }
+    function wkShareDrawLogo(c, x, y, size) {
+      if (WK_SHARE.logo) {
+        try {
+          c.save();
+          wkShareRRect(c, x, y, size, size, size * 0.22);
+          c.clip();
+          c.drawImage(WK_SHARE.logo, x, y, size, size);
+          c.restore();
+          return;
+        } catch (e) {}
+      }
+      c.save();
+      wkShareRRect(c, x, y, size, size, size * 0.22);
+      c.fillStyle = '#11151b'; c.fill();
+      c.lineWidth = 5; c.strokeStyle = '#00e5ff'; c.stroke();
+      c.fillStyle = '#00e5ff'; c.font = '900 ' + Math.round(size * 0.44) + 'px system-ui, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('BG', x + size / 2, y + size / 2 + 2);
+      c.restore();
+    }
+    function wkShareRender() {
+      var cv = document.getElementById('wks_canvas'); if (!cv) return;
+      var c = cv.getContext('2d'), W = 1080, H = 1920, st = WK_SHARE.stats || wkShareCollectStats();
+      var th = WK_SHARE.theme || 'urbano', hasPh = !!WK_SHARE.photo;
+      var kgTxt = st.kg > 0 ? (st.kg.toLocaleString('es-CR') + ' kg') : (st.dur > 0 ? wkHM(st.dur) : '—');
+      var kgLbl = st.kg > 0 ? 'KG LEVANTADOS' : (st.dur > 0 ? 'DURACIÓN' : 'KG LEVANTADOS');
+      var stats4 = [
+        { v: kgTxt, l: kgLbl, col: '#00e5ff' },
+        { v: st.series > 0 ? String(st.series) : '—', l: 'SERIES', col: '#ff6d00' },
+        { v: st.ejercicios > 0 ? String(st.ejercicios) : '—', l: 'EJERCICIOS', col: '#ffffff' },
+        { v: st.reps > 0 ? st.reps.toLocaleString('es-CR') : '—', l: 'REPS', col: '#00e5ff' }
+      ];
+
+      // 1. Fondo: foto del cliente o degradado oscuro Benessere
+      c.clearRect(0, 0, W, H);
+      if (hasPh) {
+        wkShareDrawCover(c, WK_SHARE.photo, W, H);
+        var scTop = c.createLinearGradient(0, 0, 0, 520);
+        scTop.addColorStop(0, 'rgba(8,10,14,0.82)'); scTop.addColorStop(1, 'rgba(8,10,14,0)');
+        c.fillStyle = scTop; c.fillRect(0, 0, W, 520);
+        var scBot = c.createLinearGradient(0, H - 1020, 0, H);
+        scBot.addColorStop(0, 'rgba(8,10,14,0)'); scBot.addColorStop(0.35, 'rgba(8,10,14,0.72)'); scBot.addColorStop(1, 'rgba(8,10,14,0.95)');
+        c.fillStyle = scBot; c.fillRect(0, H - 1020, W, 1020);
+      } else {
+        var bg = c.createLinearGradient(0, 0, W, H);
+        if (th === 'impacto') { bg.addColorStop(0, '#0b0d10'); bg.addColorStop(0.55, '#131820'); bg.addColorStop(1, '#1a120b'); }
+        else if (th === 'minimal') { bg.addColorStop(0, '#090b0e'); bg.addColorStop(1, '#11161d'); }
+        else { bg.addColorStop(0, '#0a0d12'); bg.addColorStop(0.5, '#0c1820'); bg.addColorStop(1, '#0b0d10'); }
+        c.fillStyle = bg; c.fillRect(0, 0, W, H);
+        // Destellos suaves turquesa y naranja
+        var g1 = c.createRadialGradient(180, 320, 20, 180, 320, 560);
+        g1.addColorStop(0, 'rgba(0,229,255,0.22)'); g1.addColorStop(1, 'rgba(0,229,255,0)');
+        c.fillStyle = g1; c.fillRect(0, 0, W, H);
+        var g2 = c.createRadialGradient(W - 140, H - 420, 20, W - 140, H - 420, 620);
+        g2.addColorStop(0, 'rgba(255,109,0,0.22)'); g2.addColorStop(1, 'rgba(255,109,0,0)');
+        c.fillStyle = g2; c.fillRect(0, 0, W, H);
+      }
+
+      if (th === 'urbano') {
+        // Barras superiores de color de marca
+        c.fillStyle = '#00e5ff'; c.fillRect(0, 0, W * 0.65, 16);
+        c.fillStyle = '#ff6d00'; c.fillRect(W * 0.65, 0, W * 0.35, 16);
+        // Encabezado
+        wkShareDrawLogo(c, 72, 78, 124);
+        c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillStyle = '#ffffff'; c.font = '900 46px system-ui, -apple-system, sans-serif';
+        c.fillText('BENESSERE GYM', 222, 92);
+        c.fillStyle = '#00e5ff'; c.font = '700 30px system-ui, -apple-system, sans-serif';
+        c.fillText('Juntos somos más fuertes', 222, 148);
+        c.textAlign = 'right'; c.fillStyle = '#d0d7e2'; c.font = '700 28px system-ui, sans-serif';
+        c.fillText(st.fecha.toUpperCase(), W - 72, 118);
+
+        // Panel inferior translúcido (deja libre el centro para la foto)
+        var py = hasPh ? 1050 : 760, ph = H - py - 150;
+        wkShareRRect(c, 60, py, W - 120, ph, 38);
+        c.fillStyle = hasPh ? 'rgba(11,13,16,0.82)' : 'rgba(15,19,26,0.88)'; c.fill();
+        c.lineWidth = 4; c.strokeStyle = 'rgba(0,229,255,0.65)'; c.stroke();
+
+        c.textAlign = 'left'; c.textBaseline = 'top';
+        wkShareRRect(c, 104, py + 46, 360, 48, 24);
+        c.fillStyle = '#ff6d00'; c.fill();
+        c.fillStyle = '#000000'; c.font = '900 26px system-ui, sans-serif';
+        c.fillText('✓  ENTRENO COMPLETADO', 124, py + 57);
+
+        c.fillStyle = '#ffffff'; c.font = '900 58px system-ui, sans-serif';
+        var dLines = wkShareWrap(c, st.day, W - 210, 2);
+        dLines.forEach(function(ln, li) { c.fillText(ln, 104, py + 116 + li * 66); });
+
+        // Cuadrícula 2x2 de métricas
+        var gy = py + 144 + dLines.length * 66, cw = (W - 244) / 2, ch = 186;
+        stats4.forEach(function(it, idx) {
+          var col = idx % 2, row = Math.floor(idx / 2);
+          var cx = 104 + col * (cw + 36), cy = gy + row * (ch + 28);
+          wkShareRRect(c, cx, cy, cw, ch, 26);
+          c.fillStyle = 'rgba(255,255,255,0.06)'; c.fill();
+          c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,0.12)'; c.stroke();
+          c.fillStyle = it.col; c.font = '900 66px system-ui, sans-serif';
+          c.fillText(it.v, cx + 28, cy + 32);
+          c.fillStyle = '#b4bfd0'; c.font = '800 25px system-ui, sans-serif';
+          c.fillText(it.l, cx + 28, cy + 124);
+        });
+      } else if (th === 'impacto') {
+        // Diseño 2: deportivo bold con banda naranja/turquesa y métrica principal gigante
+        var barG = c.createLinearGradient(0, 0, W, 0);
+        barG.addColorStop(0, '#ff6d00'); barG.addColorStop(1, '#00e5ff');
+        c.fillStyle = barG; c.fillRect(0, 0, W, 24);
+        wkShareDrawLogo(c, (W - 140) / 2, 72, 140);
+        c.textAlign = 'center'; c.textBaseline = 'top';
+        c.fillStyle = '#ffffff'; c.font = '900 44px system-ui, sans-serif';
+        c.fillText('BENESSERE GYM', W / 2, 232);
+        c.fillStyle = '#ff6d00'; c.font = '900 58px system-ui, sans-serif';
+        c.fillText('ENTRENO COMPLETADO', W / 2, 294);
+        c.fillStyle = '#d8e0ec'; c.font = '700 32px system-ui, sans-serif';
+        wkShareWrap(c, st.day, W - 140, 2).forEach(function(ln, li) { c.fillText(ln, W / 2, 372 + li * 42); });
+
+        // Bloque inferior de alto impacto
+        var hy = hasPh ? 1160 : 940;
+        wkShareRRect(c, 64, hy, W - 128, 250, 34);
+        c.fillStyle = 'rgba(11,13,16,0.86)'; c.fill();
+        c.lineWidth = 4; c.strokeStyle = '#ff6d00'; c.stroke();
+        c.fillStyle = '#00e5ff'; c.font = '900 104px system-ui, sans-serif';
+        c.fillText(stats4[0].v, W / 2, hy + 34);
+        c.fillStyle = '#ffffff'; c.font = '800 30px system-ui, sans-serif';
+        c.fillText(stats4[0].l, W / 2, hy + 170);
+
+        var pw = (W - 176) / 3, py2 = hy + 282;
+        [stats4[1], stats4[2], stats4[3]].forEach(function(it, idx) {
+          var px = 64 + idx * (pw + 24);
+          wkShareRRect(c, px, py2, pw, 186, 26);
+          c.fillStyle = 'rgba(11,13,16,0.84)'; c.fill();
+          c.lineWidth = 3; c.strokeStyle = idx === 0 ? '#00e5ff' : (idx === 1 ? '#ffffff' : '#ff6d00'); c.stroke();
+          c.fillStyle = '#ffffff'; c.font = '900 62px system-ui, sans-serif';
+          c.fillText(it.v, px + pw / 2, py2 + 34);
+          c.fillStyle = '#b8c2d0'; c.font = '800 24px system-ui, sans-serif';
+          c.fillText(it.l, px + pw / 2, py2 + 122);
+        });
+      } else {
+        // Diseño 3: Minimal editorial con marco fino turquesa/blanco
+        c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,0.45)';
+        wkShareRRect(c, 48, 48, W - 96, H - 96, 32); c.stroke();
+        wkShareDrawLogo(c, 92, 94, 110);
+        c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillStyle = '#ffffff'; c.font = '900 38px system-ui, sans-serif';
+        c.fillText('BENESSERE GYM', 224, 108);
+        c.fillStyle = '#00e5ff'; c.font = '700 26px system-ui, sans-serif';
+        c.fillText(st.fecha.toUpperCase(), 224, 158);
+
+        var my = hasPh ? 1230 : 1020;
+        c.fillStyle = '#ff6d00'; c.fillRect(92, my, 120, 10);
+        c.fillStyle = '#ffffff'; c.font = '900 68px system-ui, sans-serif';
+        c.fillText('ENTRENO', 92, my + 26);
+        c.fillStyle = '#00e5ff'; c.fillText('COMPLETADO', 92, my + 102);
+        c.fillStyle = '#e5ebf5'; c.font = '700 34px system-ui, sans-serif';
+        c.fillText(wkShareWrap(c, st.day, W - 184, 1)[0] || '', 92, my + 190);
+
+        // Franja horizontal limpia de métricas
+        var sy = my + 264, sw = (W - 184) / 4;
+        c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(92, sy, W - 184, 2);
+        stats4.forEach(function(it, idx) {
+          var sx = 92 + idx * sw;
+          c.fillStyle = it.col; c.font = '900 50px system-ui, sans-serif';
+          c.fillText(it.v, sx, sy + 28);
+          c.fillStyle = '#b4bfd0'; c.font = '800 22px system-ui, sans-serif';
+          c.fillText(it.l, sx, sy + 96);
+        });
+      }
+
+      // Pie común con fecha y redes/web de Benessere Gym
+      c.textAlign = 'center'; c.textBaseline = 'bottom';
+      c.fillStyle = '#ffffff'; c.font = '800 30px system-ui, sans-serif';
+      c.fillText(GYM_SHARE_WEB, W / 2, H - 72);
+      c.fillStyle = '#00e5ff'; c.font = '700 24px system-ui, sans-serif';
+      c.fillText(st.fecha + ' · Juntos somos más fuertes', W / 2, H - 114);
+    }
+    function wkShareToBlob(cb) {
+      var cv = document.getElementById('wks_canvas'); if (!cv) return;
+      try {
+        cv.toBlob(function(blob) { cb(blob); }, 'image/png', 0.95);
+      } catch (e) { cb(null); }
+    }
+    function wkShareDownload() {
+      var st = WK_SHARE.stats || { iso: todayIso() };
+      var fname = 'benessere-entreno-' + (st.iso || todayIso()) + '.png';
+      wkShareToBlob(function(blob) {
+        if (!blob) { try { wkToast('No se pudo generar la imagen. Intenta sin foto o desde otro navegador.'); } catch (e) {} return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+        try { wkToast('📥 Tarjeta descargada. ¡Lista para Instagram o WhatsApp!'); } catch (e) {}
+      });
+    }
+    function wkShareDirect() {
+      var st = WK_SHARE.stats || { iso: todayIso(), day: 'Entreno completado' };
+      var fname = 'benessere-entreno-' + (st.iso || todayIso()) + '.png';
+      wkShareToBlob(function(blob) {
+        if (!blob) { wkShareDownload(); return; }
+        try {
+          var file = new File([blob], fname, { type: 'image/png' });
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            navigator.share({
+              files: [file],
+              title: 'Entreno completado · Benessere Gym',
+              text: '💪 Entreno completado en Benessere Gym (' + st.day + ') 🔥 ' + GYM_SHARE_WEB
+            }).catch(function(err) {
+              if (err && err.name === 'AbortError') return;
+              wkShareDownload();
+            });
+            return;
+          }
+        } catch (e) {}
+        wkShareDownload();
+      });
+    }
     function generateGymPDF() {
       var state = getBuilderState();
       var showNutri = state.configFeatures ? (state.configFeatures.nutrition === true) : false;
@@ -11069,7 +11508,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<div style="font-size:0.88rem; font-weight:700; color:#5c3a00; line-height:1.4;">Anota lo que levantaste en cada ejercicio y toca <span style="background:#ffb703; color:#000; padding:1px 6px; border-radius:6px;">🏁 Terminar entreno</span> para que tu próxima semana arranque con tus marcas.</div>' +
         '</div>' +
         (closing
-          ? '<button type="button" class="btn-action-primary" onclick="wkEndSave(\'' + dayId + '\', 1)">✅ Cerrar y salir</button>' +
+          ? '<button type="button" style="display:block; width:100%; margin-bottom:10px; background:linear-gradient(135deg,#00e5ff,#ff6d00); color:#000; border:none; border-radius:12px; padding:13px; font-weight:900; font-size:0.95rem; cursor:pointer;" onclick="wkShareOpen(\'' + dayId + '\')">📸 ¿Quieres compartir tu entreno?</button>' +
+            '<button type="button" class="btn-action-primary" onclick="wkEndSave(\'' + dayId + '\', 1)">✅ Cerrar y salir</button>' +
             '<button type="button" class="gm-back" style="margin-top:8px;" onclick="wkEndSave(\'' + dayId + '\')">🏠 Quedarme en el inicio</button></div>'
           : '<button type="button" class="btn-action-primary" onclick="wkEndSave(\'' + dayId + '\')">Listo</button></div>');
       m.classList.add('active');
@@ -15322,8 +15762,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
         h += '<div style="font-size:0.9rem; margin-top:4px;">' + (r.kind === 'amrap' ? '🔁 ' + escHtml(r.n) + ': <b>' + r.v + ' ronda' + (r.v === 1 ? '' : 's') + '</b>' : '⏱ ' + escHtml(r.n) + ': <b>' + wkFmt(r.v) + '</b>') + '</div>';
       });
       if (G.clase.m) h += '<div style="font-size:0.95rem; margin-top:8px;">💪 Músculos trabajados: <b>' + escHtml(G.clase.m) + '</b></div>';
-      h += '<div style="font-size:0.85rem; color:#ccc; margin-top:8px;">¡Buen trabajo! 👏</div>';
+      h += '<div style="font-size:0.85rem; color:#ccc; margin-top:8px;">¡Buen trabajo! 👏</div>' +
+        '<button type="button" style="display:block; width:100%; margin-top:12px; background:linear-gradient(135deg,#00e5ff,#ff6d00); color:#000; border:none; border-radius:12px; padding:12px; font-weight:900; font-size:0.92rem; cursor:pointer;" onclick="wkShareOpenClass()">📸 Compartir mi clase</button>';
       box.innerHTML = h; box.style.display = 'block';
+      WK_SHARE_CLS = { day: (G.clase && G.clase.t) ? ('Clase: ' + G.clase.t) : 'Clase grupal', dur: Math.round(dur), ex: ((G.clase && G.clase.items) || []).reduce(function(a, it) { return a + ((it.sub && it.sub.length) || 0); }, 0), series: ((G.clase && G.clase.items) || []).reduce(function(a, it) { return a + (parseInt(it.circ && it.circ.rondas, 10) || 1); }, 0) };
       confettiBurst();
     }
     function confettiBurst() {   // pequeña lluvia de confeti al terminar la clase (se apaga sola)
@@ -15804,7 +16246,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
           '<button type="button" class="gm-feel" onclick="gmFeel(2)"><span>😐</span>Regular</button>' +
           '<button type="button" class="gm-feel" onclick="gmFeel(3)"><span>😓</span>Me costó</button>' +
         '</div></div>' +
-        '<button type="button" class="gm-go" style="margin-top:16px; font-size:1.2rem; padding:18px 10px;" onclick="gmEndClose(); byeShow()">✅ Cerrar y salir</button>' +
+        '<button type="button" style="display:block; width:100%; margin-top:14px; background:linear-gradient(135deg,#00e5ff,#ff6d00); color:#000; border:none; border-radius:14px; padding:14px 10px; font-weight:900; font-size:1.05rem; cursor:pointer;" onclick="wkShareOpen(\'' + escHtml(dayId || '') + '\')">📸 Compartir mi entreno</button>' +
+        '<button type="button" class="gm-go" style="margin-top:10px; font-size:1.2rem; padding:18px 10px;" onclick="gmEndClose(); byeShow()">✅ Cerrar y salir</button>' +
         '<button type="button" class="gm-back" style="margin-top:12px;" onclick="gmEndClose()">🏠 Quedarme en el inicio</button></div>';
       w.setAttribute('data-day', title);
       document.body.appendChild(w);
@@ -20831,7 +21274,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { sel: '#ath_exit_btn', t: 'Salir', x: 'Cierra la app cuando termines (tu rutina y tus marcas quedan guardadas en tu celular).' },
       { t: 'Dentro de un día: el objetivo', x: 'Lo primero que ves es «💡 Objetivo de este entreno»: qué vas a trabajar hoy y para qué te sirve.' },
       { t: 'Dentro de un día: tu meta y la seguridad', x: 'Con «⚡ Montar marcas» llenas tu rutina con tus últimas marcas o las de otra fecha. Arriba de cada día ves la meta de la semana (cómo progresar con tus pesos y repeticiones). Al abrir el día, antes de iniciar el entreno, te recordamos los puntos de seguridad del día. En rutinas de mujeres, al iniciar el entreno puedes marcar opcionalmente en qué fase de tu ciclo estás (o elegir «Prefiero no decir»); queda guardado con tus marcas y en tu ficha.' },
-      { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca el botón redondo «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías y el resumen de la semana: ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
+      { t: 'Dentro de un día de entreno: el cronómetro', x: 'Cada bloque es una pestaña grande con su número (1, 2, 3…); cuando lo terminas, el número cambia a ✔. Cada bloque se abre al tocarlo. Para arrancarlo toca el botón redondo «▶ Iniciar» en la franja de arriba. Mientras corre, la franja dice «📍 En curso». Antes, toca «Iniciar entreno» para activar el cronómetro (mientras está en marcha, tu coach ve que estás entrenando). Al completar el último bloque tu entreno se guarda solo y sale una ventana final con tu tiempo, tus calorías, el resumen de la semana y el botón «📸 ¿Quieres compartir tu entreno?» para crear una tarjeta 9:16 con foto para Instagram o WhatsApp. Ahí tocas «✅ Cerrar y salir» para terminar, o «🏠 Quedarme en el inicio» para ver otra cosa. Si sales de un bloque a medias queda «⏳ Pendiente»: ábrelo y toca «▶ Iniciar» para retomarlo. Si ya lo habías hecho, deja la pestaña cerrada y toca «✅ Completado» desde afuera. Si cierras el entreno con bloques sin hacer, la tarjeta del día dirá «Completado · N pendientes»: puedes volver a ese día hasta el domingo y terminarlos; ese día cuenta como una visita más.' },
       { t: 'Dentro de un día: reiniciar un bloque', x: 'Cuando un bloque ya está completado (✔), a la izquierda de su franja aparece un botón redondo verde «↺». Tócalo y confirma para hacer ese bloque de nuevo; tus marcas guardadas no se borran.' },
       { t: 'Dentro de un día: registrar tus series', x: 'Cada ejercicio dice cuántas series y repeticiones hacer y qué tan pesado ir, por ejemplo «3 series × 14 reps · peso moderado». En cada ejercicio toca el botoncito «📝 Marcas anteriores»: se abre una ventana para anotar el peso y las repeticiones de cada serie. Arriba de esa ventana ves tu «Marca anterior» con su fecha y el botón «⤴️ Montar marca anterior» para llenarla con un toque. La app guarda lo que anotas para el próximo entreno. En el temporizador, bajo el ejercicio, ves tu «Marca anterior» de esa serie (por ejemplo «30 lbs × 8 reps»); si al anotar la superas, aparece una celebración corta 🏆.' },
       { t: 'Dentro de un día: «Ver demostración»', x: 'Cada ejercicio tiene su video. Si el video no se ve, toca «¿El video no se ve? Avisar al coach», debajo del ejercicio o en la ventana del video, y se le avisa automáticamente.' },
@@ -20848,7 +21291,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Video: https://youtu.be/..." style="wid
       { t: 'Sigue la pantalla', x: 'Después de tocar «Empezar», la pantalla te dice qué ejercicio hacer, te muestra el video, cuenta el tiempo y te avisa cuándo descansar. No tienes que tocar nada más. Mientras tanto, tu coach ve que estás entrenando.' },
       { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales del temporizador, te quedas en tu entreno: ves los bloques hechos (✔) y los que faltan. Toca el botón verde «▶ Continuar mi entreno» y sigues donde ibas.' },
       { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
-      { t: 'Al terminar', x: 'Tu entreno se guarda solo. Solo te preguntamos cómo te sentiste, para que tu coach lo sepa.' },
+      { t: 'Al terminar', x: 'Tu entreno se guarda solo. Te preguntamos cómo te sentiste y, si quieres, puedes tocar «📸 Compartir mi entreno» para crear tu tarjeta para WhatsApp o Instagram.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, medicamentos y a quién llamar en una emergencia.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Toca aquí y elige «Permitir»: tu celular te avisará cuando te toque entrenar y cuando tu coach te escriba.' },
