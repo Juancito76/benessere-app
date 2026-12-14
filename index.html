@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-13-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-13-h';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -19332,7 +19332,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       }
       var recent = intervals.slice(-6);
       var avg = recent.length ? Math.round(recent.reduce(function(a, b) { return a + b; }, 0) / recent.length) : 0;
-      var recentPeriods = periods.slice(-6);
+      var donePeriods = (periods.length > 1 && set[today]) ? periods.slice(0, -1) : periods;   // el periodo en curso (hoy marcado) aún no tiene su duración final
+      var recentPeriods = donePeriods.slice(-6);
       var avgDur = recentPeriods.length ? Math.round(recentPeriods.reduce(function(a, p) { return a + p.days; }, 0) / recentPeriods.length) : 0;
       var hasEst = (starts.length >= 2 && avg > 0);
       var lastStart = starts.length ? starts[starts.length - 1] : '';
@@ -19351,12 +19352,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         } else if (rawLast >= 15 && rawLast <= 50) {
           lastCycle = rawLast;
           lastDiff = rawLast - avg;
-        } else if (intervals.length >= 2) {
-          lastCycle = intervals[intervals.length - 1];
-          var prevInts2 = intervals.slice(Math.max(0, intervals.length - 7), intervals.length - 1);
-          var baseAvg2 = Math.round(prevInts2.reduce(function(a, b) { return a + b; }, 0) / prevInts2.length);
-          lastDiff = lastCycle - baseAvg2;
-        }
+        }   // más de 50 días desde el inicio anterior: probablemente faltó marcar un periodo; no se compara para no decir algo falso
       }
       var estPeriodSet = {}, fertileSet = {}, ovuSet = {};
       if (hasEst) {
@@ -19432,9 +19428,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var sug = perSuggestForDate((dEl && dEl.value) || todayIso());
       if (!sug) { box.style.display = 'none'; box.innerHTML = ''; return; }
       box.style.display = 'block';
-      box.innerHTML = '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#23131b; border:1px solid #ff6b9a; border-radius:8px; padding:7px 10px; font-size:0.78rem; color:#ffd6e5;">' +
+      box.innerHTML = '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#1f1408; border:1px solid #ff6d00; border-radius:8px; padding:7px 10px; font-size:0.78rem; color:#ffd2ad;">' +
         '<span>Según tu calendario: <b>' + escHtml(sug.label) + '</b>.</span>' +
-        '<button type="button" onclick="perUseSug(\'' + sug.code + '\')" style="background:#ff6b9a; color:#240410; border:none; border-radius:6px; padding:5px 10px; font-weight:900; font-size:0.76rem; cursor:pointer; flex-shrink:0;">Usar</button></div>';
+        '<button type="button" onclick="perUseSug(\'' + sug.code + '\')" style="background:#ff6d00; color:#140800; border:none; border-radius:6px; padding:5px 10px; font-weight:900; font-size:0.76rem; cursor:pointer; flex-shrink:0;">Usar</button></div>';
     }
     function perUseSug(code) {
       var sel = document.getElementById('med_new_m_ciclo');
