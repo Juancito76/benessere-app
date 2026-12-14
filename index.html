@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-13-f';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-13-g';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -504,8 +504,59 @@
     .cal-grid .cal-d.gym { border-color: #06d6a0; color: #06d6a0; }
     .cal-grid .cal-d.hoy { box-shadow: 0 0 0 2px #fff; }
     .cal-grid .cal-d.fut { color: #565b64; }
-    .cal-grid .cal-d.per { background: #ff6b9a; color: #240410; }
-    .cal-grid .cal-d.per-est { border-color: #ff6b9a; border-style: dashed; color: #ffb3cc; }
+    .cal-grid .cal-d.per { background: #ff6d00; color: #140800; }
+    .cal-grid .cal-d.per-est { border-color: #ff6d00; border-style: dashed; color: #ffb37a; }
+    .per-card { background: #101010; border: 1px solid #2c2c2c; border-radius: 14px; padding: 14px; margin-top: 14px; }
+    .per-card.on { border-color: #3a3a3a; }
+    .per-hero { background: linear-gradient(135deg, #171717 0%, #11191c 100%); border: 1px solid #2b2b2b; border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+    .per-phase { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #cfd3da; }
+    .per-phase i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cfd3da; }
+    .per-phase.p-per { color: #ff8c38; }
+    .per-phase.p-per i { background: #ff6d00; }
+    .per-phase.p-fert { color: #00e5ff; }
+    .per-phase.p-fert i { background: #00e5ff; }
+    .per-hero-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .per-day-big { font-size: 1.45rem; font-weight: 900; color: #ffffff; line-height: 1.15; }
+    .per-total { font-size: .8rem; font-weight: 700; color: #a3a3a3; background: #1d1d1d; border: 1px solid #2e2e2e; border-radius: 999px; padding: 3px 10px; }
+    .per-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 8px; }
+    .per-nav button { width: 38px; height: 36px; border-radius: 10px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .per-nav button:disabled { opacity: .3; cursor: default; }
+    .per-ym-sel { flex: 1; max-width: 210px; height: 36px; margin: 0; padding: 0 10px; border-radius: 10px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-family: inherit; font-size: .88rem; font-weight: 800; text-align: center; cursor: pointer; }
+    .per-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; justify-items: center; align-items: start; max-width: 380px; margin: 0 auto; }
+    .per-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding: 1px 0; }
+    .per-d { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid transparent; background: transparent; color: #dfe4ec; font-family: inherit; font-size: .82rem; font-weight: 700; padding: 0; margin: 0; }
+    button.per-d { cursor: pointer; }
+    .per-d.fut { color: #5b616b; }
+    .per-d.per-fert { background: #00b8d4; color: #041d22; font-weight: 900; }
+    .per-d.per-est { border: 2px dashed #ff6d00; background: rgba(255, 109, 0, .12); color: #ffb37a; font-weight: 800; }
+    .per-d.per { background: #ff6d00; color: #140800; font-weight: 900; }
+    .per-d.hoy { box-shadow: 0 0 0 2px #ffffff; }
+    .per-mks { height: 9px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .per-ovu-mk { width: 6px; height: 6px; background: #00e5ff; transform: rotate(45deg); border-radius: 1px; display: inline-block; }
+    .per-dot { width: 5px; height: 5px; background: #ffffff; border-radius: 50%; display: inline-block; }
+    .per-leg { display: flex; flex-wrap: wrap; gap: 7px 14px; justify-content: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #222; font-size: .72rem; color: #cfd3da; }
+    .per-leg-it { display: inline-flex; align-items: center; gap: 6px; }
+    .per-sw { display: inline-block; flex-shrink: 0; }
+    .per-sw.per { width: 12px; height: 12px; border-radius: 50%; background: #ff6d00; }
+    .per-sw.est { width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #ff6d00; background: rgba(255, 109, 0, .12); }
+    .per-sw.fert { width: 12px; height: 12px; border-radius: 50%; background: #00b8d4; }
+    .per-sw.ovu { width: 7px; height: 7px; background: #00e5ff; transform: rotate(45deg); border-radius: 1px; margin: 0 2px; }
+    .per-sw.dot { width: 6px; height: 6px; border-radius: 50%; background: #ffffff; margin: 0 2px; }
+    .per-msg-box { margin-top: 10px; background: #161616; border: 1px solid #2b2b2b; border-radius: 10px; padding: 10px 12px; }
+    .per-msg-main { font-size: .86rem; font-weight: 800; color: #ffffff; line-height: 1.35; }
+    .per-msg-sub { font-size: .76rem; color: #b7bec8; margin-top: 3px; line-height: 1.4; }
+    .per-msg-fut { font-size: .73rem; color: var(--muted); margin-top: 7px; padding-top: 7px; border-top: 1px solid #242424; line-height: 1.4; }
+    .per-msg-fut.hl { color: #ffad66; font-weight: 700; }
+    .per-stats { margin-top: 10px; background: #151515; border: 1px solid #2b2b2b; border-radius: 12px; padding: 12px; }
+    .per-stats-t { font-size: .82rem; font-weight: 900; color: #ffffff; margin-bottom: 8px; }
+    .per-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .per-stat { background: #1d1d1d; border: 1px solid #2b2b2b; border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .per-stat-k { font-size: .7rem; color: var(--muted); font-weight: 700; line-height: 1.3; }
+    .per-stat-v { font-size: 1.15rem; font-weight: 900; margin-top: 3px; }
+    .per-stat-v.cyc { color: #00e5ff; }
+    .per-stat-v.per { color: #ff6d00; }
+    .per-stat-diff { margin-top: 8px; padding-top: 8px; border-top: 1px solid #262626; font-size: .78rem; color: #dce1e8; line-height: 1.4; }
+    .per-del-btn { margin-top: 10px; width: 100%; background: transparent; border: 1px solid #6b3410; color: #ffad66; border-radius: 10px; padding: 9px; font-size: .78rem; font-weight: 800; cursor: pointer; }
     .cal-leg { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: .72rem; color: #cfd3da; }
     .cal-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #06d6a0; vertical-align: -2px; }
     .cal-leg i.app { background: #06d6a0; }
@@ -8453,6 +8504,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-12-13-calendario-periodo', title: '🗓️ Calendario de periodo renovado', text: 'En rutinas de mujeres, «Mi calendario de periodo» (en «Datos y asistencia», opcional) ahora muestra el día de tu ciclo, la fase y duración estimada, selector de mes, ventana fértil y ovulación estimadas, días con datos registrados y el resumen de tus últimos 6 periodos. Es un cálculo aproximado y no sirve como método anticonceptivo.' },
       { id: '2026-12-08-boton-iniciar', title: '▶ Botón «Iniciar» más grande y redondo', text: 'Al abrir un bloque, el botón «▶ INICIAR» de la franja de arriba ahora es redondo y más grande, para tocarlo con más comodidad.' },
       { id: '2026-12-08-medidas-ciclo', title: '📅 Ciclo en tus mediciones', text: 'En fichas de mujeres, al registrar una medición en «Datos y asistencia» ahora puedes marcar opcionalmente el momento del ciclo ese día (y la etapa a partir de los 40 años). Queda como etiqueta en el historial de mediciones.' },
       { id: '2026-11-30-animaciones-clases', title: '🎞 Animaciones también en las clases', text: 'Si entras a «Clases» desde tu rutina, el temporizador de la clase muestra la animación del ejercicio junto al nombre. Tócala para verla en grande. El video sigue igual, más abajo.' },
@@ -19260,9 +19312,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return false;
     }
     function perCalc(dates) {
-      var list = perCleanDates(dates), set = {};
+      var list = perCleanDates(dates), set = {}, today = todayIso();
       list.forEach(function(d) { set[d] = 1; });
-      var starts = list.filter(function(d) { return !set[addDaysIso(d, -1)]; });
+      var periods = [], curP = null;
+      list.forEach(function(d) {
+        if (!curP || !set[addDaysIso(d, -1)]) {
+          curP = { start: d, end: d, days: 1 };
+          periods.push(curP);
+        } else {
+          curP.end = d;
+          curP.days++;
+        }
+      });
+      var starts = periods.map(function(p) { return p.start; });
       var intervals = [];
       for (var i = 1; i < starts.length; i++) {
         var diff = dayNum(starts[i]) - dayNum(starts[i - 1]);
@@ -19270,8 +19332,89 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       }
       var recent = intervals.slice(-6);
       var avg = recent.length ? Math.round(recent.reduce(function(a, b) { return a + b; }, 0) / recent.length) : 0;
-      var nextIso = (starts.length >= 2 && avg > 0) ? addDaysIso(starts[starts.length - 1], avg) : '';
-      return { list: list, set: set, starts: starts, intervals: recent, avg: avg, nextIso: nextIso };
+      var recentPeriods = periods.slice(-6);
+      var avgDur = recentPeriods.length ? Math.round(recentPeriods.reduce(function(a, p) { return a + p.days; }, 0) / recentPeriods.length) : 0;
+      var hasEst = (starts.length >= 2 && avg > 0);
+      var lastStart = starts.length ? starts[starts.length - 1] : '';
+      var nextIso = hasEst ? addDaysIso(lastStart, avg) : '';
+      var cycleDay = lastStart ? (dayNum(today) - dayNum(lastStart) + 1) : 0;
+      var lastDiff = null, lastCycle = 0;
+      if (hasEst && starts.length >= 2) {
+        var rawLast = dayNum(starts[starts.length - 1]) - dayNum(starts[starts.length - 2]);
+        if (rawLast >= 21 && rawLast <= 40) {
+          lastCycle = rawLast;
+          if (intervals.length >= 2) {
+            var prevInts = intervals.slice(Math.max(0, intervals.length - 7), intervals.length - 1);
+            var baseAvg = Math.round(prevInts.reduce(function(a, b) { return a + b; }, 0) / prevInts.length);
+            lastDiff = rawLast - baseAvg;
+          }
+        } else if (rawLast >= 15 && rawLast <= 50) {
+          lastCycle = rawLast;
+          lastDiff = rawLast - avg;
+        } else if (intervals.length >= 2) {
+          lastCycle = intervals[intervals.length - 1];
+          var prevInts2 = intervals.slice(Math.max(0, intervals.length - 7), intervals.length - 1);
+          var baseAvg2 = Math.round(prevInts2.reduce(function(a, b) { return a + b; }, 0) / prevInts2.length);
+          lastDiff = lastCycle - baseAvg2;
+        }
+      }
+      var estPeriodSet = {}, fertileSet = {}, ovuSet = {};
+      if (hasEst) {
+        var estDur = Math.max(1, Math.min(10, avgDur || 5));
+        var limIso = addDaysIso(today, 110);
+        for (var k = 1; k <= 8; k++) {
+          var pStart = addDaysIso(lastStart, avg * k);
+          for (var j = 0; j < estDur; j++) {
+            var pd = addDaysIso(pStart, j);
+            if (!set[pd]) estPeriodSet[pd] = 1;
+          }
+          var ovuIso = addDaysIso(pStart, -14);
+          if (ovuIso > lastStart && !set[ovuIso] && !estPeriodSet[ovuIso]) ovuSet[ovuIso] = 1;
+          for (var f = -5; f <= 0; f++) {
+            var fd = addDaysIso(ovuIso, f);
+            if (fd > lastStart && !set[fd] && !estPeriodSet[fd]) fertileSet[fd] = 1;
+          }
+          if (pStart > limIso) break;
+        }
+      }
+      return {
+        list: list, set: set, starts: starts, periods: periods, recentPeriods: recentPeriods,
+        intervals: recent, avg: avg, avgDur: avgDur, hasEst: hasEst, nextIso: nextIso,
+        cycleDay: cycleDay, lastCycle: lastCycle, lastDiff: lastDiff,
+        estPeriodSet: estPeriodSet, fertileSet: fertileSet, ovuSet: ovuSet
+      };
+    }
+    function perDataDates(ym, readOnly) {
+      var map = {}, st = athleteActiveState;
+      if (!st) return map;
+      try {
+        loadWorkouts().forEach(function(w) { var d = sessDateIso(w); if (isIsoDate(d)) map[d] = 1; });
+      } catch (e) {}
+      try {
+        athleteEntries(st).forEach(function(e) { if (e && isIsoDate(e.d)) map[e.d] = 1; });
+      } catch (e) {}
+      if (readOnly) {
+        try {
+          remoteOwnMeasures().forEach(function(e) { if (e && isIsoDate(e.d)) map[e.d] = 1; });
+        } catch (e) {}
+      }
+      try {
+        loadSessions().forEach(function(x) {
+          if (!x || !isMetaSess(x) || !isIsoDate(x.d) || !x.g || typeof x.g !== 'object') return;
+          var g = x.g;
+          if (g.kcal || g.pasos || g.agua || g.sueno || (g.act && g.act.length)) map[x.d] = 1;
+        });
+      } catch (e) {}
+      if (!readOnly && ym) {
+        try {
+          var nDays = +asistLastDay(ym).slice(8, 10);
+          for (var d = 1; d <= nDays; d++) {
+            var iso = ym + '-' + pad2(d), r = dailyLocal(iso);
+            if (r && (r.kcal || r.pasos || r.agua || r.sueno || (r.act && r.act.length))) map[iso] = 1;
+          }
+        } catch (e) {}
+      }
+      return map;
     }
     function perSuggestForDate(iso) {
       if (!perCanShow() || !perIsOn() || !isIsoDate(iso)) return null;
@@ -19304,6 +19447,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       perMedSugPaint();
     }
     function perMove(n) { PER_YM = calShift(PER_YM || todayIso().slice(0, 7), n); perPaint(); }
+    function perSetYm(ym) { if (/^\d{4}-\d{2}$/.test(String(ym || ''))) { PER_YM = String(ym); perPaint(); } }
+    function perTapFuture() {
+      var el = document.getElementById('per_fut_msg');
+      if (el) { el.classList.add('hl'); setTimeout(function() { if (el) el.classList.remove('hl'); }, 1800); }
+    }
     function perTapDay(iso) {
       if (!perCanShow() || !perIsOn()) return;
       var today = todayIso();
@@ -19344,72 +19492,168 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       perMedSugPaint();
       try { wkToast('🗑️ Calendario de periodo borrado de la app.'); } catch (e) {}
     }
+    function perDayStatus(info, today) {
+      if (info.hasEst) {
+        var phase = 'Fase folicular', tone = '', dayTxt = (info.cycleDay >= 1 && info.cycleDay <= 90) ? ('Día ' + info.cycleDay) : '';
+        var diffNext = dayNum(info.nextIso) - dayNum(today);
+        var curOvu = addDaysIso(info.nextIso, -14);
+        if (info.set[today]) { phase = 'En el periodo'; tone = 'p-per'; }
+        else if (info.estPeriodSet[today]) { phase = 'Periodo estimado'; tone = 'p-per'; }
+        else if (info.ovuSet[today]) { phase = 'Ovulación estimada'; tone = 'p-fert'; }
+        else if (info.fertileSet[today]) { phase = 'Ventana fértil estimada'; tone = 'p-fert'; }
+        else if (today > info.nextIso) { phase = 'Periodo estimado'; tone = 'p-per'; }
+        else if (today > curOvu) { phase = (diffNext >= 1 && diffNext <= 5) ? 'Fase premenstrual' : 'Fase lútea'; tone = ''; }
+        var msg = '', sub = '';
+        if (info.set[today]) {
+          msg = 'Hoy tienes el periodo registrado.';
+          sub = 'Próximo periodo estimado alrededor del ' + fechaLargaEs(info.nextIso) + '.';
+        } else if (diffNext === 0) {
+          msg = 'Deberías tener el periodo hoy.';
+          sub = 'Según el promedio de tu ciclo (' + info.avg + ' días).';
+        } else if (diffNext === 1) {
+          msg = 'Falta 1 día para tu próximo periodo.';
+          sub = 'Periodo estimado alrededor del ' + fechaLargaEs(info.nextIso) + '.';
+        } else if (diffNext > 1) {
+          msg = 'Faltan ' + diffNext + ' días para tu próximo periodo.';
+          sub = 'Periodo estimado alrededor del ' + fechaLargaEs(info.nextIso) + '.';
+        } else {
+          var late = -diffNext;
+          msg = (late === 1 ? 'Tu periodo estimado era ayer.' : 'Tu periodo estimado era hace ' + late + ' días.');
+          sub = 'Fecha estimada: ' + fechaLargaEs(info.nextIso) + '.';
+        }
+        if (!info.set[today] && info.ovuSet[today]) sub += ' Hoy es tu día de ovulación estimada.';
+        else if (!info.set[today] && info.fertileSet[today]) sub += ' Estás en tu ventana fértil estimada.';
+        return { phase: phase, tone: tone, dayTxt: dayTxt, totalTxt: info.avg + ' días en total', msg: msg, sub: sub };
+      }
+      if (info.starts.length === 1) {
+        var onPer = !!info.set[today];
+        return {
+          phase: onPer ? 'En el periodo' : 'Periodo registrado',
+          tone: onPer ? 'p-per' : '',
+          dayTxt: (onPer && info.cycleDay >= 1 && info.cycleDay <= 15) ? ('Día ' + info.cycleDay) : '',
+          totalTxt: '',
+          msg: 'Marca al menos 2 periodos para ver estimaciones del ciclo.',
+          sub: 'Se calculan cuando hay entre 21 y 40 días entre inicios.'
+        };
+      }
+      return {
+        phase: 'Sin registros aún',
+        tone: '',
+        dayTxt: '',
+        totalTxt: '',
+        msg: 'Toca los días en que tuviste periodo para empezar.',
+        sub: 'Con al menos 2 periodos registrados verás las estimaciones del ciclo.'
+      };
+    }
+    function perCardBodyHtml(dates, readOnly) {
+      var info = perCalc(dates), today = todayIso(), nowYm = today.slice(0, 7);
+      var minYm = addDaysIso(today, -365).slice(0, 7);
+      var maxYm = info.hasEst ? calShift(nowYm, 2) : nowYm;
+      if (!PER_YM || PER_YM > maxYm) PER_YM = nowYm;
+      if (PER_YM < minYm) PER_YM = minYm;
+      var ym = PER_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7;
+      var dataMap = perDataDates(ym, readOnly);
+      var st = perDayStatus(info, today);
+      var ymOpts = '', curYm = minYm;
+      for (var mIdx = 0; mIdx < 20; mIdx++) {
+        ymOpts += '<option value="' + curYm + '"' + (curYm === ym ? ' selected' : '') + '>' + escHtml(calMesTxt(curYm)) + '</option>';
+        if (curYm >= maxYm) break;
+        curYm = calShift(curYm, 1);
+      }
+      var cells = '';
+      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
+      for (var i = 0; i < off; i++) cells += '<span></span>';
+      for (var d = 1; d <= nDays; d++) {
+        var iso = ym + '-' + pad2(d);
+        var mk = !!info.set[iso];
+        var isEst = !mk && !!info.estPeriodSet[iso];
+        var isFert = !mk && !isEst && !!info.fertileSet[iso];
+        var isOvu = !mk && !isEst && !!info.ovuSet[iso];
+        var hasData = !!dataMap[iso];
+        var isFut = iso > today;
+        var cls = 'per-d' + (isFut ? ' fut' : '') + (mk ? ' per' : (isEst ? ' per-est' : (isFert ? ' per-fert' : ''))) + (iso === today ? ' hoy' : '');
+        var inner = '';
+        if (readOnly) {
+          inner = '<span class="' + cls + '">' + d + '</span>';
+        } else if (!isFut) {
+          inner = '<button type="button" class="' + cls + '" onclick="perTapDay(\'' + iso + '\')" aria-pressed="' + mk + '">' + d + '</button>';
+        } else {
+          inner = '<span class="' + cls + '" onclick="perTapFuture()" title="Los registros no se pueden agregar para días futuros">' + d + '</span>';
+        }
+        var mks = (isOvu ? '<i class="per-ovu-mk" title="Ovulación estimada"></i>' : '') + (hasData ? '<i class="per-dot" title="Datos registrados"></i>' : '');
+        cells += '<div class="per-cell">' + inner + '<div class="per-mks">' + mks + '</div></div>';
+      }
+      var hero = '<div class="per-hero">' +
+        '<div class="per-phase ' + st.tone + '"><i></i><span>' + escHtml(st.phase) + '</span></div>' +
+        ((st.dayTxt || st.totalTxt)
+          ? '<div class="per-hero-main">' +
+              (st.dayTxt ? '<span class="per-day-big">' + escHtml(st.dayTxt) + '</span>' : '<span></span>') +
+              (st.totalTxt ? '<span class="per-total">' + escHtml(st.totalTxt) + '</span>' : '') +
+            '</div>'
+          : '') +
+      '</div>';
+      var nav = '<div class="per-nav">' +
+        '<button type="button" aria-label="Mes anterior" onclick="perMove(-1)"' + (ym <= minYm ? ' disabled' : '') + '>‹</button>' +
+        '<select class="per-ym-sel" aria-label="Cambiar mes" onchange="perSetYm(this.value)">' + ymOpts + '</select>' +
+        '<button type="button" aria-label="Mes siguiente" onclick="perMove(1)"' + (ym >= maxYm ? ' disabled' : '') + '>›</button>' +
+      '</div>';
+      var legend = '<div class="per-leg">' +
+        '<span class="per-leg-it"><i class="per-sw per"></i> Periodo</span>' +
+        '<span class="per-leg-it"><i class="per-sw est"></i> Periodo estimado</span>' +
+        '<span class="per-leg-it"><i class="per-sw fert"></i> Ventana fértil estimada</span>' +
+        '<span class="per-leg-it"><i class="per-sw ovu"></i> Ovulación estimada</span>' +
+        '<span class="per-leg-it"><i class="per-sw dot"></i> Datos (medidas, entreno o metas)</span>' +
+      '</div>';
+      var msgBox = '<div class="per-msg-box">' +
+        '<div class="per-msg-main">' + escHtml(st.msg) + '</div>' +
+        (st.sub ? '<div class="per-msg-sub">' + escHtml(st.sub) + '</div>' : '') +
+        '<div id="per_fut_msg" class="per-msg-fut">' + (readOnly ? 'Vista de solo lectura · Los registros no se pueden agregar para días futuros.' : 'Toca un día pasado o de hoy para marcar o desmarcar tu periodo. Los registros no se pueden agregar para días futuros.') + '</div>' +
+      '</div>';
+      var statsHtml = '';
+      if (info.hasEst) {
+        var diffTxt = '';
+        if (info.lastDiff === 0) diffTxt = 'Último periodo: <b style="color:#00e5ff;">llegó en la fecha esperada</b>.';
+        else if (info.lastDiff < 0) diffTxt = 'Último periodo: <b style="color:#ffad66;">se adelantó ' + (-info.lastDiff) + (info.lastDiff === -1 ? ' día' : ' días') + '</b>.';
+        else if (info.lastDiff > 0) diffTxt = 'Último periodo: <b style="color:#ffad66;">se atrasó ' + info.lastDiff + (info.lastDiff === 1 ? ' día' : ' días') + '</b>.';
+        else if (info.lastCycle > 0) diffTxt = 'Último ciclo registrado: <b style="color:#fff;">' + info.lastCycle + ' días</b>.';
+        statsHtml = '<div class="per-stats">' +
+          '<div class="per-stats-t">Registros de los últimos 6 periodos</div>' +
+          '<div class="per-stats-grid">' +
+            '<div class="per-stat"><div class="per-stat-k">Duración promedio del ciclo</div><div class="per-stat-v cyc">' + info.avg + (info.avg === 1 ? ' día' : ' días') + '</div></div>' +
+            '<div class="per-stat"><div class="per-stat-k">Duración promedio del periodo</div><div class="per-stat-v per">' + info.avgDur + (info.avgDur === 1 ? ' día' : ' días') + '</div></div>' +
+          '</div>' +
+          (diffTxt ? '<div class="per-stat-diff">' + diffTxt + '</div>' : '') +
+        '</div>';
+      }
+      return hero + nav + '<div class="per-grid">' + cells + '</div>' + legend + msgBox + statsHtml +
+        '<div class="dx-note" style="margin-top:8px;">Es un cálculo aproximado. No sirve como método anticonceptivo.</div>';
+    }
     function perPaint() {
       var el = document.getElementById('ath_per_box'); if (!el) return;
       if (!perCanShow()) { el.innerHTML = perProbarView() ? perProbarHtml() : ''; return; }
       var on = perIsOn();
-      var hdr = '<div class="dx-card" style="border-color:' + (on ? '#5a2b3d' : 'var(--border)') + ';">' +
-        '<label style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;">' +
-          '<span class="dx-ttl" style="color:#ff8fb3;">🗓️ Mi calendario de periodo (opcional)</span>' +
-          '<input type="checkbox" id="per_tog" ' + (on ? 'checked ' : '') + 'onchange="perToggle(this.checked)" style="width:20px; height:20px; accent-color:#ff6b9a; flex-shrink:0;">' +
+      var hdr = '<div class="per-card' + (on ? ' on' : '') + '">' +
+        '<label style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; text-transform:none; margin:0; letter-spacing:0;">' +
+          '<span class="dx-ttl" style="color:var(--accent);">🗓️ Mi calendario de periodo (opcional)</span>' +
+          '<input type="checkbox" id="per_tog" ' + (on ? 'checked ' : '') + 'onchange="perToggle(this.checked)" style="width:20px; height:20px; accent-color:#ff6d00; flex-shrink:0;">' +
         '</label>' +
         '<div class="dx-note" style="margin-top:6px;">Es opcional. Tus fechas se guardan para que no las pierdas si cambias de celular. No compartas tu link.</div>';
       if (!on) { el.innerHTML = hdr + '</div>'; return; }
-      var cur = perLoad(), info = perCalc(cur.f), today = todayIso(), nowYm = today.slice(0, 7), minYm = addDaysIso(today, -365).slice(0, 7);
-      if (!PER_YM || PER_YM > nowYm) PER_YM = nowYm;
-      if (PER_YM < minYm) PER_YM = minYm;
-      var ym = PER_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
-      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
-      for (var i = 0; i < off; i++) cells += '<span></span>';
-      for (var d = 1; d <= nDays; d++) {
-        var iso = ym + '-' + pad2(d), mk = !!info.set[iso], isEst = !mk && info.nextIso === iso;
-        if (mk) count++;
-        var cls = 'cal-d' + (mk ? ' per' : (isEst ? ' per-est' : '')) + (iso === today ? ' hoy' : '') + (iso > today ? ' fut' : '');
-        cells += (iso <= today)
-          ? '<button type="button" class="' + cls + '" onclick="perTapDay(\'' + iso + '\')" aria-pressed="' + mk + '">' + d + '</button>'
-          : '<span class="' + cls + '">' + d + '</span>';
-      }
-      var estHtml = info.nextIso
-        ? '<div style="margin-top:8px; background:#23131b; border:1px solid #5a2b3d; border-radius:8px; padding:8px 10px; font-size:0.82rem; color:#ffd6e5;">📅 Próximo periodo: alrededor del <b>' + escHtml(fechaLargaEs(info.nextIso)) + '</b></div>'
-        : '<div class="dx-note" style="margin-top:8px;">Marca dos periodos (con 21 a 40 días entre inicios) para ver una fecha aproximada.</div>';
+      var cur = perLoad();
       el.innerHTML = hdr +
-        '<div class="cal-nav" style="margin-top:10px;"><button type="button" aria-label="Mes anterior" onclick="perMove(-1)"' + (ym <= minYm ? ' disabled' : '') + '>‹</button><b>' + calMesTxt(ym) + '</b><button type="button" aria-label="Mes siguiente" onclick="perMove(1)"' + (ym >= nowYm ? ' disabled' : '') + '>›</button></div>' +
-        '<div class="cal-grid">' + cells + '</div>' +
-        '<div class="dx-note">Toca un día para marcarlo o desmarcarlo.' + (count ? ' (' + count + (count === 1 ? ' día marcado este mes)' : ' días marcados este mes)') : '') + '</div>' +
-        estHtml +
-        '<div class="dx-note" style="margin-top:4px;">Es un cálculo aproximado. No sirve como método anticonceptivo.</div>' +
-        (cur.f.length ? '<button type="button" onclick="perClear()" style="margin-top:10px; width:100%; background:transparent; border:1px solid #7a334a; color:#ff9bb9; border-radius:8px; padding:8px; font-size:0.78rem; font-weight:800; cursor:pointer;">🗑️ Borrar mi calendario</button>' : '') +
+        perCardBodyHtml(cur.f, false) +
+        (cur.f.length ? '<button type="button" class="per-del-btn" onclick="perClear()">🗑️ Borrar mi calendario</button>' : '') +
         '</div>';
     }
-    function perProbarHtml() {   // solo lectura (🧪 Probar): sin interruptor activo, sin botones en los días y sin «Borrar»
+    function perProbarHtml() {   // solo lectura (🧪 Probar): mismo calendario que la clienta, sin interruptor activo, sin botones en los días y sin «Borrar»
       var dates = perProbarDates();
-      var hdr = '<div class="dx-card" style="border-color:' + (dates.length ? '#5a2b3d' : 'var(--border)') + ';">' +
+      var hdr = '<div class="per-card' + (dates.length ? ' on' : '') + '">' +
         '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-          '<span class="dx-ttl" style="color:#ff8fb3;">🗓️ Mi calendario de periodo (opcional)</span>' +
+          '<span class="dx-ttl" style="color:var(--accent);">🗓️ Mi calendario de periodo (opcional)</span>' +
           '<span style="font-size:0.68rem; font-weight:800; color:#ffd60a; border:1px solid #ffd60a; border-radius:6px; padding:2px 6px; flex-shrink:0;">🧪 Solo ver</span>' +
         '</div>';
       if (!dates.length) return hdr + '<div class="dx-note" style="margin-top:8px;">La clienta no ha registrado fechas.</div></div>';
-      var info = perCalc(dates), today = todayIso(), nowYm = today.slice(0, 7), minYm = addDaysIso(today, -365).slice(0, 7);
-      if (!PER_YM || PER_YM > nowYm) PER_YM = nowYm;
-      if (PER_YM < minYm) PER_YM = minYm;
-      var ym = PER_YM, nDays = +asistLastDay(ym).slice(8, 10), off = (new Date(ym + '-01T12:00:00').getDay() + 6) % 7, count = 0, cells = '';
-      ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function(x) { cells += '<span class="cal-h">' + x + '</span>'; });
-      for (var i = 0; i < off; i++) cells += '<span></span>';
-      for (var d = 1; d <= nDays; d++) {
-        var iso = ym + '-' + pad2(d), mk = !!info.set[iso], isEst = !mk && info.nextIso === iso;
-        if (mk) count++;
-        cells += '<span class="cal-d' + (mk ? ' per' : (isEst ? ' per-est' : '')) + (iso === today ? ' hoy' : '') + (iso > today ? ' fut' : '') + '">' + d + '</span>';
-      }
-      var estHtml = info.nextIso
-        ? '<div style="margin-top:8px; background:#23131b; border:1px solid #5a2b3d; border-radius:8px; padding:8px 10px; font-size:0.82rem; color:#ffd6e5;">📅 Próximo periodo: alrededor del <b>' + escHtml(fechaLargaEs(info.nextIso)) + '</b></div>'
-        : '<div class="dx-note" style="margin-top:8px;">Aún no hay dos periodos marcados (con 21 a 40 días entre inicios) para calcular una fecha aproximada.</div>';
-      return hdr +
-        '<div class="cal-nav" style="margin-top:10px;"><button type="button" aria-label="Mes anterior" onclick="perMove(-1)"' + (ym <= minYm ? ' disabled' : '') + '>‹</button><b>' + calMesTxt(ym) + '</b><button type="button" aria-label="Mes siguiente" onclick="perMove(1)"' + (ym >= nowYm ? ' disabled' : '') + '>›</button></div>' +
-        '<div class="cal-grid">' + cells + '</div>' +
-        '<div class="dx-note">Fechas que registró la clienta (solo lectura).' + (count ? ' (' + count + (count === 1 ? ' día marcado este mes)' : ' días marcados este mes)') : '') + '</div>' +
-        estHtml +
-        '<div class="dx-note" style="margin-top:4px;">Es un cálculo aproximado. No sirve como método anticonceptivo.</div>' +
-        '</div>';
+      return hdr + perCardBodyHtml(dates, true) + '</div>';
     }
     function datosExtraPaint() { var v = null; try { v = visitData(); } catch (e) {} try { calPaint(v); } catch (e) {} try { perPaint(); } catch (e) {} try { logrosPaint(v); } catch (e) {} }
     // Silueta del cuerpo: la última medida de cada zona y su cambio contra la anterior
@@ -19477,7 +19721,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function openDatosTab() {
       try { monthNowPaint(); } catch (e) {}
       try { asistBoxPaint(); } catch (e) {}
-      CAL_YM = ''; datosExtraPaint();
+      CAL_YM = ''; PER_YM = ''; datosExtraPaint();
       try { rankBoxOpen(); } catch (e) {}
       try { nucPaintClient(); } catch (e) {}
       try { contactBoxPaint(); } catch (e) {}
@@ -21519,7 +21763,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openRestDays"]', t: 'Días de descanso', x: 'Una sola tarjeta para todos tus descansos: ahí encuentras tu nutrición y recomendaciones de recuperación. Si hoy toca descanso, te lo avisa.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openClasesTab"]', t: 'Clases', x: 'La clase de hoy, las anteriores y los retos, con cronómetro guiado. Muchos ejercicios muestran su animación junto al nombre: tócala para verla en grande. Al terminar una clase, queda anotada en tu mes con sus calorías estimadas.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openHistorialModal"]', t: 'Historial de Cargas', x: 'Los pesos y marcas de tus entrenos anteriores, para que sepas cuánto levantaste la última vez y puedas superarlo.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. En rutinas de mujeres, además puedes activar «Mi calendario de periodo (opcional)», que viene apagado por defecto, para llevar tus días y ver una fecha aproximada. Aquí también puedes ver el resumen del mes pasado. Y el «Ranking del mes»: quién ha entrenado más entre los socios que han venido en el último mes (nombre e inicial del apellido) y en qué puesto vas; con «Ver más puestos» se despliega y con «Mes pasado» ves cómo terminó el anterior.' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí están tu calendario (toca un día marcado para ver qué hiciste), tus logros con el «Próximo logro» y la silueta con tus medidas. También: cómo va tu mes (cuántos entrenamientos llevas frente a los programados), tus medidas con barras para comparar con las anteriores (tu ficha completa, con todas las fechas), tu asistencia por semana y tus datos de contacto y notas de salud (lesiones, enfermedades o cirugías) para que tu coach las tenga. En rutinas de mujeres, además puedes activar «Mi calendario de periodo (opcional)», que viene apagado por defecto, para llevar tus días y ver tu día del ciclo, periodo, ventana fértil y ovulación estimados y el resumen de tus últimos 6 periodos (cálculo aproximado). Aquí también puedes ver el resumen del mes pasado. Y el «Ranking del mes»: quién ha entrenado más entre los socios que han venido en el último mes (nombre e inicial del apellido) y en qué puesto vas; con «Ver más puestos» se despliega y con «Mes pasado» ves cómo terminó el anterior.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, los medicamentos que tomas y a quién llamar en una emergencia, y toca «Guardar». Arriba ves si tu coach ya te marcó como apto para entrenar y en qué fecha. Solo la ven tú y los coaches de Benessere.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Actívalas para que tu celular te avise, aunque la app esté cerrada: mensajes de tu coach, rutina nueva o cambiada, tu día de entreno (a las 7 a. m.) y el pesaje. Toca la tarjeta, «Activar notificaciones» y «Permitir». Ahí mismo las puedes probar o desactivar. En iPhone, primero agrega la app a tu pantalla de inicio.' },
       { sel: '#ath_capsuleGroup .cap-audio', t: 'Avisos del temporizador', x: 'Elige cómo quieres que te avise el temporizador: Voz (anuncia el ejercicio, reps o tiempo, inicio y descanso), Pitidos (solo bips cortos que cuidan tu música en iPhone), Guiado (voz más pausada y clara) o Silencio / vibración. También puedes cambiarlo dentro de «⚙️ Más» en el temporizador y tocar «Probar sonido».' },
@@ -21546,7 +21790,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       { t: 'Si necesitas parar', x: 'Toca «⏸ Pausar» para detener el tiempo y otra vez para seguir. Con «⏭ Saltar» pasas a lo que sigue. Si sales del temporizador, te quedas en tu entreno: ves los bloques hechos (✔) y los que faltan. Toca el botón verde «▶ Continuar mi entreno» y sigues donde ibas.' },
       { t: 'Para devolverte', x: 'El botón azul de arriba a la derecha dice en qué serie o ronda vas. Tócalo, elige la ronda y el ejercicio, y toca «▶ Empezar aquí».' },
       { t: 'Al terminar', x: 'Tu entreno se guarda solo. Te preguntamos cómo te sentiste y, si quieres, puedes tocar «📸 Compartir mi entreno» para crear tu tarjeta para WhatsApp o Instagram.' },
-      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes. En rutinas de mujeres también tienes el interruptor opcional «Mi calendario de periodo» (viene apagado).' },
+      { sel: '#ath_capsuleGroup .capsule-btn[onclick*="openDatosTab"]', t: 'Datos y asistencia', x: 'Aquí ves tus medidas, los días que has entrenado, tu próximo logro y el ranking del mes. En rutinas de mujeres también tienes el interruptor opcional «Mi calendario de periodo» (viene apagado) con tu día del ciclo, estimaciones aproximadas y resumen de los últimos 6 periodos.' },
       { sel: '#ath_capsuleGroup .capsule-btn[onclick*="tcSaludOpen"]', t: 'Ficha de salud', x: 'Anota tus alergias, medicamentos y a quién llamar en una emergencia.' },
       { sel: '#ath_capsuleGroup .cap-push', t: 'Notificaciones', x: 'Toca aquí y elige «Permitir»: tu celular te avisará cuando te toque entrenar y cuando tu coach te escriba.' },
       { sel: '#ath_capsuleGroup .cap-audio', t: 'Avisos del temporizador', x: 'Aquí puedes elegir si el temporizador te guía con voz pausada (Guiado), voz normal, pitidos o silencio, y tocar «Probar sonido» para escucharlo.' },
