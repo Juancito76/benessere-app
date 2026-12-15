@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-15-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-15-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -805,9 +805,23 @@
     .anim-rv-t { flex: 1; min-width: 0; font-size: .85rem; color: #fff; }
     .anim-rv-t small { display: block; color: var(--muted); margin: 3px 0 8px; }
     .anim-rv-t .anim-b { margin-right: 6px; }
-    .lib-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-    .lib-tab { flex: 1; background: #101010; color: #bbb; border: 1px solid #333; border-radius: 10px; padding: 11px 6px; font-size: .86rem; font-weight: 900; cursor: pointer; }
+    .lib-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .lib-tab { flex: 1 1 auto; background: #101010; color: #bbb; border: 1px solid #333; border-radius: 10px; padding: 10px 8px; font-size: .8rem; font-weight: 900; cursor: pointer; white-space: nowrap; }
     .lib-tab.active { background: var(--primary); border-color: var(--primary); color: #000; }
+    .lib-author { display: inline-block; font-size: .68rem; font-weight: 800; color: var(--primary); background: rgba(0,229,255,.12); border: 1px solid rgba(0,229,255,.35); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+    .lib-tag { display: inline-block; font-size: .68rem; font-weight: 800; border-radius: 999px; padding: 2px 7px; margin-right: 4px; margin-top: 2px; }
+    .lib-tag.prop { background: rgba(255,109,0,.18); color: #ffab66; border: 1px solid rgba(255,109,0,.45); }
+    .lib-tag.mine { background: rgba(255,255,255,.07); color: #ccc; border: 1px solid #3a3a3a; }
+    .lib-tag.new { background: rgba(6,214,160,.14); color: #06d6a0; border: 1px solid rgba(6,214,160,.4); }
+    .lib-tag.chg { background: rgba(255,214,10,.14); color: #ffd60a; border: 1px solid rgba(255,214,10,.4); }
+    .lib-tag.ok { background: rgba(6,214,160,.16); color: #06d6a0; border: 1px solid rgba(6,214,160,.45); }
+    .lib-tag.no { background: rgba(239,68,68,.14); color: #ff8a80; border: 1px solid rgba(239,68,68,.4); }
+    .lib-sec-h { font-size: .75rem; font-weight: 900; color: var(--primary); margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+    .lib-coach-h { font-size: .8rem; font-weight: 800; color: #fff; background: #181818; border-left: 3px solid var(--accent); padding: 5px 9px; border-radius: 6px; margin: 8px 0 6px; }
+    .lib-rev-det { margin-top: 10px; border: 1px solid #2a2a2a; border-radius: 10px; padding: 8px 10px; background: #141414; }
+    .lib-rev-det > summary { cursor: pointer; font-weight: 800; font-size: .8rem; color: var(--muted); }
+    .lib-open-badge { display: inline-block; margin-left: 7px; background: var(--accent); color: #000; font-size: .72rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; vertical-align: middle; }
+    .lib-open-badge:empty { display: none; }
     .lib-list { max-height: 46vh; overflow-y: auto; margin-bottom: 10px; }
     .lib-row { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #2a2a2a; border-radius: 10px; padding: 9px; margin-bottom: 8px; }
     .lib-row .pick-thumb { flex: 0 0 auto; }
@@ -1443,7 +1457,7 @@
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px; line-height:1.5;">
           Cada vez que pones un link de YouTube en un ejercicio, queda guardado aquí automáticamente con su nombre — sin que tengas que hacer nada extra. Es tu catálogo propio de "qué video va con qué ejercicio", reutilizable entre rutinas.
         </p>
-        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos y animaciones</button>
+        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos y animaciones<span class="lib-open-badge"></span></button>
         <button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="reviewVideos()">🔎 Revisar videos (¿se pueden incrustar?)</button>
       </section>
 
@@ -2071,6 +2085,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       <div style="font-weight:800; color:var(--primary); font-size:1.05rem; margin-bottom:10px;">🎥 Biblioteca de videos y animaciones</div>
       <div class="lib-tabs" role="tablist">
         <button type="button" role="tab" id="libTabVid" class="lib-tab active" onclick="libTab('vid')">🎥 Videos</button>
+        <button type="button" role="tab" id="libTabMine" class="lib-tab" style="display:none;" onclick="libTab('mine')">⭐ Mi biblioteca</button>
+        <button type="button" role="tab" id="libTabCoaches" class="lib-tab" style="display:none;" onclick="libTab('coaches')">👥 Videos de coaches</button>
         <button type="button" role="tab" id="libTabAnim" class="lib-tab" onclick="libTab('anim')">🎞 Animaciones</button>
       </div>
       <div id="libPaneVid">
@@ -2079,11 +2095,27 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         <div id="videoLibBody" class="lib-list"></div>
         <div style="display:flex; gap:8px; margin-bottom:8px;">
           <button type="button" class="btn btn-secondary" style="flex:1;" onclick="downloadVideoLibrary()">⬇️ Exportar</button>
-          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('videoLibFileInput').click()">📤 Importar</button>
+          <button type="button" class="btn btn-secondary" id="videoLibImportBtn" style="flex:1;" onclick="document.getElementById('videoLibFileInput').click()">📤 Importar</button>
           <button type="button" class="btn btn-secondary" style="flex:1;" onclick="vidLibSync(true)">🔄 Sincronizar</button>
         </div>
         <div id="videoLibStatus" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px; line-height:1.4;"></div>
         <input type="file" id="videoLibFileInput" accept=".json" style="display:none;" onchange="loadVideoLibraryFromFile(this)">
+      </div>
+      <div id="libPaneMine" style="display:none;">
+        <input type="text" id="myVideoLibSearch" class="pick-search" placeholder="Buscar en mi biblioteca..." oninput="renderMyVideoLibrary()" style="margin-bottom:10px;">
+        <div id="myVideoLibBody" class="lib-list"></div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="bibSync(true)">🔄 Sincronizar mi biblioteca</button>
+        </div>
+        <div id="myVideoLibStatus" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px; line-height:1.4;"></div>
+      </div>
+      <div id="libPaneCoaches" style="display:none;">
+        <input type="text" id="coachesLibSearch" class="pick-search" placeholder="Buscar por coach o ejercicio..." oninput="renderCoachesVideoLibrary()" style="margin-bottom:10px;">
+        <div id="coachesLibBody" class="lib-list"></div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="bibSync(true)">🔄 Actualizar lista</button>
+        </div>
+        <div id="coachesLibStatus" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px; line-height:1.4;"></div>
       </div>
       <div id="libPaneAnim" style="display:none;">
         <input type="text" id="animLibSearch" class="pick-search" placeholder="Buscar ejercicio o animación..." oninput="ALIB.max = LIB_PAGE_ANIM; animLibRender()" style="margin-bottom:8px;">
@@ -3181,12 +3213,352 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       VID_LIB_IDX = { byNorm: byNorm, byVs: byVs, bySig: bySig };
       return VID_LIB_IDX;
     }
+    function isCoachAdmin() { return !!(COACH && COACH.todos === true); }
+
+    // ================= BIBLIOTECA PROPIA DEL COACH + REVISIÓN ADMIN (pestaña «Biblioteca coaches») =================
+    var MY_VID_KEY = 'benessere_videolib_mia';
+    var BIB_AFTER_GEN_KEY = 'benessere_bib_after_gen';
+    var COACH_BIB = { rows: [], loaded: false, busy: false, flushTimer: null, retryTimer: null };
+
+    function myVidCoachKey() { return (COACH && COACH.name) ? normName(COACH.name) : ''; }
+    function myVidStoreLoad() {
+      try {
+        var o = JSON.parse(localStorage.getItem(MY_VID_KEY) || '{}');
+        if (o && typeof o === 'object' && !Array.isArray(o)) {
+          if (!o.byCoach || typeof o.byCoach !== 'object') o.byCoach = {};
+          return o;
+        }
+      } catch (e) {}
+      return { byCoach: {} };
+    }
+    function myVidStoreSave(o) { try { localStorage.setItem(MY_VID_KEY, JSON.stringify(o)); } catch (e) {} }
+    function myVidBucket() {
+      var ck = myVidCoachKey(); if (!ck) return { items: [], q: [] };
+      var st = myVidStoreLoad();
+      var b = st.byCoach[ck];
+      if (!b || typeof b !== 'object') b = { items: [], q: [] };
+      if (!Array.isArray(b.items)) b.items = [];
+      if (!Array.isArray(b.q)) b.q = [];
+      return b;
+    }
+    function myVidSaveBucket(b) {
+      var ck = myVidCoachKey(); if (!ck) return;
+      var st = myVidStoreLoad();
+      st.byCoach[ck] = { items: Array.isArray(b.items) ? b.items : [], q: Array.isArray(b.q) ? b.q : [] };
+      myVidStoreSave(st);
+    }
+    function myVidList() { return (COACH && !isCoachAdmin()) ? myVidBucket().items : []; }
+    function myVidMap() {
+      var out = {};
+      myVidList().forEach(function(it) { if (it && it.n && it.v) out[it.n] = it.v; });
+      return out;
+    }
+    function myVidFind(name) {
+      if (!COACH || isCoachAdmin()) return '';
+      var items = myVidList(); if (!items.length) return '';
+      var target = normKey(name); if (!target) return '';
+      for (var i = 0; i < items.length; i++) { if (items[i].n === name && items[i].v) return items[i].v; }
+      for (var j = 0; j < items.length; j++) { if (normKey(items[j].n) === target && items[j].v) return items[j].v; }
+      var t2 = vsNorm(name);
+      if (t2) { for (var k = 0; k < items.length; k++) { if (vsNorm(items[k].n) === t2 && items[k].v) return items[k].v; } }
+      var sig = vsSigKey(name);
+      if (sig) { for (var m = 0; m < items.length; m++) { if (vsSigKey(items[m].n) === sig && items[m].v) return items[m].v; } }
+      return '';
+    }
+    function myVidSaveEntry(name, video, opts) {
+      if (!COACH || isCoachAdmin()) return false;
+      name = String(name || '').trim(); video = String(video || '').trim();
+      if (!name || !video) return false;
+      opts = opts || {};
+      var genKey = libKeyFor(name), genLink = genKey ? getVideoLibrary()[genKey] : '';
+      var hasWasOpt = Object.prototype.hasOwnProperty.call(opts, 'was');
+      var was = hasWasOpt ? String(opts.was || '').trim() : ((genLink && vidKey(genLink) !== vidKey(video)) ? genLink : '');
+      if (!hasWasOpt && !opts.force && genLink && vidKey(genLink) === vidKey(video)) return false;
+      var nk = normKey(name), b = myVidBucket(), existing = null;
+      for (var i = 0; i < b.items.length; i++) {
+        if (normKey(b.items[i].n) === nk) { existing = b.items[i]; break; }
+      }
+      var isProp = opts.hasOwnProperty('p') ? !!opts.p : false;
+      var rec = {
+        c: (existing && existing.c) || '',
+        n: name,
+        v: video,
+        t: was ? 'cambio' : 'nuevo',
+        was: was,
+        e: isProp ? 'propuesto' : 'suyo',
+        f: (existing && existing.f) || todayIso()
+      };
+      if (existing) {
+        b.items = b.items.map(function(x) { return normKey(x.n) === nk ? rec : x; });
+      } else {
+        b.items.unshift(rec);
+      }
+      b.q = b.q.filter(function(o) { return !(o.op === 'proponer' && normKey(o.n) === nk); });
+      var qItem = { op: 'proponer', n: name, v: video };
+      if (was) qItem.was = was;
+      if (isProp) qItem.p = true;
+      b.q.push(qItem);
+      myVidSaveBucket(b);
+      bibScheduleFlush();
+      try { if (document.getElementById('myVideoLibBody')) renderMyVideoLibrary(); } catch (e) {}
+      return true;
+    }
+    function myVidRemoveLocalAndQueue(name, code) {
+      if (!COACH || isCoachAdmin()) return false;
+      var nk = normKey(name), b = myVidBucket(), found = null;
+      b.items = b.items.filter(function(it) {
+        var hit = (code && it.c === code) || (nk && normKey(it.n) === nk);
+        if (hit && !found) found = it;
+        return !hit;
+      });
+      b.q = b.q.filter(function(o) { return !(o.op === 'proponer' && nk && normKey(o.n) === nk); });
+      var cid = code || (found && found.c) || '';
+      if (cid && !b.q.some(function(o) { return o.op === 'quitar' && o.c === cid; })) {
+        b.q.push({ op: 'quitar', c: cid });
+      }
+      myVidSaveBucket(b);
+      bibScheduleFlush();
+      try { if (document.getElementById('myVideoLibBody')) renderMyVideoLibrary(); } catch (e) {}
+      return true;
+    }
+    function bibAdminQKey() { return 'benessere_bib_admin_q'; }
+    function bibAdminQGet() { try { var a = JSON.parse(localStorage.getItem(bibAdminQKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function bibAdminQSet(a) { try { localStorage.setItem(bibAdminQKey(), JSON.stringify(a || [])); } catch (e) {} }
+    function bibAfterGenGet() { try { var a = JSON.parse(localStorage.getItem(BIB_AFTER_GEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function bibAfterGenSet(a) { try { localStorage.setItem(BIB_AFTER_GEN_KEY, JSON.stringify(a || [])); } catch (e) {} }
+
+    function bibSetStatus(txt, color) {
+      var id = isCoachAdmin() ? 'coachesLibStatus' : 'myVideoLibStatus';
+      var el = document.getElementById(id);
+      if (el) { el.style.color = color || ''; el.innerText = txt || ''; }
+    }
+    function bibPendingPropCount() {
+      if (!isCoachAdmin()) return 0;
+      return (COACH_BIB.rows || []).filter(function(r) { return r && r.e === 'propuesto' && !r.d; }).length;
+    }
+    function bibBadgePaint() {
+      var n = bibPendingPropCount();
+      var txt = n > 0 ? String(n) : '';
+      document.querySelectorAll('.lib-open-badge').forEach(function(el) { el.innerText = txt; });
+      var tab = document.getElementById('libTabCoaches');
+      if (tab) tab.innerText = '👥 Videos de coaches' + (n > 0 ? ' (' + n + ')' : '');
+      var tm = document.getElementById('libTabMine');
+      if (tm && COACH && !isCoachAdmin()) tm.innerText = '⭐ Mi biblioteca (' + myVidList().length + ')';
+    }
+    function bibScheduleFlush(ms) {
+      if (!COACH) return;
+      if (COACH_BIB.flushTimer) clearTimeout(COACH_BIB.flushTimer);
+      COACH_BIB.flushTimer = setTimeout(function() { bibFlushQueue(false); }, ms || 1200);
+    }
+    function bibScheduleRetry() {
+      if (!COACH) return;
+      if (COACH_BIB.retryTimer) clearTimeout(COACH_BIB.retryTimer);
+      COACH_BIB.retryTimer = setTimeout(function() { if (COACH) bibFlushQueue(false); }, 45000);
+    }
+    function bibHandleErr(j, manual) {
+      var e = j && j.error;
+      if (e === 'pin') { coachInvalidPin(); return 'pin'; }
+      if (e === 'clave') { bibScheduleRetry(); return 'clave'; }
+      if (manual && (e === 'no-permiso' || e === 'admin' || e === 'lleno' || e === 'datos')) {
+        var map = { 'no-permiso': 'No tienes permiso para esa acción.', 'admin': 'Solo el administrador puede hacer eso.', 'lleno': 'La lista llegó a su límite.', 'datos': 'Faltan datos para guardar.' };
+        bibSetStatus(map[e] || 'No se pudo completar.', '#ffd166');
+      }
+      return e || 'err';
+    }
+    function bibFlushAfterGeneral() {
+      if (!COACH || !isCoachAdmin()) return Promise.resolve();
+      var pend = bibAfterGenGet();
+      if (!pend.length) return Promise.resolve();
+      var batch = pend.slice(0, 60);
+      var x = batch.map(function(it) { var o = { c: it.c, e: 'general' }; if (it.n) o.n = it.n; return o; });
+      return postJson({ a: 'bib_resolver', pin: COACH.pin, x: x }, 25000).then(function(j) {
+        if (j && j.ok) {
+          var done = {}; batch.forEach(function(it) { done[it.c] = 1; });
+          bibAfterGenSet(bibAfterGenGet().filter(function(it) { return !done[it.c]; }));
+          bibLoadList(true);
+        } else {
+          var code = bibHandleErr(j, false);
+          if (code !== 'clave' && code !== 'pin') {
+            var bad = {}; batch.forEach(function(it) { bad[it.c] = 1; });
+            if (code === 'no-permiso' || code === 'admin' || code === 'datos') bibAfterGenSet(bibAfterGenGet().filter(function(it) { return !bad[it.c]; }));
+          }
+        }
+      }).catch(function() { bibScheduleRetry(); });
+    }
+    function bibFlushQueue(manual) {
+      if (!COACH || COACH_BIB.busy) return Promise.resolve();
+      if (isCoachAdmin()) {
+        var aq = bibAdminQGet();
+        if (!aq.length) return bibFlushAfterGeneral();
+        COACH_BIB.busy = true;
+        var resOps = aq.filter(function(o) { return o.op === 'resolver'; });
+        var delOps = aq.filter(function(o) { return o.op === 'quitar'; });
+        var p = Promise.resolve();
+        if (resOps.length) {
+          var batchR = resOps.slice(0, 60);
+          p = p.then(function() {
+            return postJson({ a: 'bib_resolver', pin: COACH.pin, x: batchR.map(function(o) { var r = { c: o.c, e: o.e }; if (o.n) r.n = o.n; return r; }) }, 25000).then(function(j) {
+              if (j && j.ok) {
+                var done = {}; batchR.forEach(function(o) { done[o.c + '|' + o.e] = 1; });
+                bibAdminQSet(bibAdminQGet().filter(function(o) { return !(o.op === 'resolver' && done[o.c + '|' + o.e]); }));
+              } else {
+                var code = bibHandleErr(j, manual);
+                if (code === 'pin' || code === 'clave') throw new Error(code);
+              }
+            });
+          });
+        }
+        delOps.forEach(function(o) {
+          p = p.then(function() {
+            return postJson({ a: 'bib_quitar', pin: COACH.pin, c: o.c }, 25000).then(function(j) {
+              if (j && j.ok) {
+                bibAdminQSet(bibAdminQGet().filter(function(x) { return !(x.op === 'quitar' && x.c === o.c); }));
+              } else {
+                var code = bibHandleErr(j, manual);
+                if (code === 'pin' || code === 'clave') throw new Error(code);
+              }
+            });
+          });
+        });
+        return p.then(function() { COACH_BIB.busy = false; return bibFlushAfterGeneral(); }).then(function() {
+          if (COACH) bibLoadList(true);
+        }).catch(function() { COACH_BIB.busy = false; bibScheduleRetry(); });
+      }
+      // Coach (no administrador)
+      var b = myVidBucket();
+      if (!b.q.length) return Promise.resolve();
+      COACH_BIB.busy = true;
+      var props = b.q.filter(function(o) { return o.op === 'proponer'; });
+      var dels = b.q.filter(function(o) { return o.op === 'quitar'; });
+      var chain = Promise.resolve();
+      function sendProps(idx) {
+        if (idx >= props.length) return Promise.resolve();
+        var chunk = props.slice(idx, idx + 60);
+        var payload = chunk.map(function(o) {
+          var x = { n: o.n, v: o.v };
+          if (o.was) x.was = o.was;
+          if (o.p) x.p = true;
+          return x;
+        });
+        return postJson({ a: 'bib_proponer', pin: COACH.pin, x: payload }, 25000).then(function(j) {
+          if (j && j.ok) {
+            var curB = myVidBucket(), sentSet = chunk.map(function(o) { return JSON.stringify(o); });
+            curB.q = curB.q.filter(function(o) { return sentSet.indexOf(JSON.stringify(o)) < 0; });
+            myVidSaveBucket(curB);
+            return sendProps(idx + 60);
+          }
+          var code = bibHandleErr(j, manual);
+          throw new Error(code);
+        });
+      }
+      if (props.length) chain = chain.then(function() { return sendProps(0); });
+      dels.forEach(function(o) {
+        chain = chain.then(function() {
+          return postJson({ a: 'bib_quitar', pin: COACH.pin, c: o.c }, 25000).then(function(j) {
+            if (j && j.ok) {
+              var curB = myVidBucket();
+              curB.q = curB.q.filter(function(x) { return !(x.op === 'quitar' && x.c === o.c); });
+              myVidSaveBucket(curB);
+            } else {
+              var code = bibHandleErr(j, manual);
+              throw new Error(code);
+            }
+          });
+        });
+      });
+      return chain.then(function() {
+        COACH_BIB.busy = false;
+        if (COACH) bibLoadList(true);
+      }).catch(function() {
+        COACH_BIB.busy = false;
+        bibScheduleRetry();
+      });
+    }
+    function bibLoadList(silent) {
+      if (!COACH) return Promise.resolve();
+      if (!silent) bibSetStatus('Actualizando…', '');
+      return postJson({ a: 'bib_lista', pin: COACH.pin }, 25000).then(function(j) {
+        if (!COACH) return;
+        if (j && j.ok) {
+          var arr = Array.isArray(j.x) ? j.x : [];
+          if (isCoachAdmin()) {
+            var pendRes = {}, pendDel = {};
+            bibAdminQGet().forEach(function(o) { if (o.op === 'resolver') pendRes[o.c] = o; if (o.op === 'quitar') pendDel[o.c] = 1; });
+            bibAfterGenGet().forEach(function(o) { pendRes[o.c] = { c: o.c, e: 'general', n: o.n }; });
+            COACH_BIB.rows = arr.filter(function(r) { return r && !pendDel[r.c]; }).map(function(r) {
+              if (pendRes[r.c]) return Object.assign({}, r, { d: pendRes[r.c].e });
+              return r;
+            });
+            COACH_BIB.loaded = true;
+            bibBadgePaint();
+            try { if (document.getElementById('coachesLibBody')) renderCoachesVideoLibrary(); } catch (e) {}
+            if (!silent) bibSetStatus('✅ Lista al día (' + COACH_BIB.rows.length + ').', '#06d6a0');
+          } else {
+            var b = myVidBucket(), delC = {}, pendProp = {};
+            b.q.forEach(function(o) { if (o.op === 'quitar' && o.c) delC[o.c] = 1; if (o.op === 'proponer') pendProp[normKey(o.n)] = o; });
+            var merged = [], seen = {};
+            arr.forEach(function(r) {
+              if (!r || !r.n || !r.v || delC[r.c]) return;
+              var nk = normKey(r.n);
+              if (pendProp[nk]) {
+                var po = pendProp[nk];
+                merged.push({ c: r.c || '', n: po.n, v: po.v, t: po.was ? 'cambio' : 'nuevo', was: po.was || '', e: po.p ? 'propuesto' : 'suyo', f: r.f || todayIso() });
+              } else {
+                merged.push({ c: r.c || '', n: r.n, v: r.v, t: r.t === 'cambio' ? 'cambio' : 'nuevo', was: r.was || '', e: r.e === 'propuesto' ? 'propuesto' : 'suyo', f: r.f || '' });
+              }
+              seen[nk] = 1;
+            });
+            b.q.forEach(function(o) {
+              if (o.op !== 'proponer') return;
+              var nk = normKey(o.n); if (seen[nk]) return;
+              seen[nk] = 1;
+              merged.unshift({ c: '', n: o.n, v: o.v, t: o.was ? 'cambio' : 'nuevo', was: o.was || '', e: o.p ? 'propuesto' : 'suyo', f: todayIso() });
+            });
+            b.items = merged;
+            myVidSaveBucket(b);
+            COACH_BIB.loaded = true;
+            bibBadgePaint();
+            try { if (document.getElementById('myVideoLibBody')) renderMyVideoLibrary(); } catch (e) {}
+            try { if (autoFillVideosFromLibrary() > 0) { renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {}
+            if (!silent) bibSetStatus('✅ Tu biblioteca está al día (' + merged.length + ').', '#06d6a0');
+          }
+        } else {
+          var code = bibHandleErr(j, !silent);
+          if (code === 'clave' && !silent) bibSetStatus('', '');
+        }
+      }).catch(function() {
+        if (!silent) bibSetStatus('Sin conexión. Tus cambios quedan guardados y se reintentan.', '#ffd166');
+      });
+    }
+    function bibSync(manual) {
+      if (!COACH) return;
+      if (manual) bibSetStatus('Sincronizando…', '');
+      bibFlushQueue(manual).then(function() { return bibLoadList(!manual); });
+    }
+    function bibMigrateLegacyOps() {
+      if (!COACH || isCoachAdmin()) return;
+      var old = vidOpsGet();
+      if (!old.length) return;
+      vidOpsSet([]);   // la cola vieja se vacía siempre para el coach
+      old.forEach(function(o) {
+        if (!o || o.rv || o.au || o.all || !o.n || !o.v) return;   // borrar/renombrar/revisado se descartan
+        myVidSaveEntry(o.n, o.v, { p: false });
+      });
+    }
+
     // Guarda o actualiza un par nombre→link. Nombres vacíos o links vacíos no se guardan
     // (evita ensuciar la biblioteca con entradas a medio llenar).
-    function rememberExerciseVideo(name, video) {
+    function rememberExerciseVideo(name, video, wasOverride) {
       name = String(name || '').trim();
       video = String(video || '').trim();
       if (!name || !video) return;
+      if (!COACH) return;
+      if (!isCoachAdmin()) {
+        var opts = { p: false };
+        if (wasOverride !== undefined && String(wasOverride || '').trim()) opts.was = String(wasOverride).trim();
+        myVidSaveEntry(name, video, opts);
+        return;
+      }
       var lib = getVideoLibrary();
       // Si ya existe el mismo ejercicio escrito distinto (mayúsculas, tildes, espacios), se actualiza esa entrada en vez de crear otra
       var nk = normKey(name);
@@ -3197,9 +3569,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (changed) { try { vidLibQueue(name, video); } catch (e) {} }
     }
     function forgetExerciseVideo(name) {
+      if (!isCoachAdmin()) return;
       var lib = getVideoLibrary(), was = lib[name];
       delete lib[name];
       setVideoLibrary(lib);
+      try { auRemoveLocal(name); } catch (e) {}
       try { vidLibQueue(name, '', was); } catch (e) {}
     }
     // Identifica un video aunque el link esté escrito distinto (youtu.be, watch?v=, shorts…)
@@ -3238,7 +3612,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // Busca un video en la biblioteca por nombre, sin importar mayúsculas/minúsculas ni
     // espacios de más (antes exigía coincidencia exacta y por eso muchas veces no sugería
     // nada aunque el ejercicio ya estuviera guardado).
-    function findVideoInLibrary(name) {
+    function findVideoInGeneral(name) {
       var lib = getVideoLibrary();
       var target = normKey(name);
       if (!target) return '';
@@ -3253,6 +3627,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var sig = vsSigKey(name);
       if (sig && (sig in idx.bySig)) return idx.bySig[sig];
       return '';
+    }
+    function findVideoInLibrary(name) {
+      if (COACH && !isCoachAdmin()) {
+        var mine = myVidFind(name);
+        if (mine) return mine;
+      }
+      return findVideoInGeneral(name);
     }
     // Clave de palabras significativas (sin acentos, sin conectores, en singular aproximado y ordenadas)
     function vsSigKey(s) {
@@ -3299,33 +3680,56 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (s) s.value = '';
       var sa = document.getElementById('animLibSearch');
       if (sa) sa.value = '';
+      var sm = document.getElementById('myVideoLibSearch');
+      if (sm) sm.value = '';
+      var sc = document.getElementById('coachesLibSearch');
+      if (sc) sc.value = '';
       VLIB_MAX = LIB_PAGE_VID; VLIB_FILTER = 'all'; ALIB.max = LIB_PAGE_ANIM; ALIB.filter = 'all'; ALIB.loaded = false;
+      var admin = isCoachAdmin();
+      var tMine = document.getElementById('libTabMine'), tCoach = document.getElementById('libTabCoaches'), impBtn = document.getElementById('videoLibImportBtn');
+      if (tMine) tMine.style.display = (!admin && COACH) ? '' : 'none';
+      if (tCoach) tCoach.style.display = admin ? '' : 'none';
+      if (impBtn) impBtn.style.display = admin ? '' : 'none';
+      bibBadgePaint();
       libTab('vid');
       renderVideoLibrary();
       openModal('modal_video_library');
       vidLibSync(true);
+      bibSync(false);
     }
     function libTab(t) {
-      var anim = t === 'anim';
-      document.getElementById('libPaneVid').style.display = anim ? 'none' : '';
-      document.getElementById('libPaneAnim').style.display = anim ? '' : 'none';
-      [['libTabVid', !anim], ['libTabAnim', anim]].forEach(function(x) { var el = document.getElementById(x[0]); el.classList.toggle('active', x[1]); el.setAttribute('aria-selected', x[1] ? 'true' : 'false'); });
-      if (anim) { if (ALIB.loaded) animLibRender(); else animLibLoad(false); }
+      var panes = [['vid', 'libPaneVid', 'libTabVid'], ['mine', 'libPaneMine', 'libTabMine'], ['coaches', 'libPaneCoaches', 'libTabCoaches'], ['anim', 'libPaneAnim', 'libTabAnim']];
+      panes.forEach(function(p) {
+        var on = p[0] === t;
+        var pane = document.getElementById(p[1]), btn = document.getElementById(p[2]);
+        if (pane) pane.style.display = on ? '' : 'none';
+        if (btn) { btn.classList.toggle('active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); }
+      });
+      if (t === 'anim') { if (ALIB.loaded) animLibRender(); else animLibLoad(false); }
+      if (t === 'mine') { renderMyVideoLibrary(); bibLoadList(true); }
+      if (t === 'coaches') { renderCoachesVideoLibrary(); bibLoadList(true); }
     }
     function renderVideoLibrary() {
       var body = document.getElementById('videoLibBody');
       var searchEl = document.getElementById('videoLibSearch');
       if (!body) return;
+      var admin = isCoachAdmin();
+      var impBtn = document.getElementById('videoLibImportBtn'); if (impBtn) impBtn.style.display = admin ? '' : 'none';
       var query = (searchEl ? searchEl.value : '').trim().toLowerCase();
       var lib = getVideoLibrary();
       var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
       var tab = document.getElementById('libTabVid'); if (tab) tab.innerText = '🎥 Videos (' + names.length + ')';
-      var rv = revGet(), isRev = function(n) { return revIs(rv, 'v', n, vidKey(lib[n])); };
+      var rv = revGet(), au = auGet(), isRev = function(n) { return revIs(rv, 'v', n, vidKey(lib[n])); };
       var total = names.length, done = names.filter(isRev).length, chips = document.getElementById('videoLibFilters');
-      if (chips) chips.innerHTML = [['all', 'Todos', total], ['sin', 'Sin revisar', total - done], ['rev', '✅ Revisados', done]].map(function(f) {
-        return '<button type="button" class="anim-b' + (VLIB_FILTER === f[0] ? ' active' : '') + '" onclick="libVideoFilter(\'' + f[0] + '\')">' + f[1] + ' (' + f[2] + ')</button>';
-      }).join('');
-      if (VLIB_FILTER !== 'all') names = names.filter(function(n) { return isRev(n) === (VLIB_FILTER === 'rev'); });
+      if (chips) {
+        chips.style.display = admin ? '' : 'none';
+        if (admin) {
+          chips.innerHTML = [['all', 'Todos', total], ['sin', 'Sin revisar', total - done], ['rev', '✅ Revisados', done]].map(function(f) {
+            return '<button type="button" class="anim-b' + (VLIB_FILTER === f[0] ? ' active' : '') + '" onclick="libVideoFilter(\'' + f[0] + '\')">' + f[1] + ' (' + f[2] + ')</button>';
+          }).join('');
+        }
+      }
+      if (admin && VLIB_FILTER !== 'all') names = names.filter(function(n) { return isRev(n) === (VLIB_FILTER === 'rev'); });
       if (query) names = vsSearch(names, query).names;
 
       if (names.length === 0) {
@@ -3336,33 +3740,214 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       }
       var top = body.scrollTop;
       var html = names.slice(0, VLIB_MAX).map(function(n) {
-        var args = jsArg(n) + ',' + jsArg(lib[n]), ok = isRev(n);
-        return '<div class="lib-row' + (ok ? ' rev' : '') + '">' + pickThumb(lib[n]) + '<div class="lib-txt"><div class="lib-name">' + (ok ? '<span class="lib-check" title="Revisado">✓</span>' : '') + escHtml(n) + '</div>' +
-          '<div class="lib-btns">' +
-            '<button type="button" class="anim-b ok" onclick="libVideoTest(' + args + ')">▶ Probar</button>' +
-            '<button type="button" class="anim-b rv' + (ok ? ' on' : '') + '" aria-pressed="' + ok + '" onclick="libVideoReview(' + jsArg(n) + ')">' + (ok ? '✓ Revisado' : 'Marcar revisado') + '</button>' +
+        var args = jsArg(n) + ',' + jsArg(lib[n]), ok = admin && isRev(n), who = auOf(au, n);
+        var whoHtml = who ? '<span class="lib-author">👤 ' + escHtml(who) + '</span>' : '';
+        var btns = '<button type="button" class="anim-b ok" onclick="libVideoTest(' + args + ')">▶ Probar</button>';
+        if (admin) {
+          btns += '<button type="button" class="anim-b rv' + (ok ? ' on' : '') + '" aria-pressed="' + ok + '" onclick="libVideoReview(' + jsArg(n) + ')">' + (ok ? '✓ Revisado' : 'Marcar revisado') + '</button>' +
             '<button type="button" class="anim-b" onclick="libVideoRename(' + jsArg(n) + ')">✏️ Editar nombre</button>' +
-            '<button type="button" class="anim-b del" onclick="pickVideoDelete(' + args + ')">🗑️ Eliminar</button>' +
-          '</div></div></div>';
+            '<button type="button" class="anim-b del" onclick="pickVideoDelete(' + args + ')">🗑️ Eliminar</button>';
+        }
+        return '<div class="lib-row' + (ok ? ' rev' : '') + '">' + pickThumb(lib[n]) + '<div class="lib-txt"><div class="lib-name">' + (ok ? '<span class="lib-check" title="Revisado">✓</span>' : '') + escHtml(n) + whoHtml + '</div>' +
+          '<div class="lib-btns">' + btns + '</div></div></div>';
       }).join('');
       if (names.length > VLIB_MAX) html += '<button type="button" class="btn btn-secondary lib-more" onclick="VLIB_MAX += LIB_PAGE_VID; renderVideoLibrary()">Mostrar más (' + (names.length - VLIB_MAX) + ')</button>';
       body.innerHTML = html;
       body.scrollTop = top;
     }
+    // ----- Pestaña «⭐ Mi biblioteca» (solo coach) -----
+    function renderMyVideoLibrary() {
+      var body = document.getElementById('myVideoLibBody');
+      if (!body) return;
+      bibBadgePaint();
+      var q = ((document.getElementById('myVideoLibSearch') || {}).value || '').trim().toLowerCase();
+      var items = myVidList().slice().sort(function(a, b) { return String(a.n || '').localeCompare(String(b.n || ''), 'es'); });
+      if (q) {
+        var by = {};
+        items.forEach(function(it) { by[it.n] = it; });
+        items = vsSearch(Object.keys(by), q).names.map(function(k) { return by[k]; });
+      }
+      if (!items.length) {
+        body.innerHTML = '<div class="lib-empty">' + (q ? 'Sin resultados para "' + escHtml(q) + '".' : 'Todavía no tienes videos propios. Cuando pongas un video nuevo o distinto al de la biblioteca general en tus rutinas, aparecerá aquí.') + '</div>';
+        return;
+      }
+      var coachLabel = (COACH && COACH.name) ? COACH.name : 'Coach';
+      body.innerHTML = items.map(function(it) {
+        var isProp = it.e === 'propuesto';
+        var tags = '<span class="lib-author" style="margin-left:0; margin-right:5px;">👤 ' + escHtml(coachLabel) + '</span>' +
+          (isProp ? '<span class="lib-tag prop">📤 Propuesto</span>' : '<span class="lib-tag mine">🔒 Solo mío</span>') +
+          (it.t === 'cambio' ? '<span class="lib-tag chg">🔄 Cambio</span>' : '<span class="lib-tag new">🆕 Nuevo</span>');
+        var aProp = jsArg(it.n) + ',' + (isProp ? 'false' : 'true');
+        return '<div class="lib-row">' + pickThumb(it.v) + '<div class="lib-txt"><div class="lib-name">' + escHtml(it.n) + '</div>' +
+          '<div class="lib-sub">' + tags + (it.f ? ' · ' + escHtml(fmtDate(it.f)) : '') + '</div>' +
+          '<div class="lib-btns">' +
+            '<button type="button" class="anim-b ok" onclick="libVideoTest(' + jsArg(it.n) + ',' + jsArg(it.v) + ',true)">▶ Probar</button>' +
+            '<button type="button" class="anim-b" onclick="myVidTogglePropose(' + aProp + ')">' + (isProp ? '↩ Dejar solo mío' : '📤 Proponer para la general') + '</button>' +
+            '<button type="button" class="anim-b del" onclick="myVidDeleteClick(' + jsArg(it.n) + ',' + jsArg(it.c || '') + ')">🗑 Quitar</button>' +
+          '</div></div></div>';
+      }).join('');
+    }
+    function myVidTogglePropose(name, prop) {
+      if (!COACH || isCoachAdmin()) return;
+      var nk = normKey(name), it = myVidList().filter(function(x) { return normKey(x.n) === nk; })[0];
+      if (!it) return;
+      myVidSaveEntry(it.n, it.v, { was: it.was || '', p: !!prop, force: true });
+      showToastTop(prop ? '📤 Propuesto para la biblioteca general.' : '↩ Dejado solo en tu biblioteca.');
+    }
+    async function myVidDeleteClick(name, code) {
+      if (!COACH || isCoachAdmin()) return;
+      if (!(await appConfirm('¿Quitar «' + name + '» de tu biblioteca?\n\nLa biblioteca general no cambia.', { okText: 'Quitar', danger: true }))) return;
+      myVidRemoveLocalAndQueue(name, code);
+      showToastTop('🗑 Quitado de tu biblioteca.');
+    }
+    // ----- Pestaña «👥 Videos de coaches» (solo administrador) -----
+    function bibApproveAsk(row) {
+      return new Promise(function(resolve) {
+        var msg = '✅ Pasar a la biblioteca general\n\nCoach: ' + (row.coach || '') + '\nTipo: ' + (row.t === 'cambio' ? 'Cambio de video existente' : 'Ejercicio nuevo') + '\n\nPuedes corregir el nombre del ejercicio antes de pasarlo:';
+        var wrap = appModalBase(msg,
+          '<div style="display:flex; flex-direction:column; gap:10px; width:100%;">' +
+          '<input type="text" id="bibapp_in" class="pick-search" style="margin:0;" autocomplete="off" aria-label="Nombre del ejercicio">' +
+          '<div style="display:flex; gap:8px; justify-content:flex-end;">' +
+            '<button type="button" id="bibapp_no" class="anim-b" style="padding:9px 16px;">Cancelar</button>' +
+            '<button type="button" id="bibapp_ok" class="anim-b ok" style="padding:9px 16px;">✅ Pasar a la general</button>' +
+          '</div></div>');
+        wrap.id = 'bibapp_modal';
+        var inp = document.getElementById('bibapp_in');
+        inp.value = row.n || '';
+        function done(ok) {
+          var v = ok ? inp.value.replace(/\s+/g, ' ').trim() : '';
+          if (ok && !v) { inp.focus(); return; }
+          try { document.body.removeChild(wrap); } catch (e) {}
+          resolve(ok ? v : null);
+        }
+        document.getElementById('bibapp_ok').onclick = function() { done(true); };
+        document.getElementById('bibapp_no').onclick = function() { done(false); };
+        inp.onkeydown = function(ev) { if (ev.key === 'Enter') done(true); };
+        setTimeout(function() { inp.focus(); }, 50);
+      });
+    }
+    function bibCoachRowHtml(r) {
+      var curGen = (r.t === 'cambio') ? (getVideoLibrary()[libKeyFor(r.n)] || r.was || '') : '';
+      var tags = '<span class="lib-author" style="margin-left:0; margin-right:5px;">👤 ' + escHtml(r.coach || 'Coach') + '</span>' +
+        (r.e === 'propuesto' ? '<span class="lib-tag prop">📤 Propuesto</span>' : '<span class="lib-tag mine">Solo suyo</span>') +
+        (r.t === 'cambio' ? '<span class="lib-tag chg">🔄 Cambio</span>' : '<span class="lib-tag new">🆕 Nuevo</span>') +
+        (r.d === 'general' ? '<span class="lib-tag ok">✅ Pasado a la general</span>' : (r.d === 'no' ? '<span class="lib-tag no">✋ No pasado</span>' : ''));
+      var subGen = curGen ? '<div class="lib-sub" style="margin-top:3px;">Actual en general: <span style="color:#aaa; word-break:break-all;">' + escHtml(curGen) + '</span></div>' : '';
+      var revInfo = r.d && (r.por || r.fr) ? '<div class="lib-sub">' + escHtml((r.por ? 'Revisado por ' + r.por : '') + (r.fr ? (r.por ? ' · ' : '') + fmtDate(r.fr) : '')) + '</div>' : '';
+      var btns = '<button type="button" class="anim-b ok" onclick="libVideoTest(' + jsArg(r.n) + ',' + jsArg(r.v) + ',true)">▶ Probar</button>';
+      if (curGen) btns += '<button type="button" class="anim-b" onclick="libVideoTest(' + jsArg(r.n + ' (actual)') + ',' + jsArg(curGen) + ',true)">▶ Ver actual</button>';
+      if (!r.d) {
+        btns += '<button type="button" class="anim-b ok" onclick="bibAdminApprove(' + jsArg(r.c) + ')">✅ Pasar a la general</button>' +
+          '<button type="button" class="anim-b" onclick="bibAdminReject(' + jsArg(r.c) + ')">✋ No pasar</button>';
+      }
+      btns += '<button type="button" class="anim-b del" onclick="bibAdminDelete(' + jsArg(r.c) + ')">🗑 Quitar</button>';
+      return '<div class="lib-row">' + pickThumb(r.v) + '<div class="lib-txt">' +
+        '<div class="lib-name">' + escHtml(r.n) + '</div>' +
+        '<div class="lib-sub">' + tags + (r.f ? ' · ' + escHtml(fmtDate(r.f)) : '') + '</div>' +
+        subGen + revInfo +
+        '<div class="lib-btns">' + btns + '</div></div></div>';
+    }
+    function bibRenderGrouped(list) {
+      var byCoach = {}, names = [];
+      list.forEach(function(r) {
+        var k = String(r.coach || 'Coach').trim();
+        if (!byCoach[k]) { byCoach[k] = []; names.push(k); }
+        byCoach[k].push(r);
+      });
+      names.sort(function(a, b) { return a.localeCompare(b, 'es'); });
+      return names.map(function(cn) {
+        return '<div class="lib-coach-h">👤 ' + escHtml(cn) + ' (' + byCoach[cn].length + ')</div>' +
+          byCoach[cn].map(bibCoachRowHtml).join('');
+      }).join('');
+    }
+    function renderCoachesVideoLibrary() {
+      var body = document.getElementById('coachesLibBody');
+      if (!body || !isCoachAdmin()) return;
+      bibBadgePaint();
+      var q = ((document.getElementById('coachesLibSearch') || {}).value || '').trim().toLowerCase();
+      var rows = (COACH_BIB.rows || []).slice();
+      if (q) {
+        var nq = normKey(q);
+        rows = rows.filter(function(r) { return normKey(r.coach).indexOf(nq) >= 0 || normKey(r.n).indexOf(nq) >= 0; });
+      }
+      if (!rows.length) {
+        body.innerHTML = '<div class="lib-empty">' + (q ? 'Sin resultados para "' + escHtml(q) + '".' : 'Todavía no hay videos de coaches.') + '</div>';
+        return;
+      }
+      var props = rows.filter(function(r) { return !r.d && r.e === 'propuesto'; });
+      var suyos = rows.filter(function(r) { return !r.d && r.e !== 'propuesto'; });
+      var revs = rows.filter(function(r) { return !!r.d; });
+      var html = '';
+      if (props.length) html += '<div class="lib-sec-h">📤 Propuestos para la general (' + props.length + ')</div>' + bibRenderGrouped(props);
+      if (suyos.length) html += '<div class="lib-sec-h">🔒 Solo del coach (sin proponer · ' + suyos.length + ')</div>' + bibRenderGrouped(suyos);
+      if (revs.length) html += '<details class="lib-rev-det"><summary>📋 Ya revisados (' + revs.length + ')</summary><div style="margin-top:8px;">' + bibRenderGrouped(revs) + '</div></details>';
+      body.innerHTML = html;
+    }
+    async function bibAdminApprove(code) {
+      if (!COACH || !isCoachAdmin()) return;
+      var r = (COACH_BIB.rows || []).filter(function(x) { return x.c === code; })[0];
+      if (!r) return;
+      var finalName = await bibApproveAsk(r);
+      if (!finalName) return;
+      var lib = getVideoLibrary();
+      var exKey = libKeyFor(finalName), was = exKey ? lib[exKey] : (r.was || '');
+      if (exKey && exKey !== finalName) delete lib[exKey];
+      lib[finalName] = r.v;
+      setVideoLibrary(lib);
+      vidLibQueue(finalName, r.v, was);
+      auPut(finalName, r.coach || '');
+      r.d = 'general';
+      var ag = bibAfterGenGet().filter(function(x) { return x.c !== r.c; });
+      var agItem = { c: r.c, e: 'general' };
+      if (finalName !== r.n) agItem.n = finalName;
+      ag.push(agItem);
+      bibAfterGenSet(ag);
+      renderCoachesVideoLibrary();
+      renderVideoLibrary();
+      showToastTop('✅ «' + finalName + '» pasado a la biblioteca general (👤 ' + (r.coach || 'Coach') + ').');
+      vidLibSync(true);
+    }
+    function bibAdminReject(code) {
+      if (!COACH || !isCoachAdmin()) return;
+      var r = (COACH_BIB.rows || []).filter(function(x) { return x.c === code; })[0];
+      if (!r) return;
+      r.d = 'no';
+      var aq = bibAdminQGet().filter(function(o) { return !(o.op === 'resolver' && o.c === code); });
+      aq.push({ op: 'resolver', c: code, e: 'no' });
+      bibAdminQSet(aq);
+      renderCoachesVideoLibrary();
+      bibFlushQueue(true);
+      showToastTop('✋ Marcado como «No pasar».');
+    }
+    async function bibAdminDelete(code) {
+      if (!COACH || !isCoachAdmin()) return;
+      var r = (COACH_BIB.rows || []).filter(function(x) { return x.c === code; })[0];
+      if (!r) return;
+      if (!(await appConfirm('¿Quitar «' + r.n + '» de la lista de ' + (r.coach || 'este coach') + '?', { okText: 'Quitar', danger: true }))) return;
+      COACH_BIB.rows = (COACH_BIB.rows || []).filter(function(x) { return x.c !== code; });
+      bibAfterGenSet(bibAfterGenGet().filter(function(x) { return x.c !== code; }));
+      var aq = bibAdminQGet().filter(function(o) { return o.c !== code; });
+      aq.push({ op: 'quitar', c: code });
+      bibAdminQSet(aq);
+      renderCoachesVideoLibrary();
+      bibFlushQueue(true);
+      showToastTop('🗑 Quitado de la lista.');
+    }
     function libVideoFilter(f) { VLIB_FILTER = f; VLIB_MAX = LIB_PAGE_VID; document.getElementById('videoLibBody').scrollTop = 0; renderVideoLibrary(); }
     // Pone el check verde; para quitarlo pide confirmación (así no se pierde por un toque sin querer)
     async function libReviewToggle(kind, name, val) {
+      if (!isCoachAdmin()) return;
       var on = revIs(revGet(), kind, name, val);
       if (on && !(await appConfirm('¿Quitar la marca de revisado de «' + name + '»?', { okText: 'Quitar marca' }))) return;
       revPut(kind, name, on ? '' : val);
       renderVideoLibrary(); animLibRender();
     }
-    function libVideoReview(name) { var link = getVideoLibrary()[name]; if (link) libReviewToggle('v', name, vidKey(link)); }
-    async function libVideoTest(name, link) {
+    function libVideoReview(name) { if (!isCoachAdmin()) return; var link = getVideoLibrary()[name]; if (link) libReviewToggle('v', name, vidKey(link)); }
+    async function libVideoTest(name, link, forceNoDel) {
       link = String(link || '').trim();
       if (!/^https?:\/\//i.test(link)) { await appAlert('Ese texto no parece un link válido (debe empezar con http:// o https://).'); return; }
       DEMO_FIELD = '';
-      if (demoFloatOpen(link, true, false, name, false, name)) return;
+      if (demoFloatOpen(link, true, false, name, !!(forceNoDel || !isCoachAdmin()), name)) return;
       window.open(link, '_blank', 'noopener');
     }
     // Ventanita para escribir el nombre corregido. Devuelve { name, also } o null (cancelar).
@@ -3391,11 +3976,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     // Cambia el nombre de un video en la biblioteca compartida. Devuelve true si quedó con el nombre nuevo.
     async function videoRenameApply(old, name) {
+      if (!isCoachAdmin()) return false;
       var lib = getVideoLibrary(), link = lib[old];
       if (!link) return false;
       var wasRev = revIs(revGet(), 'v', old, vidKey(link));
+      var wasAu = auOf(auGet(), old);
       if (normKey(name) === normKey(old)) {   // solo cambian mayúsculas, tildes o espacios: es la misma entrada
         delete lib[old]; lib[name] = link; setVideoLibrary(lib); vidLibQueue(name, link);
+        if (wasAu) { auRemoveLocal(old); auPut(name, wasAu); }
         return true;
       }
       var clash = libKeyFor(name);
@@ -3404,9 +3992,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (clash && clash !== name) { lib = getVideoLibrary(); delete lib[clash]; setVideoLibrary(lib); }
       rememberExerciseVideo(name, link);
       if (wasRev) revPut('v', name, vidKey(link));
+      if (wasAu) auPut(name, wasAu);
       return true;
     }
     async function libVideoRename(old) {
+      if (!isCoachAdmin()) return;
       var an = animMap()[normKey(old)], canAnim = !!(animPin() && an && an.i && an.e === 'ok');
       var r = await libNameAsk(old, canAnim ? 'Pasar también su animación a este nombre' : '');
       if (!r || !(await videoRenameApply(old, r.name))) return;
@@ -3467,16 +4057,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function animLibRender() {
       var body = document.getElementById('animLibBody'), chips = document.getElementById('animLibFilters');
       if (!body) return;
+      var admin = isCoachAdmin();
       var rv = revGet(), isRev = function(x) { return revIs(rv, 'a', x.n, x.i); };
       var inFilter = function(x, f) { return f === 'all' || (f === 'rev' ? x.e !== 'no' && isRev(x) : (f === 'sin' ? x.e !== 'no' && !isRev(x) : x.e === f)); };
       var count = {};
       ['all', 'sin', 'rev', 'pend', 'no'].forEach(function(f) { count[f] = ALIB.rows.filter(function(x) { return inFilter(x, f); }).length; });
-      chips.innerHTML = [['all', 'Todas'], ['sin', 'Sin revisar'], ['rev', '✅ Revisadas'], ['pend', 'Por aprobar'], ['no', 'Eliminadas']].map(function(f) {
-        return '<button type="button" class="anim-b' + (ALIB.filter === f[0] ? ' active' : '') + '" onclick="animLibFilter(\'' + f[0] + '\')">' + f[1] + ' (' + count[f[0]] + ')</button>';
-      }).join('');
-      if (!animPin()) { body.innerHTML = '<div class="lib-empty">Para ver las animaciones, entra a «Clientes» con tu PIN y marca «Recordarme».</div>'; return; }
+      if (chips) {
+        chips.style.display = admin ? '' : 'none';
+        if (admin) {
+          chips.innerHTML = [['all', 'Todas'], ['sin', 'Sin revisar'], ['rev', '✅ Revisadas'], ['pend', 'Por aprobar'], ['no', 'Eliminadas']].map(function(f) {
+            return '<button type="button" class="anim-b' + (ALIB.filter === f[0] ? ' active' : '') + '" onclick="animLibFilter(\'' + f[0] + '\')">' + f[1] + ' (' + count[f[0]] + ')</button>';
+          }).join('');
+        }
+      }
+      if (!animPin()) { body.innerHTML = '<div class="lib-empty">Para ver las animaciones, entra con tu PIN de coach.</div>'; return; }
       var q = (document.getElementById('animLibSearch').value || '').trim();
-      var list = ALIB.rows.filter(function(x) { return inFilter(x, ALIB.filter); });
+      var list = admin ? ALIB.rows.filter(function(x) { return inFilter(x, ALIB.filter); }) : ALIB.rows.filter(function(x) { return x.e !== 'no'; });
       if (q) {
         var by = {};
         list.forEach(function(x) { by[x.n + ' · ' + x.c] = x; });
@@ -3486,17 +4082,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var top = body.scrollTop;
       body.innerHTML = list.slice(0, ALIB.max).map(function(x) {
         var idx = ALIB.rows.indexOf(x);
-        var rev = x.e !== 'no' && isRev(x);
+        var rev = admin && x.e !== 'no' && isRev(x);
         var estado = x.e === 'ok' ? '<span class="anim-lbl">Se ve en rutinas y clases</span>' : (x.e === 'no' ? '<span class="anim-lbl">✕ Eliminada</span>' : '<span class="anim-lbl warn">⏳ Por aprobar: el cliente aún no la ve</span>');
-        return '<div class="lib-row' + (rev ? ' rev' : '') + '"><button type="button" class="lib-anim-v" aria-label="Probar la animación" onclick="animLibTest(' + idx + ')">' + animVideoHtml(x.i) + '</button>' +
-          '<div class="lib-txt"><div class="lib-name">' + (rev ? '<span class="lib-check" title="Revisada">✓</span>' : '') + escHtml(x.n) + '</div><div class="lib-sub">' + (x.c ? 'Animación: ' + escHtml(x.c) + '<br>' : '') + estado + '</div>' +
-          '<div class="lib-btns">' +
-            '<button type="button" class="anim-b ok" onclick="animLibTest(' + idx + ')">▶ Probar</button>' +
-            (x.e === 'pend' ? '<button type="button" class="anim-b ok" onclick="animLibUse(' + idx + ')">✓ Usar</button>' : '') +
+        var btns = '<button type="button" class="anim-b ok" onclick="animLibTest(' + idx + ')">▶ Probar</button>';
+        if (admin) {
+          btns += (x.e === 'pend' ? '<button type="button" class="anim-b ok" onclick="animLibUse(' + idx + ')">✓ Usar</button>' : '') +
             (x.e === 'ok' ? '<button type="button" class="anim-b rv' + (rev ? ' on' : '') + '" aria-pressed="' + rev + '" onclick="animLibReview(' + idx + ')">' + (rev ? '✓ Revisada' : 'Marcar revisada') + '</button>' : '') +
             (x.e === 'no' ? '<button type="button" class="anim-b" onclick="animLibMark(' + idx + ', \'si\')">↩ Restaurar</button>'
-              : '<button type="button" class="anim-b" onclick="animLibRename(' + idx + ')">✏️ Editar nombre</button><button type="button" class="anim-b del" onclick="animLibDelete(' + idx + ')">🗑️ Eliminar</button>') +
-          '</div></div></div>';
+              : '<button type="button" class="anim-b" onclick="animLibRename(' + idx + ')">✏️ Editar nombre</button><button type="button" class="anim-b del" onclick="animLibDelete(' + idx + ')">🗑️ Eliminar</button>');
+        }
+        return '<div class="lib-row' + (rev ? ' rev' : '') + '"><button type="button" class="lib-anim-v" aria-label="Probar la animación" onclick="animLibTest(' + idx + ')">' + animVideoHtml(x.i) + '</button>' +
+          '<div class="lib-txt"><div class="lib-name">' + (rev ? '<span class="lib-check" title="Revisada">✓</span>' : '') + escHtml(x.n) + '</div><div class="lib-sub">' + (x.c ? 'Animación: ' + escHtml(x.c) + '<br>' : '') + estado + '</div>' +
+          '<div class="lib-btns">' + btns + '</div></div></div>';
       }).join('') + (list.length > ALIB.max ? '<button type="button" class="btn btn-secondary lib-more" onclick="ALIB.max += LIB_PAGE_ANIM; animLibRender()">Mostrar más (' + (list.length - ALIB.max) + ')</button>' : '');
       body.scrollTop = top;
       body.querySelectorAll('video.anim-v').forEach(animWatch);
@@ -3505,12 +4102,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function animLibTest(idx) { var x = ALIB.rows[idx]; if (x) animZoom(x.i, x.n); }
     // Guarda en la hoja «usar» o «quitar» para un nombre y una animación; devuelve true si se guardó
     function animSave(name, v, id) {
+      if (!isCoachAdmin()) return Promise.resolve(false);
       return postJson({ a: 'anim_marcar', pin: animPin(), x: [{ n: name, v: v, i: id }] }).then(function(j) { return !!(j && j.ok); }).catch(function() { return false; });
     }
     function animLocal(name, v, id, cat) {
       var m = animMap(); m[normKey(name)] = { i: id, e: v === 'si' ? 'ok' : 'no', c: cat, r: 1, t: Date.now() }; animMapSave();
     }
     async function animLibMark(idx, v) {
+      if (!isCoachAdmin()) return false;
       var x = ALIB.rows[idx]; if (!x || !animPin()) return false;
       if (!(await animSave(x.n, v, x.i))) { await appAlert('No se pudo guardar. Revisa tu internet e inténtalo otra vez.'); return false; }
       x.e = v === 'si' ? 'ok' : 'no';
@@ -3518,9 +4117,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return true;
     }
     // «✓ Usar» en una sugerida: se aprueba y queda revisada
-    async function animLibUse(idx) { var x = ALIB.rows[idx]; if (x && await animLibMark(idx, 'si')) { revPut('a', x.n, x.i); animLibRender(); } }
-    function animLibReview(idx) { var x = ALIB.rows[idx]; if (x) libReviewToggle('a', x.n, x.i); }
+    async function animLibUse(idx) { if (!isCoachAdmin()) return; var x = ALIB.rows[idx]; if (x && await animLibMark(idx, 'si')) { revPut('a', x.n, x.i); animLibRender(); } }
+    function animLibReview(idx) { if (!isCoachAdmin()) return; var x = ALIB.rows[idx]; if (x) libReviewToggle('a', x.n, x.i); }
     async function animLibDelete(idx) {
+      if (!isCoachAdmin()) return;
       var x = ALIB.rows[idx]; if (!x) return;
       if (!(await appConfirm('¿Eliminar la animación de «' + x.n + '»?\n\nDeja de verse en todas las rutinas. El video no cambia y puedes recuperarla en «Eliminadas».', { okText: 'Eliminar', danger: true }))) return;
       if (await animLibMark(idx, 'no')) showToastTop('🗑️ Animación eliminada de «' + x.n + '».');
@@ -3528,7 +4128,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // Pasa una animación a otro nombre. Primero la pone en el nuevo y lo comprueba; solo entonces la quita del anterior.
     // Devuelve 'ok', 'cancel' o 'fail'.
     async function animRenameApply(old, name, id) {
-      if (!animPin()) return 'fail';
+      if (!isCoachAdmin() || !animPin()) return 'fail';
       try {
         var antes = (await animAsk([name]))[0];
         if (antes.e === 'ok' && antes.i && antes.i !== id && !(await appConfirm('«' + name + '» ya tiene otra animación' + (antes.c ? ' (' + antes.c + ')' : '') + '.\n\n¿Reemplazarla?', { okText: 'Reemplazar', danger: true }))) return 'cancel';
@@ -3550,6 +4150,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       } catch (e) { return 'fail'; }
     }
     async function animLibRename(idx) {
+      if (!isCoachAdmin()) return;
       var x = ALIB.rows[idx]; if (!x || !animPin()) return;
       var old = x.n, hasVid = !!libKeyFor(old);
       var r = await libNameAsk(old, hasVid ? 'Cambiar también el nombre de su video' : '');
@@ -3592,6 +4193,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // que ya había, y para nombres repetidos el archivo importado gana (se asume que es la
     // versión más reciente que se está trayendo de otro coach/dispositivo).
     function loadVideoLibraryFromFile(input) {
+      if (!isCoachAdmin()) { if (input) input.value = ''; return; }
       var file = input.files && input.files[0];
       if (!file) return;
       var reader = new FileReader();
@@ -3639,10 +4241,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // Formato de un registro: { _v: 2, e: { ejercicio: link, ... }, n: 'id del siguiente' }. El formato anterior (objeto plano) se sigue leyendo.
     // El primero lleva además «x», la lista de borrados recientes, para que otro dispositivo con una copia vieja no los vuelva a subir.
     var VID_CHUNK_RAW = 30000, VID_MAX_CHUNKS = 40, VID_TOMB_MAX = 200;
-    function vidRecEncode(entries, next, tomb, rv) {
+    function vidRecEncode(entries, next, tomb, rv, au) {
       var body = { _v: 2, e: entries, n: next || '' };
       if (tomb && Object.keys(tomb).length) body.x = tomb;
       if (rv && Object.keys(rv).length) body.r = rv;
+      if (au && Object.keys(au).length) body.a = au;
       return encodePayload(buildUltraCompactState({
         clientName: 'VIDEOS', clientGender: 'o', startDate: '', durationWeeks: 1,
         coachMsgTitle: '__VIDEOS__', coachMsgBody: JSON.stringify(body), coachName: COACH ? COACH.name : '',
@@ -3656,14 +4259,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
         var src = (o._v === 2) ? (o.e || {}) : o, e = {};
         Object.keys(src).forEach(function(k) { if (typeof src[k] === 'string') e[k] = src[k]; });
-        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {}, r: (o._v === 2 && o.r && typeof o.r === 'object') ? o.r : {} };
+        var aRaw = (o._v === 2 && o.a && typeof o.a === 'object' && !Array.isArray(o.a)) ? o.a : {}, a = {};
+        Object.keys(aRaw).forEach(function(k) { if (typeof aRaw[k] === 'string' && aRaw[k].trim()) a[k] = aRaw[k].trim(); });
+        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {}, r: (o._v === 2 && o.r && typeof o.r === 'object') ? o.r : {}, a: a };
       } catch (err) { return null; }
     }
-    // Anota un cambio pendiente (video vacío = quitar; «was» = el link que se quitó) y programa la subida
+    // Anota un cambio pendiente (video vacío = quitar; «was» = el link que se quitó) y programa la subida (solo administrador)
     function vidLibQueue(name, video, was) {
+      if (!isCoachAdmin()) return;
       var k = normKey(name); if (!k) return;
       var v = String(video || '').trim(), vk = vidKey(v);
-      var ops = vidOpsGet().filter(function(o) { return o.all ? o.all !== vk : normKey(o.n) !== k; });   // volver a poner un video anula su «quitar de todos lados» pendiente
+      var ops = vidOpsGet().filter(function(o) { return o.all ? o.all !== vk : (o.rv || o.au ? true : normKey(o.n) !== k); });   // volver a poner un video anula su «quitar de todos lados» pendiente
       var op = { n: String(name).trim(), v: v };
       if (!v && was) op.was = vidKey(was);
       ops.push(op);
@@ -3672,6 +4278,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     // Anota que un video se quitó de toda la biblioteca (bajo cualquier nombre, también los que este dispositivo aún no conoce)
     function vidLibQueueAll(link) {
+      if (!isCoachAdmin()) return;
       var vk = vidKey(link); if (!vk) return;
       var ops = vidOpsGet().filter(function(o) { return o.all ? o.all !== vk : !(o.v && vidKey(o.v) === vk); });
       ops.push({ all: vk });
@@ -3682,7 +4289,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (vidSyncTimer) clearTimeout(vidSyncTimer);
       vidSyncTimer = setTimeout(function() { vidLibSync(false); }, 2500);
     }
-    // Baja toda la cadena de registros (uno tras otro) y devuelve [{id, e, n}, ...]
+    // Baja toda la cadena de registros (uno tras otro) y devuelve [{id, e, n, x, r, a}, ...]
     function vidFetchChain(id) {
       var recs = [], seen = {};
       function parseRec(cur, j) {
@@ -3692,7 +4299,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           throw er;
         }
         var r = vidRecDecode(j.p); if (!r) throw new Error('formato');
-        recs.push({ id: cur, e: r.e, n: r.n, x: r.x, r: r.r });
+        recs.push({ id: cur, e: r.e, n: r.n, x: r.x, r: r.r, a: r.a || {} });
         return step(r.n);
       }
       function step(cur) {
@@ -3723,6 +4330,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function revKey(kind, name) { return kind + '|' + normKey(name); }
     function revIs(map, kind, name, val) { return !!val && map[revKey(kind, name)] === val; }   // si cambia el video o la animación, hay que revisar de nuevo
     function revPut(kind, name, val) {
+      if (!isCoachAdmin()) return;
       var k = revKey(kind, name), m = revGet();
       m[k] = val || ''; revSet(m);
       var ops = vidOpsGet().filter(function(o) { return o.rv !== k; });
@@ -3739,8 +4347,57 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function revSame(a, b) { var ka = Object.keys(a); return ka.length === Object.keys(b).length && ka.every(function(k) { return a[k] === b[k]; }); }
 
+    // ----- Autor (nombre del coach) en la biblioteca general: viaja en «a» repartido en los mismos registros -----
+    var VID_AU_KEY = 'benessere_videolib_au';
+    function auGet() { try { var o = JSON.parse(localStorage.getItem(VID_AU_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } }
+    function auSet(m) { try { localStorage.setItem(VID_AU_KEY, JSON.stringify(m || {})); } catch (e) {} }
+    function auOf(map, name) {
+      if (!map || !name) return '';
+      if (Object.prototype.hasOwnProperty.call(map, name) && map[name]) return map[name];
+      var nk = normKey(name);
+      for (var k in map) { if (Object.prototype.hasOwnProperty.call(map, k) && normKey(k) === nk && map[k]) return map[k]; }
+      return '';
+    }
+    function auRemoveLocal(name) {
+      var nk = normKey(name); if (!nk) return;
+      var m = auGet(), ch = false;
+      Object.keys(m).forEach(function(k) { if (normKey(k) === nk) { delete m[k]; ch = true; } });
+      if (ch) auSet(m);
+    }
+    function auPut(name, author) {
+      if (!isCoachAdmin()) return;
+      var nm = String(name || '').trim(), nk = normKey(nm), val = String(author || '').trim();
+      if (!nk) return;
+      var m = auGet();
+      Object.keys(m).forEach(function(k) { if (normKey(k) === nk) delete m[k]; });
+      if (val) m[nm] = val;
+      auSet(m);
+      var ops = vidOpsGet().filter(function(o) { return !(o.au && normKey(o.au) === nk); });
+      ops.push({ au: nm, val: val });
+      vidOpsSet(ops);
+      vidLibSchedule();
+    }
+    function auMerge(recs, ops, local, lib) {
+      var byK = {}, delK = {};
+      function setK(n, v) { var nk = normKey(n); if (!nk) return; if (v) { byK[nk] = { n: n, v: v }; delete delK[nk]; } else { delete byK[nk]; delK[nk] = 1; } }
+      recs.forEach(function(r) { Object.keys(r.a || {}).forEach(function(k) { if (r.a[k]) setK(k, r.a[k]); }); });
+      ops.forEach(function(o) {
+        if (o.au) { setK(o.au, o.val || ''); return; }
+        if (!o.rv && !o.all && o.n && !o.v) { setK(o.n, ''); }
+      });
+      Object.keys(local || {}).forEach(function(k) { var nk = normKey(k); if (nk && !byK[nk] && !delK[nk] && local[k]) byK[nk] = { n: k, v: local[k] }; });
+      var out = {}, libByK = {};
+      if (lib) Object.keys(lib).forEach(function(n) { libByK[normKey(n)] = n; });
+      Object.keys(byK).forEach(function(nk) {
+        if (lib && !libByK[nk]) return;   // ejercicio borrado: su autor también desaparece
+        var key = lib ? libByK[nk] : byK[nk].n;
+        out[key] = byK[nk].v;
+      });
+      return out;
+    }
+
     // Reparte las entradas (ordenadas) en trozos que no pasen del tope de tamaño
-    function vidSplit(lib, firstUsed, rv) {
+    function vidSplit(lib, firstUsed, rv, au) {
       var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
       var chunks = [{}], size = firstUsed || 0;   // el primer registro reserva espacio para la lista de borrados
       names.forEach(function(n) {
@@ -3755,17 +4412,27 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (size + add > VID_CHUNK_RAW && size > 0) { chunks.push({}); at++; size = 0; }
         (revs[at] || (revs[at] = {}))[k] = rv[k]; size += add;
       });
+      // Los autores («a») van a continuación, con el mismo reparto que «r»
+      var aus = [];
+      Object.keys(au || {}).sort(function(a, b) { return a.localeCompare(b, 'es'); }).forEach(function(k) {
+        if (!au[k]) return;
+        var add = k.length + String(au[k]).length + 8;
+        if (size + add > VID_CHUNK_RAW && size > 0) { chunks.push({}); at++; size = 0; }
+        (aus[at] || (aus[at] = {}))[k] = au[k]; size += add;
+      });
       chunks.rv = revs;
+      chunks.au = aus;
       return chunks;
     }
-    // Escribe los trozos: primero crea los registros nuevos del final hacia el principio (para conocer su código), luego actualiza los existentes
+    // Escribe los trozos: primero crea los registros nuevos del final hacia el principio (para conocer su código), luego actualiza los existentes (solo administrador)
     function vidWriteChunks(chunks, recs, tomb) {
+      if (!isCoachAdmin()) return Promise.reject(new Error('admin'));
       var k = chunks.length, ids = recs.map(function(r) { return r.id; }), created = {};
       if (k > VID_MAX_CHUNKS) return Promise.reject(new Error('demasiados registros'));
       function idOf(i) { return i < ids.length ? ids[i] : created[i]; }
       function create(i) {
         if (i < ids.length) return Promise.resolve();
-        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '', i === 0 ? tomb : null, (chunks.rv || [])[i]);
+        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '', i === 0 ? tomb : null, (chunks.rv || [])[i], (chunks.au || [])[i]);
         return fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__VIDEOS__', pin: COACH.pin }) }, 25000).then(function(j) {
           if (!(j && j.ok && j.id)) { var er = new Error((j && j.error) || 'no se pudo crear'); er.code = j && j.error; throw er; }
           created[i] = j.id;
@@ -3777,8 +4444,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         var next = i + 1 < k ? idOf(i + 1) : '', old = recs[i];
         var tb = i === 0 ? (tomb || {}) : {};
         var rvi = (chunks.rv || [])[i] || {};
-        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next && JSON.stringify(old.x || {}) === JSON.stringify(tb) && revSame(old.r || {}, rvi)) return update(i + 1);
-        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next, tb, rvi), pin: COACH.pin }).then(function(j) {
+        var aui = (chunks.au || [])[i] || {};
+        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next && JSON.stringify(old.x || {}) === JSON.stringify(tb) && revSame(old.r || {}, rvi) && revSame(old.a || {}, aui)) return update(i + 1);
+        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next, tb, rvi, aui), pin: COACH.pin }).then(function(j) {
           if (!(j && j.ok)) { var er = new Error((j && j.error) || 'no se pudo actualizar'); er.code = j && j.error; throw er; }
           return update(i + 1);
         });
@@ -3797,7 +4465,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       function mark(k, v) { delete tomb[k]; tomb[k] = v; }   // lo más reciente queda al final de la lista
       function dead(k, link) { var vk = vidKey(link); return !!tomb['*' + vk] || tomb[k] === vk; }
       ops.forEach(function(o) {
-        if (o.rv) return;   // las marcas de revisado se combinan aparte (revMerge)
+        if (o.rv || o.au) return;   // las marcas de revisado y autor se combinan aparte (revMerge / auMerge)
         if (o.all) {
           mark('*' + o.all, 1);
           Object.keys(merged).forEach(function(n) { if (vidKey(merged[n]) === o.all) { delete byKey[normKey(n)]; delete merged[n]; } });
@@ -3828,22 +4496,34 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       vidOpsSet(left);
       if (left.length) vidLibSchedule();
     }
-    // Baja la biblioteca compartida, le aplica los cambios pendientes de este coach, la combina con la local y la sube
+    // Baja la biblioteca compartida; si es administrador, combina y sube cambios; si es coach, solo descarga en lectura y sincroniza su propia biblioteca
     function vidLibSync(manual) {
       if (vidSyncing) return;
-      if (!COACH) {
-        if (typeof clsEnsureCoach !== 'function') return;
-        vidSyncing = true;
-        clsEnsureCoach(function(ok) { vidSyncing = false; if (ok) vidLibSync(manual); else if (manual) vidLibStatus('Para sincronizar entra una vez a «Mis clientes» con tu PIN (marca «Recordar»).', '#ffd166'); });
+      if (!COACH) return;
+      var admin = isCoachAdmin();
+      if (!admin) bibMigrateLegacyOps();
+      var id = vidLibId();
+      if (!id && (!manual || !admin)) {
+        if (!admin) bibSync(false);
         return;
       }
-      var id = vidLibId();
-      if (!id && !manual) return;   // el registro compartido se crea solo desde el panel (botón o al abrirlo), para ver el código que hay que pegar
       vidSyncing = true;
       var sent = [];
-      vidLibStatus('Sincronizando…', '');
+      vidLibStatus(admin ? 'Sincronizando…' : 'Actualizando biblioteca general…', '');
       var getRemote = id ? vidFetchChain(id) : Promise.resolve([]);
       getRemote.then(function(recs) {
+        if (!admin) {
+          var mC = vidMerge(recs, [], {}), general = mC.lib;
+          setVideoLibrary(general);
+          revSet(revMerge(recs, [], {}));
+          auSet(auMerge(recs, [], {}, general));
+          try { if (autoFillVideosFromLibrary() > 0) { renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {}
+          vidSyncing = false;
+          vidLibStatus('✅ Al día · ' + Object.keys(general).length + ' ejercicios en la biblioteca general.', '#06d6a0');
+          renderVideoLibrary(); try { animLibRender(); } catch (e) {}
+          bibSync(false);
+          return;
+        }
         sent = vidOpsGet();   // se leen al combinar: así entra también lo borrado mientras se descargaba
         var m = vidMerge(recs, sent, getVideoLibrary()), merged = m.lib, tomb = m.tomb;
         var remote = {};
@@ -3851,18 +4531,27 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         setVideoLibrary(merged);
         var rvRemote = revMerge(recs, [], {}), rvAll = revMerge(recs, sent, revGet());
         revSet(rvAll);
+        var auRemote = auMerge(recs, [], {}, remote), auAll = auMerge(recs, sent, auGet(), merged);
+        auSet(auAll);
         // Si la rutina ya estaba armada antes de bajar la biblioteca compartida, completa los videos que quedaron vacíos
         try { if (autoFillVideosFromLibrary() > 0) { renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {}
         var count = Object.keys(merged).length;
         var same = Object.keys(merged).length === Object.keys(remote).length && Object.keys(merged).every(function(n) { return remote[n] === merged[n]; })
-          && JSON.stringify((recs[0] && recs[0].x) || {}) === JSON.stringify(tomb) && revSame(rvAll, rvRemote);
-        if (same && id) { vidSyncing = false; vidOpsDone(sent); vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0'); renderVideoLibrary(); try { animLibRender(); } catch (e) {} return; }
-        return vidWriteChunks(vidSplit(merged, JSON.stringify(tomb).length, rvAll), recs, tomb).then(function(headId) {
+          && JSON.stringify((recs[0] && recs[0].x) || {}) === JSON.stringify(tomb) && revSame(rvAll, rvRemote) && revSame(auAll, auRemote);
+        if (same && id) {
+          vidSyncing = false; vidOpsDone(sent);
+          vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0');
+          renderVideoLibrary(); try { animLibRender(); } catch (e) {}
+          bibFlushAfterGeneral();
+          return;
+        }
+        return vidWriteChunks(vidSplit(merged, JSON.stringify(tomb).length, rvAll, auAll), recs, tomb).then(function(headId) {
           vidSyncing = false;
           if (!id && headId) { try { localStorage.setItem(VID_ID_KEY, headId); } catch (e) {} }
           vidOpsDone(sent);
           vidLibStatus('✅ Sincronizada · ' + count + ' ejercicios.' + vidIdHint(id || headId), '#06d6a0');
           renderVideoLibrary(); try { animLibRender(); } catch (e) {}
+          bibFlushAfterGeneral();
         });
       }).catch(function(e) {
         vidSyncing = false;
@@ -4363,19 +5052,25 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         animWatch(row.querySelector('video'));
       });
     }
-    // ----- Constructor: animación en el espacio de la miniatura, con «Usar» / «Quitar» -----
+    // ----- Constructor: animación en el espacio de la miniatura, con «Usar» / «Quitar» (solo administrador; coach solo ve) -----
     function animCtlHtml(e) {
+      if (!isCoachAdmin()) {
+        if (e.e === 'ok') return '<span class="anim-lbl">🎞 Con animación</span>';
+        return '';
+      }
       var b = function(v, txt, cls) { return '<button type="button" class="anim-b ' + cls + '" onclick="animCtlClick(this, \'' + v + '\')">' + txt + '</button>'; };
       if (e.e === 'pend') return '<span class="anim-lbl warn">🎞 Animación por revisar: <b>' + escHtml(e.c || '') + '</b></span>' + b('si', '✓ Usar', 'ok') + b('no', '✕ No es', '');
       if (e.e === 'ok') return '<span class="anim-lbl">🎞 Con animación</span>' + b('no', '✕ Quitar', '');
       return '<span class="anim-lbl">🎞 Animación quitada</span>' + b('si', '↩ Restaurar', '');
     }
     function animCtlClick(btn, v) {
+      if (!isCoachAdmin()) return;
       var cb = btn.closest('.cls-anim'); if (cb) { animMark([cb.getAttribute('data-ex')], v); return; }   // vista previa de «Clases y Retos»
       var box = btn.closest('.exr'), m = box && box.querySelector('.exr-media'); if (!m) return;
       var sb = exSubAt(+m.getAttribute('data-di'), +m.getAttribute('data-ii'), +m.getAttribute('data-k')); if (sb) animMark([sb.name], v);
     }
     async function animMark(names, v) {
+      if (!isCoachAdmin()) return;
       var pin = animPin(), m = animMap(), antes = {}, x = [];
       if (!pin) { await appAlert('Entra a «Clientes» con tu PIN para revisar las animaciones.'); return; }
       names.forEach(function(n) {
@@ -4406,12 +5101,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var list = document.getElementById('daysList'); if (!list) return;
       var bar = document.getElementById('anim_bar');
       if (!bar) { bar = document.createElement('div'); bar.id = 'anim_bar'; list.parentNode.insertBefore(bar, list); }
+      if (!isCoachAdmin()) { if (bar._h !== '') { bar._h = ''; bar.innerHTML = ''; bar.style.display = 'none'; } return; }
       var hay = demos && !!list.querySelector('.exr-media'), n = hay ? animPending().length : 0;
       var html = (hay && !animPin()) ? '<span>🎞 Para ver las animaciones, entra a «Clientes» con tu PIN y marca «Recordarme».</span>'
         : (n ? '<span>🎞 ' + n + (n === 1 ? ' animación por revisar' : ' animaciones por revisar') + ' en esta rutina. El cliente solo ve las aprobadas.</span><button type="button" class="anim-b ok" onclick="animReviewOpen()">Revisar</button>' : '');
       if (bar._h !== html) { bar._h = html; bar.innerHTML = html; bar.style.display = html ? 'flex' : 'none'; }
     }
     function animReviewOpen() {
+      if (!isCoachAdmin()) return;
       var l = animPending(), m = document.getElementById('anim_review');
       if (!m) { m = document.createElement('div'); m.id = 'anim_review'; m.className = 'modal-overlay'; m.style.zIndex = '100055'; document.body.appendChild(m); }
       m._l = l;
@@ -7507,7 +8204,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function fetchJson(url, opts, ms) {
       if (PRUEBA.on && opts && String(opts.method || '').toUpperCase() === 'POST') {   // modo prueba: nada se envía al servidor (solo se permite pedir la lista de clientes)
         var pb = {}; try { pb = JSON.parse(opts.body) || {}; } catch (e) {}
-        if (pb.a !== 'listar' && pb.a !== 'anim_mapa' && pb.a !== 'anim_archivos' && pb.a !== 'biblioteca') return Promise.resolve(pb.k ? { ok: false, error: 'prueba' } : { ok: true, prueba: true });
+        if (pb.a !== 'listar' && pb.a !== 'anim_mapa' && pb.a !== 'anim_archivos' && pb.a !== 'biblioteca' && pb.a !== 'bib_lista') return Promise.resolve(pb.k ? { ok: false, error: 'prueba' } : { ok: true, prueba: true });
       }
       return new Promise(function(resolve, reject) {
         var finished = false;
@@ -8481,7 +9178,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var searchEl = document.getElementById('pickVideoSearch');
       if (!body) return;
       var query = (searchEl ? searchEl.value : '').trim().toLowerCase();
-      var lib = getVideoLibrary();
+      var genLib = getVideoLibrary();
+      var lib = Object.assign({}, genLib);
+      var myMap = (!isCoachAdmin() && COACH) ? myVidMap() : {};
+      var myKeys = {};
+      Object.keys(myMap).forEach(function(mn) {
+        var nk = normKey(mn);
+        Object.keys(lib).forEach(function(gn) { if (normKey(gn) === nk && gn !== mn) delete lib[gn]; });
+        lib[mn] = myMap[mn];
+        myKeys[mn] = 1;
+      });
       var vs = vsSearch(Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); }), query), names = vs.names;
       // El video guardado bajo el mismo nombre del ejercicio que se está editando va fijo arriba,
       // para elegirlo (o probarlo) sin buscarlo en la lista
@@ -8489,8 +9195,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       try {
         var curName = String(new Function('return ' + pvNamePath(pickVideoState.targetPath) + ';')() || '').trim();
         var same = curName ? findVideoInLibrary(curName) : '';
+        var sameMine = !!(curName && myVidFind(curName) && vidKey(myVidFind(curName)) === vidKey(same));
         if (same) sameHtml = '<div style="font-size:0.7rem; font-weight:800; color:var(--accent); margin:0 0 4px;">⭐ GUARDADO CON EL NOMBRE DE ESTE EJERCICIO</div>' +
-          '<div class="pick-ex-list" style="margin-bottom:10px;">' + pickVideoRow(curName, same, true) + '</div>';
+          '<div class="pick-ex-list" style="margin-bottom:10px;">' + pickVideoRow(curName, same, true, sameMine) + '</div>';
       } catch (e) {}
       if (names.length === 0 && sameHtml) { body.innerHTML = sameHtml; return; }
       if (names.length === 0) {
@@ -8502,30 +9209,32 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var html = (vs.partial ? '<div style="font-size:0.72rem; color:var(--muted); margin:0 0 6px;">No hay uno con todas esas palabras; estos se parecen:</div>' : '') + '<div class="pick-ex-list">';
       names.forEach(function(n, i) {
         if (vs.starts > 0 && i === vs.starts && i < names.length) html += '</div><div style="font-size:0.72rem; color:var(--muted); margin:10px 0 6px;">También lo contienen en otra parte del nombre:</div><div class="pick-ex-list">';
-        html += pickVideoRow(n, lib[n], false);
+        html += pickVideoRow(n, lib[n], false, !!myKeys[n]);
       });
       html += '</div>';
       body.innerHTML = sameHtml + html;
     }
 
-    // Una fila de la lista "Elegir video": el nombre (al tocarlo se elige ese link) más "Probar" y "Eliminar", para revisar o limpiar antes de elegir
+    // Una fila de la lista "Elegir video": el nombre (al tocarlo se elige ese link) más "Probar" y "Eliminar" (solo admin o video propio del coach)
     function pickThumb(link) {
       var id = ytIdStrict(link);
       return '<span class="pick-thumb">' + (id ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/default.jpg" onerror="this.remove()">' : '') + '</span>';
     }
-    function pickVideoRow(name, link, star) {
+    function pickVideoRow(name, link, star, isMine) {
+      var canDel = isCoachAdmin() || !!isMine;
+      var label = escHtml(name) + (isMine ? ' <span class="lib-author">⭐ Mío</span>' : '');
       return '<div style="display:flex; gap:6px; align-items:stretch;">' +
-        '<button type="button" class="pick-ex-btn with-thumb" style="flex:1; min-width:0;' + (star ? ' border-color:var(--accent);' : '') + '" onclick="pickVideoChoose(' + jsArg(link) + ')" title="' + escHtml(link) + '">' + pickThumb(link) + '<span>' + escHtml(name) + '</span></button>' +
-        '<button type="button" class="btn-pick-ex" style="margin-top:0;" onclick="pickVideoTest(' + jsArg(link) + ',' + jsArg(name) + ')" title="Abrir este video para verificarlo">▶ Probar</button>' +
-        '<button type="button" class="btn-pick-ex" style="margin-top:0; border-color:var(--danger); color:var(--danger);" onclick="pickVideoDelete(' + jsArg(name) + ',' + jsArg(link) + ')" title="Eliminar este video">🗑️ Eliminar</button>' +
+        '<button type="button" class="pick-ex-btn with-thumb" style="flex:1; min-width:0;' + (star ? ' border-color:var(--accent);' : '') + '" onclick="pickVideoChoose(' + jsArg(link) + ')" title="' + escHtml(link) + '">' + pickThumb(link) + '<span>' + label + '</span></button>' +
+        '<button type="button" class="btn-pick-ex" style="margin-top:0;" onclick="pickVideoTest(' + jsArg(link) + ',' + jsArg(name) + ',' + (canDel ? 'false' : 'true') + ')" title="Abrir este video para verificarlo">▶ Probar</button>' +
+        (canDel ? '<button type="button" class="btn-pick-ex" style="margin-top:0; border-color:var(--danger); color:var(--danger);" onclick="pickVideoDelete(' + jsArg(name) + ',' + jsArg(link) + ')" title="Eliminar este video">🗑️ Eliminar</button>' : '') +
       '</div>';
     }
     // Abre el link guardado en una pestaña nueva, sin elegirlo
-    async function pickVideoTest(link, name) {
+    async function pickVideoTest(link, name, noDel) {
       link = String(link || '').trim();
       if (!/^https?:\/\//i.test(link)) { await appAlert('Ese texto no parece un link válido (debe empezar con http:// o https://).'); return; }
       DEMO_FIELD = '';
-      if (demoFloatOpen(link, true, true, name || '', false, name || '')) return;
+      if (demoFloatOpen(link, true, true, name || '', !!noDel, name || '')) return;
       window.open(link, '_blank', 'noopener');
     }
     // Pregunta cómo eliminar un video: solo de un ejercicio (estaba mal puesto ahí) o de toda la biblioteca (ya no se ve).
@@ -8569,11 +9278,54 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (days) try { renderDays(); setTimeout(vidBadgeAll, 150); } catch (e) {}
       if (cls) try { clsReadHeadSafe(); clsRenderPreview(); } catch (e) {}
     }
+    function videoDeleteAskCoach(exName, hasField, hasMine) {
+      return new Promise(function(resolve) {
+        var msg = '¿Qué quieres hacer con este video?' + (exName ? '\n\nEjercicio: ' + exName : '') + '\n\nLa biblioteca general no cambia.';
+        function btn(id, bg, fg, border, title, sub) {
+          return '<button type="button" id="' + id + '" style="background:' + bg + '; color:' + fg + '; border:1px solid ' + border + '; border-radius:10px; padding:10px 12px; font-weight:800; font-size:0.86rem; cursor:pointer; width:100%; text-align:center; line-height:1.35;">' + escHtml(title) + (sub ? '<span style="display:block; font-weight:600; font-size:0.72rem; opacity:.85;">' + escHtml(sub) + '</span>' : '') + '</button>';
+        }
+        var btns = '';
+        if (hasField) btns += btn('vdel_one', 'var(--primary)', '#000', 'var(--primary)', '🎯 Quitar de este ejercicio', 'Se vacía solo en esta rutina');
+        if (hasMine) btns += btn('vdel_mine', '#ff6b6b', '#000', '#ff6b6b', '🗑️ Quitar de mi biblioteca', 'Se quita de tu biblioteca personal' + (hasField ? ' y de este ejercicio' : ''));
+        btns += btn('vdel_no', 'transparent', '#aaa', '#444', 'Cancelar', '');
+        var wrap = appModalBase(msg, '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' + btns + '</div>');
+        wrap.id = 'vdel_modal';
+        function done(v) { try { document.body.removeChild(wrap); } catch (e) {} resolve(v); }
+        var b1 = document.getElementById('vdel_one'); if (b1) b1.onclick = function() { done('one'); };
+        var b2 = document.getElementById('vdel_mine'); if (b2) b2.onclick = function() { done('mine'); };
+        document.getElementById('vdel_no').onclick = function() { done(''); };
+        wrap.addEventListener('click', function(ev) { if (ev.target === wrap) done(''); });
+      });
+    }
     // Flujo completo de «Eliminar» un video. exName = ejercicio desde el que se pidió; fieldPath = espacio desde el que se abrió la prueba.
     // Devuelve true si se eliminó algo.
     async function videoDeleteFlow(link, exName, fieldPath) {
       link = String(link || '').trim(); exName = String(exName || '').trim();
-      var vk = vidKey(link), lib = getVideoLibrary();
+      var vk = vidKey(link);
+      if (!isCoachAdmin()) {
+        var myHits = myVidList().filter(function(it) { return vidKey(it.v) === vk && (!exName || vidSameEx(it.n, exName)); });
+        if (!myHits.length && !exName) myHits = myVidList().filter(function(it) { return vidKey(it.v) === vk; });
+        var hasField = !!fieldPath, hasMine = myHits.length > 0;
+        if (!hasField && !hasMine) return false;
+        var choice = '';
+        if (hasField && !hasMine) {
+          if (!(await appConfirm('¿Quitar este video solo de este ejercicio?'))) return false;
+          choice = 'one';
+        } else {
+          choice = await videoDeleteAskCoach(exName, hasField, hasMine);
+        }
+        if (!choice) return false;
+        if (choice === 'mine') {
+          myHits.forEach(function(it) { myVidRemoveLocalAndQueue(it.n, it.c || ''); });
+        }
+        if (exName && hasField) videoClearFields(function(n, v) { return vidKey(v) === vk && vidSameEx(n, exName); });
+        if (fieldPath) { try { if (vidKey(new Function('return ' + fieldPath + ';')()) === vk) { new Function('v', fieldPath + ' = v;')(''); renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {} }
+        try { if (document.getElementById('modal_pick_video').classList.contains('active')) renderPickVideo(); } catch (e) {}
+        try { if (document.getElementById('myVideoLibBody')) renderMyVideoLibrary(); } catch (e) {}
+        showToastTop(choice === 'mine' ? '🗑️ Video quitado de tu biblioteca.' : '🎯 Video quitado solo de este ejercicio.');
+        return true;
+      }
+      var lib = getVideoLibrary();
       var users = Object.keys(lib).filter(function(n) { return vidKey(lib[n]) === vk; }).sort(function(a, b) { return a.localeCompare(b, 'es'); });
       var mine = exName ? users.filter(function(n) { return vidSameEx(n, exName); }) : [];
       var others = users.filter(function(n) { return mine.indexOf(n) < 0; });
@@ -8600,6 +9352,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     // «Eliminar» desde la lista de la biblioteca o desde «Elegir video»: «name» es la entrada de esa fila
     async function pickVideoDelete(name, link) {
+      if (!isCoachAdmin()) {
+        var ml = myVidFind(name);
+        if (!ml && !link) return;
+        await videoDeleteFlow(link || ml || '', name, '');
+        return;
+      }
       var lib = getVideoLibrary();
       await videoDeleteFlow(link || lib[name] || lib[libKeyFor(name)] || '', name, '');
     }
@@ -16838,7 +17596,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     // Reintentos de la cola de avisos: al abrir la app, al recuperar internet y cada 2 minutos mientras quede algo por enviar
     setTimeout(function() { try { vrepFlush(); } catch (e) {} }, 4000);
-    window.addEventListener('online', function() { try { vrepFlush(); } catch (e) {} });
+    window.addEventListener('online', function() { try { vrepFlush(); } catch (e) {} try { if (COACH) bibFlushQueue(false); } catch (e2) {} });
     setInterval(function() { try { if (vrepQ().length) vrepFlush(); } catch (e) {} }, 120000);
     // ----- Bandeja del coach: videos reportados por los clientes -----
     function vrepPin() { var pin = COACH ? COACH.pin : ''; if (!pin) pin = coachPinGuardado(); return pin; }
@@ -16989,6 +17747,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var ids = [], seen = {};
       (clientRows || []).forEach(function(r) {
         if (!r || !r.id || r.id === curRid || seen[r.id]) return;
+        if (!isCoachAdmin() && r.coach && COACH && COACH.name && normName(r.coach) !== normName(COACH.name)) return;
         var k = normName(r.atleta); if (!k || k.indexOf('__') === 0 || coachIsOff(r.atleta)) return;
         seen[r.id] = 1; ids.push(r.id);
       });
@@ -17568,6 +18327,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
               } catch (e) {}
               try { fichaRenderPanel(); } catch (e1) {}
               try { autoLinkSoon(); } catch (e2) {}
+              try { bibSync(false); bibBadgePaint(); } catch (e4) {}
               try { var mc = document.getElementById('modal_clients'); if (mc && mc.classList.contains('active')) renderClientList(); } catch (e3) {}
             } else if (j && j.error === 'pin') {
               coachInvalidPin();
@@ -17763,6 +18523,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       try { coachOpenClear(); } catch (e) {}
       if (autosaveTimer) { clearInterval(autosaveTimer); autosaveTimer = null; }
       COACH_BOOTED_BG = false;
+      COACH_BIB.rows = []; COACH_BIB.loaded = false; try { bibBadgePaint(); } catch (eB) {}
       TC_VIVO = null; try { tcVivoPaint(); } catch (e) {}
       try { if (typeof ctClose === 'function') ctClose(); } catch (e) {}
       TRK_NS = ''; athleteRoutineId = ''; athleteActiveState = null; PRUEBA.client = false; PRUEBA.queued = false;
@@ -18600,12 +19361,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         sub.notes = edxVal('edx_' + p + '_' + k + '_notes');
         var oldVideo = String(sub.video || '').trim();
         sub.video = edxVal('edx_' + p + '_' + k + '_video');
-        if (sub.name && sub.video && sub.video !== oldVideo && ytIdStrict(sub.video)) rememberExerciseVideo(sub.name, sub.video);
+        if (isCoachAdmin() && sub.name && sub.video && sub.video !== oldVideo && ytIdStrict(sub.video)) rememberExerciseVideo(sub.name, sub.video);
         var altVEl = document.getElementById('edx_' + p + '_' + k + '_alt_video');
         if (altVEl) {
           var oldAltVideo = String(sub.altVideo || '').trim();
           sub.altVideo = String(altVEl.value || '').trim();
-          if ((sub.alt || sub.name) && sub.altVideo && sub.altVideo !== oldAltVideo && ytIdStrict(sub.altVideo)) rememberExerciseVideo(sub.alt || sub.name, sub.altVideo);
+          if (isCoachAdmin() && (sub.alt || sub.name) && sub.altVideo && sub.altVideo !== oldAltVideo && ytIdStrict(sub.altVideo)) rememberExerciseVideo(sub.alt || sub.name, sub.altVideo);
         }
         sub.uni = edxChk('edx_' + p + '_' + k + '_uni');
         sub.peso = edxChk('edx_' + p + '_' + k + '_peso');
@@ -18666,14 +19427,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var snap = JSON.stringify(st.routineDays);
       var W = EDX.w, vd = parseInt(cur.vigenciaDesde, 10) || 1;
       var fut = EDX.fut.map(function(oi) { return d.items[oi]; });   // se toman antes de mover posiciones
-      // Si se cambió un video por otro, el nuevo sustituye al anterior en toda la rutina y en la biblioteca (el viejo ya no debe volver a salir)
-      var vidSwaps = [];
+      // Si se cambió un video por otro, el nuevo sustituye al anterior en toda la rutina y en la biblioteca (para el coach va a SU biblioteca, nunca a la general)
+      var vidSwaps = [], coachNewVids = [];
       function edxCollectSwaps(pf, item) { (item.sub || []).forEach(function(sub, k) {
+        var nm = edxVal('edx_' + pf + '_' + k + '_name') || sub.name;
         var o = ytIdStrict(sub.video), nv = edxVal('edx_' + pf + '_' + k + '_video'), n = ytIdStrict(nv);
-        if (o && n && o !== n) vidSwaps.push({ o: o, url: nv });
+        if (o && n && o !== n) vidSwaps.push({ o: o, oldUrl: String(sub.video || '').trim(), url: nv, name: nm });
+        else if (!o && n && nm) coachNewVids.push({ name: nm, url: nv });
         if (document.getElementById('edx_' + pf + '_' + k + '_alt_video')) {
+          var anm = sub.alt || nm;
           var oa = ytIdStrict(sub.altVideo), nva = edxVal('edx_' + pf + '_' + k + '_alt_video'), na = ytIdStrict(nva);
-          if (oa && na && oa !== na) vidSwaps.push({ o: oa, url: nva });
+          if (oa && na && oa !== na) vidSwaps.push({ o: oa, oldUrl: String(sub.altVideo || '').trim(), url: nva, name: anm });
+          else if (!oa && na && anm) coachNewVids.push({ name: anm, url: nva });
         }
       }); }
       edxCollectSwaps('cur', cur); fut.forEach(function(o, n) { edxCollectSwaps('f' + n, o); });
@@ -18699,10 +19464,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       postJson({ a: 'actualizar', id: athleteRoutineId, p: payloadText, pin: COACH.pin }).then(function(j) {
         if (j && j.ok) {
           closeModal('edx_modal');
-          try {   // biblioteca: todo ejercicio que tenía el video viejo pasa al nuevo
-            var lib = getVideoLibrary(), libCh = false;
-            vidSwaps.forEach(function(sw) { Object.keys(lib).forEach(function(kn) { if (ytIdStrict(lib[kn]) === sw.o) { lib[kn] = sw.url; libCh = true; try { vidLibQueue(kn, sw.url); } catch (e2) {} } }); });
-            if (libCh) setVideoLibrary(lib);
+          try {   // biblioteca: admin actualiza la general; coach guarda el cambio en SU biblioteca (con was = link anterior)
+            if (isCoachAdmin()) {
+              var lib = getVideoLibrary(), libCh = false;
+              vidSwaps.forEach(function(sw) { Object.keys(lib).forEach(function(kn) { if (ytIdStrict(lib[kn]) === sw.o) { lib[kn] = sw.url; libCh = true; try { vidLibQueue(kn, sw.url); } catch (e2) {} } }); });
+              if (libCh) setVideoLibrary(lib);
+            } else {
+              vidSwaps.forEach(function(sw) {
+                if (sw.name) rememberExerciseVideo(sw.name, sw.url, sw.oldUrl);
+                myVidList().forEach(function(it) { if (ytIdStrict(it.v) === sw.o && (!sw.name || normKey(it.n) !== normKey(sw.name))) rememberExerciseVideo(it.n, sw.url, sw.oldUrl); });
+              });
+              coachNewVids.forEach(function(cv) { if (cv.name) rememberExerciseVideo(cv.name, cv.url); });
+            }
           } catch (e) {}
           coachCacheSet(athleteRoutineId, payloadText);
           pushAvisarToast(athleteRoutineId, { que: 'rutina' });
@@ -21360,7 +22133,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       h += clsAudienceHtml(c);
       var falta = clsMissingVideos(c);
       h += '<div style="font-size:0.78rem; margin:8px 0; color:' + (falta.length ? '#ffd166' : '#06d6a0') + ';">' + (falta.length ? ('🎥 Faltan videos (' + falta.length + '): ' + escHtml(falta.join(', '))) : '🎥 Todos los ejercicios tienen video') + '</div>' +
-        '<button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos y animaciones</button>' +
+        '<button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="openVideoLibrary()">📚 Ver biblioteca de videos y animaciones<span class="lib-open-badge"></span></button>' +
         '<div id="cls_anim_hint" class="anim-lbl" style="display:none; margin-bottom:8px;">🎞 Para ver las animaciones, entra a «Mis clientes» con tu PIN y marca «Recordarme».</div>';
       c.items.forEach(function(it, bi) {
         var cc = it.circ;
@@ -22025,6 +22798,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (!COACH_BOOTED_BG) {
         COACH_BOOTED_BG = true;
         setTimeout(function() { try { if (COACH) vidLibSync(false); } catch (e) {} }, 3500);
+        setTimeout(function() { try { if (COACH) bibSync(false); } catch (e) {} }, 2200);
         setTimeout(function() { try { if (COACH) clsySync(false); } catch (e) {} }, 5500);
       }
     }
