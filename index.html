@@ -3866,10 +3866,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         });
       }).catch(function(e) {
         vidSyncing = false;
-        if (e && (e.code === 'pin' || e.code === 'bloqueado')) {
-          coachInvalidPin(e.code === 'bloqueado' ? clientsErrorText('bloqueado') : '');
-          return;
-        }
+        if (e && e.code === 'pin') { coachInvalidPin(); return; }
+        // «bloqueado» es un cierre de 15 min para todos (por intentos fallidos de cualquiera): no se cierra la sesión, solo se reintenta luego
         var msg = (e && e.code) ? updateErrorText(e.code) : (e && e.message ? e.message : 'error');
         vidLibStatus('No se pudo sincronizar (' + escHtml(msg) + '). Tus cambios quedan guardados y se reintentan.', '#ffd166');
       });
@@ -17573,9 +17571,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
               try { var mc = document.getElementById('modal_clients'); if (mc && mc.classList.contains('active')) renderClientList(); } catch (e3) {}
             } else if (j && j.error === 'pin') {
               coachInvalidPin();
-            } else if (j && j.error === 'bloqueado') {
-              coachInvalidPin(clientsErrorText('bloqueado'));
-            }
+            }   // «bloqueado» (cierre de 15 min para todos): se sigue con la sesión guardada
           }).catch(function() {
             // Sin internet: se deja entrar con la sesión guardada si no venció
           });
