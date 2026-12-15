@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-13-h';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-14-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1188,6 +1188,18 @@
     .fv-foot { text-align: center; color: var(--muted); font-size: 0.7rem; margin: 22px 0 8px; }
     .print-only { display: none; }
     .fv-pcs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .fv-pc { border: 1px solid var(--border); border-radius: 8px; padding: 6px; } .fv-pct { font-weight: 800; font-size: 0.8rem; }
+
+    /* Prompt para GPT */
+    .gpt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 10px; }
+    .gpt-chip { background: var(--card, #141414); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.78rem; line-height: 1.35; }
+    .gpt-chip span { display: block; color: var(--muted); font-size: 0.67rem; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+    .gpt-chip.gpt-miss { border-style: dashed; opacity: 0.72; }
+    .gpt-chip.gpt-miss b { color: var(--muted); font-weight: 600; font-style: italic; }
+    .gpt-chip.gpt-alert { border-color: rgba(255,107,107,.55); background: rgba(255,107,107,.08); }
+    .gpt-phase-prev { margin-top: 6px; padding: 7px 10px; background: rgba(0,229,255,.07); border: 1px solid rgba(0,229,255,.28); border-radius: 8px; font-size: 0.78rem; color: var(--primary); font-family: monospace; line-height: 1.45; }
+    .gpt-preview { width: 100%; min-height: 290px; font-family: monospace; font-size: 0.78rem; line-height: 1.48; background: #0f0f0f; color: #e8e8e8; border: 1px solid var(--border); border-radius: 10px; padding: 12px; box-sizing: border-box; resize: vertical; }
+    .gpt-status { font-size: 0.76rem; color: var(--muted); margin-top: 6px; min-height: 1em; line-height: 1.4; }
+    .gpt-nutri-warn { margin-top: 6px; padding: 7px 9px; border-radius: 8px; background: rgba(255,183,3,.12); border: 1px solid rgba(255,183,3,.5); color: #ffd166; font-size: 0.76rem; line-height: 1.4; font-weight: 600; }
     @media print {
       body.fv-on > *:not(#ficha_app) { display: none !important; }
       body.fv-on { background: #fff !important; }
@@ -1303,6 +1315,7 @@
       <button type="button" class="gen-tab-btn active" onclick="switchGenTab('tab_builder', this)">🏋️ Planificador de Rutina</button>
       <button type="button" class="gen-tab-btn" onclick="switchGenTab('tab_import', this)">📥 Importar texto o enlace<span id="esp_tabcnt"></span></button>
       <button type="button" class="gen-tab-btn" onclick="switchGenTab('tab_athlete', this)">👤 Datos Atleta & Medidas</button>
+      <button type="button" class="gen-tab-btn" onclick="switchGenTab('tab_gpt', this)">🤖 Prompt para GPT</button>
       <button type="button" class="gen-tab-btn" onclick="switchGenTab('tab_class', this); clsRender()">🎓 Clases y Retos</button>
       <button type="button" class="gen-tab-btn" onclick="openCoachClients()">👥 Mis clientes</button>
       <div class="gen-more-wrap">
@@ -1588,6 +1601,133 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
         <div id="measureLogList"></div>
       </section>
       <section class="section-box" id="ficha_cliview" style="display:none;"></section>
+    </div>
+
+    <!-- TAB: PROMPT PARA GPT -->
+    <div id="tab_gpt" class="gen-view">
+      <section class="section-box">
+        <div class="section-title">🤖 Prompt para GPT <span class="badge">Todos los coaches</span></div>
+        <p class="fch-muted" style="margin:0 0 12px;">Elige un cliente (o usa el que ya está cargado en «Datos Atleta & Medidas»), ajusta los menús y copia el prompt para pegarlo en ChatGPT. Luego pega aquí la respuesta de ChatGPT para cargarla directo en el constructor.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>🔎 Filtrar cliente</label>
+            <input type="text" id="gpt_client_q" placeholder="Escribe un nombre para filtrar..." oninput="gptRenderClientSelect()" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>👤 Cliente</label>
+            <select id="gpt_client_sel" onchange="gptOnClientSelect()">
+              <option value="">📌 Cliente cargado actualmente</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="gptRefreshClients(true)">🔄 Actualizar lista de clientes</button>
+          <button type="button" class="btn btn-secondary" onclick="switchGenTab('tab_athlete', document.querySelector('.gen-tab-btn[onclick*=&quot;tab_athlete&quot;]'))">✏️ Editar en Datos Atleta & Medidas</button>
+        </div>
+        <div id="gpt_client_status" class="gpt-status"></div>
+        <div id="gpt_data_summary" class="gpt-grid"></div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>⚠️ Alergias e intolerancias alimentarias</label>
+          <input type="text" id="gpt_alergias" placeholder="Se llena desde Ficha de salud si existe; o escríbela aquí (ej.: maní, lactosa, gluten)" oninput="gptOnAlergiasInput()">
+          <div id="gpt_alergias_hint" class="gpt-status"></div>
+        </div>
+      </section>
+
+      <section class="section-box">
+        <div class="section-title">⚙️ Opciones del plan <span class="badge">Menús rápidos</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Duración del plan</label>
+            <select id="gpt_semanas" onchange="gptOnWeeksChange()">
+              <option value="4">4 semanas</option>
+              <option value="6">6 semanas</option>
+              <option value="8" selected>8 semanas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Días de entreno por semana</label>
+            <select id="gpt_dias" onchange="gptBuildPrompt()">
+              <option value="2">2 días por semana</option>
+              <option value="3">3 días por semana</option>
+              <option value="4" selected>4 días por semana</option>
+              <option value="5">5 días por semana</option>
+              <option value="6">6 días por semana</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tiempo por sesión</label>
+            <select id="gpt_tiempo" onchange="gptBuildPrompt()">
+              <option value="30">30 minutos</option>
+              <option value="45">45 minutos</option>
+              <option value="60" selected>60 minutos</option>
+              <option value="75">75 minutos</option>
+              <option value="90">90 minutos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Enfoque principal</label>
+            <select id="gpt_enfoque" onchange="gptBuildPrompt()">
+              <option value="Hipertrofia (ganancia de masa muscular)">Hipertrofia (ganancia de masa muscular)</option>
+              <option value="Pérdida de grasa y tonificación">Pérdida de grasa y tonificación</option>
+              <option value="Recomposición corporal">Recomposición corporal</option>
+              <option value="Fuerza general">Fuerza general</option>
+              <option value="Acondicionamiento físico y resistencia">Acondicionamiento físico y resistencia</option>
+              <option value="Salud, movilidad y bienestar general">Salud, movilidad y bienestar general</option>
+              <option value="Readaptación y retorno gradual">Readaptación y retorno gradual</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nivel de experiencia</label>
+            <select id="gpt_nivel" onchange="gptBuildPrompt()">
+              <option value="Principiante">Principiante</option>
+              <option value="Intermedio" selected>Intermedio</option>
+              <option value="Avanzado">Avanzado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Equipo disponible</label>
+            <select id="gpt_equipo" onchange="gptBuildPrompt()">
+              <option value="Gimnasio completo (máquinas, poleas, barras, mancuernas y bancos)">Gimnasio completo (máquinas, poleas, barras, mancuernas y bancos)</option>
+              <option value="Gimnasio básico (mancuernas, barras, bancos y algunas máquinas)">Gimnasio básico (mancuernas, barras, bancos y algunas máquinas)</option>
+              <option value="En casa con mancuernas y bandas elásticas">En casa con mancuernas y bandas elásticas</option>
+              <option value="En casa solo con peso corporal">En casa solo con peso corporal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nutrición</label>
+            <select id="gpt_nutricion" onchange="gptBuildPrompt()">
+              <option value="no" selected>No (solo entrenamiento)</option>
+              <option value="si">Sí (método de intercambios)</option>
+            </select>
+            <div id="gpt_nutri_warn" class="gpt-nutri-warn" style="display:none;"></div>
+          </div>
+          <div class="form-group full-width">
+            <label>Plantilla de fases (se ajusta sola a las semanas elegidas)</label>
+            <select id="gpt_fases" onchange="gptOnPhaseChange()"></select>
+            <div id="gpt_phase_preview" class="gpt-phase-prev"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-box">
+        <div class="section-title">📋 Vista previa del prompt <span class="badge">Listo para copiar</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-accent" id="gpt_copy_btn" onclick="gptCopyPrompt()">📋 Copiar prompt</button>
+          <button type="button" class="btn btn-secondary" onclick="gptSyncFromBuilder(false)">🔄 Actualizar vista previa</button>
+        </div>
+        <textarea id="gpt_preview" class="gpt-preview" readonly></textarea>
+        <div id="gpt_preview_meta" class="gpt-status"></div>
+      </section>
+
+      <section class="section-box">
+        <div class="section-title">📥 Pegar respuesta de ChatGPT <span class="badge">Importador</span></div>
+        <p class="fch-muted" style="margin:0 0 8px;">Pega el texto plano que te devolvió ChatGPT y toca el botón: se enviará directo al importador del constructor.</p>
+        <textarea id="gpt_response" rows="9" style="width:100%; box-sizing:border-box; font-family:monospace; font-size:0.82rem;" placeholder="Pega aquí la respuesta completa de ChatGPT..."></textarea>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-accent" style="flex:1; padding:13px;" onclick="gptImportResponse()">🚀 Importar respuesta al Constructor</button>
+          <button type="button" class="btn btn-secondary" onclick="var r=document.getElementById('gpt_response'); if(r) r.value='';">🧹 Limpiar</button>
+        </div>
+      </section>
     </div>
 
     <!-- TAB: CLASES Y RETOS -->
@@ -3749,6 +3889,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       document.body.classList.toggle('tab-not-builder', viewId !== 'tab_builder');
       if (viewId === 'tab_class') { try { clsySync(false); } catch (e) {} }
       if (viewId === 'tab_athlete') { try { fichaTabOpen(); } catch (e) {} }
+      if (viewId === 'tab_gpt') { try { gptTabOpen(); } catch (e) {} }
       if (viewId === 'tab_import') { try { espLoad(false); } catch (e) {} }
       try { coachHomePaint(); } catch (e) {}
       try { vidNextFabSyncSoon(); } catch (e) {}
@@ -23151,6 +23292,734 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       };
       setTimeout(show, 50); setTimeout(show, 900);   // por si el arranque normal vuelve a mostrar otra vista
     }
+    // ================= PROMPT PARA GPT (visible para todos los coaches) =================
+    var INVENTARIO_GPT_B64 = 'RVFVSVBPIERJU1BPTklCTEUgKHVzYXIgc29sbyBlc3RvKToKTWFxdWluYXM6IFNjb3R0IHBhcmEgYmljZXBzIHkgdHJpY2VwczsgU21pdGggY29uIGJhcnJhICh0YW1iaWVuIHByZXNzIGluY2xpbmFkbzsgbm8gaGF5IG1hcXVpbmEgZGUgcHJlc3MgaW5jbGluYWRvKTsgcG9sZWEgYWx0YSB5IGJhamEgcGFyYSBlc3BhbGRhIChqYWxvbiB5IHJlbW8gYmFqbyk7IHBlY2stZGVjayBub3JtYWwgZSBpbnZlcnRpZG87IHJlbW8gc2VudGFkbyBjb24gYXBveW8gZGUgcGVjaG8gKGRpc2NvcywgYWdhcnJlIGFtcGxpbyBvIG5ldXRybyk7IHBvbGVhcyBhanVzdGFibGVzIHNpbXBsZSBvIGRvYmxlOyBwcmVzcyBkZSBob21icm8gc2VudGFkbyAoZGlzY29zKTsgZXh0ZW5zaW9uIGRlIHJvZGlsbGE7IGZsZXhpb24gZGUgcm9kaWxsYSBzZW50YWRvOyBjdXJsIGRlIHBpZXJuYSB0dW1iYWRvOyBleHRlbnNpb24gZGUgY2FkZXJhOyBwYXRhZGEgZGUgZ2x1dGVvIGd1aWFkYTsgaGlwIHRocnVzdDsgYWJkdWN0b3JlcyB5IGFkdWN0b3JlczsgcHJlbnNhIGRlIHBpZXJuYSBpbmNsaW5hZGE7IHBhbnRvcnJpbGxhIHNlbnRhZG87IGFiZG9taW5hbCBkZXNsaXphbnRlLgpCYW5jb3MgeSByYWNrczogc2lsbGEgcm9tYW5hIChmb25kb3MgeSBlbGV2YWNpb25lcyBkZSBwaWVybmFzOyB1bmljYXMgcGFyYWxlbGFzKTsgYmFuY28gY29uIHJhY2sgcGFyYSBwcmVzcyBwbGFubzsgYmFuY28gYWp1c3RhYmxlIHBsYW5vLCBpbmNsaW5hZG8geSBkZWNsaW5hZG87IGJhbmNvIGRlIGV4dGVuc2lvbiBsdW1iYXI7IHJhY2sgZGUgc2VudGFkaWxsYXMuCkJhcnJhczogb2xpbXBpY2EgbGFyZ2EgeSBjb3J0YSwgYmFycmEgWiwgYmFycmEgcm9tYW5hLCBiYXJyYSBoZXhhZ29uYWw7IGxhbmRtaW5lICh2YXJpYXMpIGNvbiBhZ2FycmUgZW4gVCB5IGVuIEg7IGJhcnJhcyBkZSBkb21pbmFkYXMsIGJhcnJhcyBiYWphcyB5IGFsdGFzLCBhcmdvbGxhcywgVFJYLCBjdWVyZGEgcGFyYSB0cmVwYXIuClBlc28gbGlicmU6IG1hbmN1ZXJuYXMsIGtldHRsZWJlbGxzLCBkaXNjb3MuCkNhcmRpbzogMiBjYW1pbmFkb3JhcyBjb24gaW5jbGluYWNpb24gKDMgYSAxNSUpLCBiaWNpY2xldGFzIGVzdGF0aWNhcywgc2FjbyBkZSBib3hlbywgYmF0dGxlIHJvcGVzLCBjYWpvbmVzIHBsaW9tZXRyaWNvcywgZXNjYWxvbiBhZXJvYmljbywgY3VlcmRhIHBhcmEgc2FsdGFyLgpBY2Nlc29yaW9zOiBiYWxvbiBtZWRpY2luYWwgNSBrZywgYmFsb25lcyBkZSBsYW56YW1pZW50bywgZml0YmFsbCwgcGVsb3RhIGNhY2FodWF0ZSwgcnVlZGEgYWJkb21pbmFsLCB1bmEgc29sYSBzZW50YWRpbGxhIHNpc3N5LCBsaWdhcywgZm9hbSByb2xsZXIsIHBhbG9zIHBhcmEgbW92aWxpZGFkLCB0b2JpbGxlcmFzIGRlIHBvbGVhIChjb3JyZWFzIHBhcmEgZW5nYW5jaGFyIGEgbGEgcG9sZWEsIE5PIHNvbiBwZXNvcykuCk5PIEhBWTogbWFxdWluYSBoYWNrLCBwYXJhbGVsYXMgYXBhcnRlLCBkZXNsaXphZG9yZXMgbmkgdG9hbGxhcyBwYXJhIGRlc2xpemFyIChwaXNvIGRlIGh1bGU6IG5hZGEgZGUgZWplcmNpY2lvcyBkZXNsaXphbmRvIGVuIGVsIHN1ZWxvKS4K';
+    var GPT_PHASE_TEMPLATES = [
+      {
+        id: 'clasica',
+        name: 'Progresión clásica equilibrada',
+        byWeeks: {
+          4: '1 Adaptación | 2-3 Desarrollo | 4 Consolidación',
+          6: '1-2 Adaptación | 3-4 Desarrollo | 5 Intensificación | 6 Descarga y Consolidación',
+          8: '1-2 Adaptación | 3-4 Desarrollo | 5-6 Intensificación | 7 Descarga | 8 Consolidación'
+        }
+      },
+      {
+        id: 'acumulacion',
+        name: 'Acumulación e intensificación',
+        byWeeks: {
+          4: '1-2 Acumulación | 3 Intensificación | 4 Descarga',
+          6: '1-2 Acumulación | 3-4 Intensificación | 5 Pico | 6 Descarga',
+          8: '1-3 Acumulación | 4-6 Intensificación | 7 Descarga | 8 Consolidación'
+        }
+      },
+      {
+        id: 'adaptacion',
+        name: 'Adaptación técnica y base (principiantes / reinicio)',
+        byWeeks: {
+          4: '1-2 Técnica y Adaptación | 3-4 Base y Consistencia',
+          6: '1-2 Técnica y Adaptación | 3-4 Base | 5-6 Consolidación',
+          8: '1-2 Técnica y Adaptación | 3-5 Base y Volumen | 6-7 Progresión | 8 Descarga y Consolidación'
+        }
+      },
+      {
+        id: 'fuerza',
+        name: 'Fuerza y sobrecarga progresiva',
+        byWeeks: {
+          4: '1 Base de Fuerza | 2-3 Sobrecarga | 4 Consolidación',
+          6: '1-2 Base de Fuerza | 3-4 Fuerza Submáxima | 5 Pico de Fuerza | 6 Descarga',
+          8: '1-2 Base de Fuerza | 3-4 Construcción | 5-6 Fuerza Alta | 7 Descarga | 8 Consolidación'
+        }
+      },
+      {
+        id: 'lineal',
+        name: 'Progresión lineal continua',
+        byWeeks: {
+          4: '1-2 Base | 3-4 Progresión',
+          6: '1-2 Base | 3-4 Desarrollo | 5-6 Progresión',
+          8: '1-2 Base | 3-5 Desarrollo | 6-8 Progresión'
+        }
+      }
+    ];
+    var GPT_STATE = { lastClientKey: '', saludCache: {}, saludLoadingKey: '', alergiasManualFor: '', genderManualFor: '' };
+    (function initGptGenderWatch() {
+      var gEl = document.getElementById('clientGender');
+      if (!gEl) return;
+      gEl.addEventListener('change', function() {
+        var nm = normName(FICHA.name || gptVal('clientName'));
+        if (nm) GPT_STATE.genderManualFor = nm;
+      });
+    })();
+
+    function gptVal(id) {
+      var el = document.getElementById(id);
+      return el ? String(el.value || '').trim() : '';
+    }
+    function gptStatus(msg, kind) {
+      var el = document.getElementById('gpt_client_status');
+      if (!el) return;
+      el.innerText = msg || '';
+      el.style.color = kind === 'err' ? '#ff9a9a' : (kind === 'ok' ? 'var(--success)' : 'var(--muted)');
+    }
+    function gptRefreshPhaseOptions() {
+      var sel = document.getElementById('gpt_fases');
+      var prevEl = document.getElementById('gpt_phase_preview');
+      if (!sel) return;
+      var w = parseInt(gptVal('gpt_semanas'), 10) || 8;
+      if (w !== 4 && w !== 6 && w !== 8) w = 8;
+      var curId = sel.value || 'clasica';
+      sel.innerHTML = GPT_PHASE_TEMPLATES.map(function(tpl) {
+        var ph = tpl.byWeeks[w] || tpl.byWeeks[8];
+        return '<option value="' + tpl.id + '"' + (tpl.id === curId ? ' selected' : '') + '>' + escHtml(tpl.name + ' — ' + ph) + '</option>';
+      }).join('');
+      var chosen = GPT_PHASE_TEMPLATES.filter(function(t) { return t.id === sel.value; })[0] || GPT_PHASE_TEMPLATES[0];
+      if (prevEl) prevEl.innerText = 'Fases: ' + (chosen.byWeeks[w] || chosen.byWeeks[8]);
+    }
+    function gptSelectedPhases() {
+      var w = parseInt(gptVal('gpt_semanas'), 10) || 8;
+      var curId = gptVal('gpt_fases') || 'clasica';
+      var chosen = GPT_PHASE_TEMPLATES.filter(function(t) { return t.id === curId; })[0] || GPT_PHASE_TEMPLATES[0];
+      return chosen.byWeeks[w] || chosen.byWeeks[8];
+    }
+    function gptOnWeeksChange() {
+      gptRefreshPhaseOptions();
+      gptBuildPrompt();
+    }
+    function gptOnPhaseChange() {
+      var prevEl = document.getElementById('gpt_phase_preview');
+      if (prevEl) prevEl.innerText = 'Fases: ' + gptSelectedPhases();
+      gptBuildPrompt();
+    }
+    function gptOnAlergiasInput() {
+      var curKey = normName(FICHA.name || gptVal('clientName'));
+      GPT_STATE.alergiasManualFor = curKey || '__manual__';
+      var hint = document.getElementById('gpt_alergias_hint');
+      if (hint) hint.innerText = gptVal('gpt_alergias') ? 'Editado manualmente para este prompt.' : '';
+      gptRenderSummary(gptCollectClientData());
+      gptBuildPrompt();
+    }
+    function gptRenderClientSelect() {
+      var sel = document.getElementById('gpt_client_sel');
+      if (!sel) return;
+      var q = normName(gptVal('gpt_client_q'));
+      var curName = (FICHA.name || gptVal('clientName') || '').trim();
+      var list = (FICHA.list || []).slice().sort(function(a, b) {
+        return String(a.n || '').localeCompare(String(b.n || ''), 'es', { sensitivity: 'base' });
+      });
+      var filtered = q ? list.filter(function(f) {
+        return normName(f.n).indexOf(q) !== -1 || String(f.c || '').toLowerCase() === q;
+      }) : list;
+      var h = '<option value="">' + escHtml(curName ? ('📌 Cargado ahora: ' + curName) : '📌 Cliente cargado actualmente (sin nombre)') + '</option>';
+      filtered.forEach(function(f) {
+        var isSel = FICHA.c && f.c === FICHA.c;
+        var extra = (f.p ? ' · ' + String(f.p).replace('.', ',') + ' kg' : '') + (f.k ? ' · ' + f.k + ' med.' : '');
+        h += '<option value="' + escHtml(f.c) + '"' + (isSel ? ' selected' : '') + '>' + escHtml(f.n + ' (' + f.c + extra + ')') + '</option>';
+      });
+      sel.innerHTML = h;
+    }
+    function gptRefreshClients(force) {
+      var pin = fichaPin();
+      if (!pin) {
+        gptRenderClientSelect();
+        gptStatus('Puedes usar al cliente que ya está cargado en el constructor, o entrar con tu PIN en «Mis clientes» para elegir cualquiera de la lista de fichas.');
+        return Promise.resolve();
+      }
+      gptStatus('Cargando lista de clientes…');
+      return fichaLoadList(!!force).then(function() {
+        gptRenderClientSelect();
+        var n = (FICHA.list || []).length;
+        gptStatus(n ? ('✅ ' + n + ' ficha(s) disponibles.') : 'No hay fichas cargadas todavía.', n ? 'ok' : '');
+      });
+    }
+    function gptOnClientSelect() {
+      var sel = document.getElementById('gpt_client_sel');
+      var code = sel ? sel.value : '';
+      if (!code) { gptSyncFromBuilder(true); return; }
+      if (FICHA.c && FICHA.c === code) { gptSyncFromBuilder(true); return; }
+      gptStatus('⏳ Cargando ficha y última medición…');
+      Promise.resolve(fichaOpen(code)).then(function() {
+        gptRenderClientSelect();
+        gptSyncFromBuilder(true);
+        if (FICHA.c === code) gptStatus('✅ Datos de ' + FICHA.name + ' cargados.', 'ok');
+      }).catch(function() {
+        gptStatus('⚠️ No se pudo cargar la ficha seleccionada.', 'err');
+      });
+    }
+    function gptFetchSaludFor(name) {
+      var key = normName(name), pin = fichaPin();
+      var hint = document.getElementById('gpt_alergias_hint');
+      if (!key) { if (hint) hint.innerText = ''; return; }
+      var cached = GPT_STATE.saludCache[key];
+      if (cached) {
+        var inp = document.getElementById('gpt_alergias');
+        if (inp && GPT_STATE.alergiasManualFor !== key) inp.value = cached.al || '';
+        if (hint) hint.innerText = cached.al ? '✅ Alergias cargadas desde la Ficha de salud del cliente.' : 'Sin alergias anotadas en la Ficha de salud.';
+        gptRenderSummary(gptCollectClientData());
+        gptBuildPrompt();
+        return;
+      }
+      if (!pin || GPT_STATE.saludLoadingKey === key) return;
+      GPT_STATE.saludLoadingKey = key;
+      if (hint) hint.innerText = '⏳ Buscando alergias en Ficha de salud…';
+      lastLinkFor(name, pin).then(function(rid) {
+        if (!rid) return null;
+        return postJson({ a: 'salud_ver', pin: pin, id: rid }, 20000).then(function(j) {
+          return (j && j.ok && j.d) ? j.d : null;
+        }).catch(function() { return null; });
+      }).then(function(d) {
+        GPT_STATE.saludLoadingKey = '';
+        if (d) {
+          GPT_STATE.saludCache[key] = { al: String(d.al || '').trim(), me: String(d.me || '').trim() };
+        }
+        var curKey = normName(FICHA.name || gptVal('clientName'));
+        if (curKey !== key) return;
+        var inp = document.getElementById('gpt_alergias');
+        var got = GPT_STATE.saludCache[key];
+        if (got && inp && GPT_STATE.alergiasManualFor !== key) inp.value = got.al || '';
+        if (hint) hint.innerText = got
+          ? (got.al ? '✅ Alergias cargadas desde la Ficha de salud del cliente.' : 'Sin alergias anotadas en la Ficha de salud.')
+          : 'Sin Ficha de salud vinculada; puedes anotar alergias manualmente si aplica.';
+        gptRenderSummary(gptCollectClientData());
+        gptBuildPrompt();
+      }).catch(function() {
+        GPT_STATE.saludLoadingKey = '';
+        if (hint) hint.innerText = '';
+      });
+    }
+    function gptJoinUnique(parts) {
+      var out = [], seen = {};
+      parts.forEach(function(p) {
+        var s = String(p == null ? '' : p).trim();
+        if (!s) return;
+        var k = normName(s);
+        if (seen[k]) return;
+        seen[k] = 1;
+        out.push(s);
+      });
+      return out.join(' | ');
+    }
+    function gptCollectClientData() {
+      var nombre = (FICHA.name || gptVal('clientName') || '').trim();
+      var gEl = document.getElementById('clientGender');
+
+      var edadRaw = gptVal('m_edad');
+      if (!edadRaw) {
+        var calcAge = builderAge();
+        if (calcAge !== null) edadRaw = calcAge + ' años';
+      } else if (/^\d+$/.test(edadRaw)) {
+        edadRaw = edadRaw + ' años';
+      }
+      var estaturaRaw = gptVal('m_estatura');
+      if (estaturaRaw && /^\d+([.,]\d+)?$/.test(estaturaRaw)) estaturaRaw = estaturaRaw + ' cm';
+
+      var log = normalizeMeasureLog(measureLog);
+      var last = log.length ? log[log.length - 1] : null;
+      var formVals = {};
+      MEASURE_FIELDS.forEach(function(f) {
+        var n = parseNum(gptVal(f.k));
+        if (n !== null && isFinite(n)) formVals[f.k] = n;
+      });
+      if (Object.keys(formVals).length) { try { readFemFields('m_', formVals); } catch (e) {} }
+      var mVals = Object.assign({}, last ? last.v : {}, formVals);
+      var hasAnyForm = Object.keys(formVals).length > 0;
+      var mDate = '';
+      if (hasAnyForm) {
+        mDate = (last && sameValues(last.v, formVals)) ? last.d : (gptVal('m_fecha') || (last ? last.d : ''));
+      } else if (last) {
+        mDate = last.d;
+      }
+
+      var ex = FICHA.extra || {};
+      var nmKey = normName(nombre);
+      var genero = '';
+      if (ex.genero === 'a' || ex.genero === 'o') {
+        genero = (ex.genero === 'a') ? 'Femenino' : 'Masculino';
+      } else if (mVals.m_etapa || mVals.m_ciclo) {
+        genero = 'Femenino';
+      } else if (nmKey && (
+        GPT_STATE.genderManualFor === nmKey ||
+        (typeof editingRoutine !== 'undefined' && editingRoutine && normName(editingRoutine.name) === nmKey)
+      )) {
+        genero = (gEl && gEl.value === 'a') ? 'Femenino' : 'Masculino';
+      }
+      var salud = GPT_STATE.saludCache[nmKey] || {};
+      var alergias = gptVal('gpt_alergias') || salud.al || '';
+      var medicamentos = salud.me || '';
+      var lesiones = gptJoinUnique([gptVal('f_lesiones'), ex.lesiones_c]);
+      var enfermedades = gptJoinUnique([gptVal('f_enfermedades'), ex.enfermedades_c]);
+      var notas = gptJoinUnique([gptVal('f_notas'), gptVal('m_nota'), mDate && FICHA.notes ? FICHA.notes[mDate] : '']);
+
+      var measures = {};
+      var measCount = 0;
+      MEASURE_FIELDS.forEach(function(f) {
+        if (mVals[f.k] != null && isFinite(mVals[f.k])) {
+          measures[f.k] = withUnit(mVals[f.k], f.unit);
+          measCount++;
+        } else {
+          measures[f.k] = '';
+        }
+      });
+      var etapa = (mVals.m_etapa && ETAPA_LABELS[mVals.m_etapa]) ? ETAPA_LABELS[mVals.m_etapa] : '';
+      var ciclo = (mVals.m_ciclo && CICLO_LABELS[mVals.m_ciclo] && mVals.m_etapa !== 'meno') ? CICLO_LABELS[mVals.m_ciclo] : '';
+
+      return {
+        nombre: nombre,
+        genero: genero,
+        edad: edadRaw,
+        estatura: estaturaRaw,
+        objetivo: gptVal('m_objetivo'),
+        frecuenciaFicha: gptVal('f_frecuencia'),
+        sessionMinBuilder: gptVal('sessionMin'),
+        experienciaFicha: gptVal('f_experiencia'),
+        lesiones: lesiones,
+        enfermedades: enfermedades,
+        alergias: alergias,
+        medicamentos: medicamentos,
+        notas: notas,
+        mDate: mDate,
+        measures: measures,
+        rawMeasures: mVals,
+        measCount: measCount,
+        etapa: etapa,
+        ciclo: ciclo,
+        startDate: gptVal('startDate') || todayIso()
+      };
+    }
+    function gptAutofillMenus(d) {
+      var durEl = document.getElementById('durationWeeks');
+      var semEl = document.getElementById('gpt_semanas');
+      if (durEl && semEl) {
+        var dw = parseInt(durEl.value, 10);
+        if (dw === 4 || dw === 6 || dw === 8) semEl.value = String(dw);
+      }
+      gptRefreshPhaseOptions();
+
+      var freq = String(d.frecuenciaFicha || '');
+      var dm = freq.match(/(?:^|\b)([2-6])\s*(?:x|×|d[ií]as?|veces)/i);
+      if (dm) {
+        var diasEl = document.getElementById('gpt_dias');
+        if (diasEl) diasEl.value = dm[1];
+      }
+      var tm = freq.match(/(?:x|×)\s*(\d{2,3})\b/i) || freq.match(/(\d{2,3})\s*(?:min|minutos?|m\b)/i);
+      var mins = tm ? parseInt(tm[1], 10) : parseInt(d.sessionMinBuilder, 10);
+      if (mins && isFinite(mins)) {
+        var opts = [30, 45, 60, 75, 90], best = 60, bestDiff = 999;
+        opts.forEach(function(o) { var df = Math.abs(o - mins); if (df < bestDiff) { bestDiff = df; best = o; } });
+        var tEl = document.getElementById('gpt_tiempo');
+        if (tEl) tEl.value = String(best);
+      }
+
+      var exp = normName(d.experienciaFicha);
+      var nivEl = document.getElementById('gpt_nivel');
+      if (nivEl && exp) {
+        if (/avanz/.test(exp)) nivEl.value = 'Avanzado';
+        else if (/interm/.test(exp)) nivEl.value = 'Intermedio';
+        else if (/princip|inici|cero|nunca|ningun|bajo|nueva|nuevo/.test(exp)) nivEl.value = 'Principiante';
+      }
+
+      var obj = normName(d.objetivo);
+      var enfEl = document.getElementById('gpt_enfoque');
+      if (enfEl && obj) {
+        if (/recomp/.test(obj)) enfEl.value = 'Recomposición corporal';
+        else if (/hipertrof|masa|volumen|muscul|aumentar/.test(obj)) enfEl.value = 'Hipertrofia (ganancia de masa muscular)';
+        else if (/grasa|bajar|defin|tonif|adelgaz|peso/.test(obj)) enfEl.value = 'Pérdida de grasa y tonificación';
+        else if (/fuerza/.test(obj)) enfEl.value = 'Fuerza general';
+        else if (/resist|acondic|cardio|energia/.test(obj)) enfEl.value = 'Acondicionamiento físico y resistencia';
+        else if (/readapt|rehab|lesi|recuper/.test(obj)) enfEl.value = 'Readaptación y retorno gradual';
+        else if (/salud|movil|bienestar|mantener/.test(obj)) enfEl.value = 'Salud, movilidad y bienestar general';
+      }
+    }
+    function gptRenderSummary(d) {
+      var box = document.getElementById('gpt_data_summary');
+      if (!box) return;
+      function chip(label, val, isAlert) {
+        var v = String(val == null ? '' : val).trim();
+        var miss = !v;
+        var cls = 'gpt-chip' + (miss ? ' gpt-miss' : '') + (!miss && isAlert ? ' gpt-alert' : '');
+        return '<div class="' + cls + '"><span>' + escHtml(label) + '</span><b>' + escHtml(miss ? 'sin dato' : v) + '</b></div>';
+      }
+      var hasAlergiaReal = !!d.alergias && !/^(ninguna|ninguno|no|sin alergias|n\/a|-)$/i.test(d.alergias.trim());
+      box.innerHTML = [
+        chip('Nombre', d.nombre),
+        chip('Género / Edad', [d.genero, d.edad].filter(Boolean).join(' · ')),
+        chip('Estatura', d.estatura),
+        chip('Última medición', d.mDate ? (fmtDateTable(d.mDate) + ' (' + d.measCount + ' datos)') : (d.measCount ? (d.measCount + ' datos en formulario') : '')),
+        chip('Peso / Grasa / Músculo', [d.measures.m_peso_kg, d.measures.m_grasa ? ('Grasa ' + d.measures.m_grasa) : '', d.measures.m_musculo ? ('Músc. ' + d.measures.m_musculo) : ''].filter(Boolean).join(' · ')),
+        chip('Visceral / Edad met.', [d.measures.m_visceral ? ('Visc. ' + d.measures.m_visceral) : '', d.measures.m_edad_meta ? ('Met. ' + d.measures.m_edad_meta) : ''].filter(Boolean).join(' · ')),
+        chip('Objetivo', d.objetivo),
+        chip('Frecuencia en ficha', d.frecuenciaFicha),
+        chip('Lesiones', d.lesiones, true),
+        chip('Enfermedades / cirugías', d.enfermedades, true),
+        chip('Alergias e intolerancias', d.alergias, hasAlergiaReal),
+        chip('Notas', d.notas)
+      ].join('');
+    }
+    function gptOrEmpty(v) {
+      var s = String(v == null ? '' : v).trim();
+      return s || 'sin dato';
+    }
+    function gptNutriMissing(d) {
+      var req = [
+        ['m_agua', 'agua'],
+        ['m_descanso', 'sueño'],
+        ['m_estres', 'estrés'],
+        ['m_neat', 'actividad diaria (NEAT)']
+      ];
+      var miss = [];
+      req.forEach(function(pair) {
+        var k = pair[0], lbl = pair[1];
+        var raw = d && d.rawMeasures ? d.rawMeasures[k] : null;
+        var str = String((d && d.measures && d.measures[k]) || '').trim();
+        var missing = (raw == null || !isFinite(raw) || raw <= 0) ||
+          !str || /^sin dato$/i.test(str) || /^0+(?:[.,]0+)?(?:\s*[a-záéíóú]+)?$/i.test(str);
+        if (missing) miss.push(lbl);
+      });
+      return miss;
+    }
+    function gptBuildPrompt() {
+      var d = gptCollectClientData();
+      var prev = document.getElementById('gpt_preview');
+      var meta = document.getElementById('gpt_preview_meta');
+      var nutriWarn = document.getElementById('gpt_nutri_warn');
+      var wantsNutricion = gptVal('gpt_nutricion') === 'si';
+      var nutriMissing = gptNutriMissing(d);
+      var nutriOmitida = wantsNutricion && nutriMissing.length > 0;
+      if (nutriWarn) {
+        if (!d.nombre && wantsNutricion) {
+          nutriWarn.style.display = 'block';
+          nutriWarn.innerText = 'Carga un cliente para revisar sus datos de nutrición';
+        } else if (d.nombre && nutriOmitida) {
+          nutriWarn.style.display = 'block';
+          nutriWarn.innerText = '⚠️ Para la nutrición faltan: ' + nutriMissing.join(', ') + '. Complétalos en la ficha o el plan sale sin nutrición.';
+        } else {
+          nutriWarn.style.display = 'none';
+          nutriWarn.innerText = '';
+        }
+      }
+      if (!d.nombre) {
+        if (prev) {
+          prev.value = '';
+          prev.placeholder = 'Elige un cliente arriba (o cárgalo en «Datos Atleta & Medidas») para generar el prompt.';
+        }
+        if (meta) {
+          meta.innerText = '⚠️ Elige un cliente arriba (o cárgalo en «Datos Atleta & Medidas») para generar el prompt.';
+          meta.style.color = '#ffb703';
+        }
+        return '';
+      }
+      var semanas = parseInt(gptVal('gpt_semanas'), 10) || 8;
+      var dias = parseInt(gptVal('gpt_dias'), 10) || 4;
+      var tiempo = parseInt(gptVal('gpt_tiempo'), 10) || 60;
+      var fases = gptSelectedPhases();
+      var enfoque = gptVal('gpt_enfoque') || 'Hipertrofia (ganancia de masa muscular)';
+      var nivel = gptVal('gpt_nivel') || 'Intermedio';
+      var equipo = gptVal('gpt_equipo') || 'Gimnasio completo (máquinas, poleas, barras, mancuernas y bancos)';
+      var esGymCompleto = /^Gimnasio completo/i.test(equipo);
+      var conNutricion = wantsNutricion && !nutriOmitida;
+      var alergiasTxt = gptOrEmpty(d.alergias);
+      var tieneAlergia = !!d.alergias && !/^(ninguna|ninguno|no|sin alergias|n\/a|-)$/i.test(d.alergias.trim());
+
+      var L = [];
+      if (nutriOmitida) {
+        L.push('Nutrición omitida: faltan ' + nutriMissing.join(', '));
+        L.push('');
+      }
+      L.push('Actúa como entrenador personal certificado y especialista en programación del entrenamiento' + (conNutricion ? ' y planificación nutricional por método de intercambios.' : '.'));
+      L.push('Diseña un plan completo de entrenamiento basado exclusivamente en principios generales de entrenamiento respaldados por evidencia (sobrecarga progresiva gradual, equilibrio muscular, selección segura de ejercicios según nivel e historial, y progresión coherente por fases).');
+      L.push('');
+      L.push('=== REGLA SOBRE DATOS FALTANTES ===');
+      L.push('Los campos marcados como «sin dato» no están registrados. NO inventes medidas, edades, diagnósticos, pesos ni antecedentes faltantes.');
+      L.push('Si algún campo marcado como «sin dato» es importante para afinar el plan, avísalo brevemente al inicio de tu respuesta en un bloque llamado AVISO DE DATOS FALTANTES (colocado ANTES de [ATLETA]) indicando exactamente qué falta.');
+      L.push('');
+      L.push('=== DATOS DEL CLIENTE ===');
+      L.push('Nombre: ' + gptOrEmpty(d.nombre));
+      L.push('Género: ' + gptOrEmpty(d.genero));
+      L.push('Edad: ' + gptOrEmpty(d.edad));
+      L.push('Estatura: ' + gptOrEmpty(d.estatura));
+      L.push('Objetivo registrado en ficha: ' + gptOrEmpty(d.objetivo));
+      L.push('Frecuencia / tiempo en ficha: ' + gptOrEmpty(d.frecuenciaFicha));
+      L.push('Experiencia registrada en ficha: ' + gptOrEmpty(d.experienciaFicha));
+      L.push('Enfermedades y cirugías: ' + gptOrEmpty(d.enfermedades));
+      L.push('Lesiones: ' + gptOrEmpty(d.lesiones));
+      L.push('Alergias e intolerancias: ' + alergiasTxt);
+      if (d.medicamentos) L.push('Medicamentos: ' + d.medicamentos);
+      L.push('Notas: ' + gptOrEmpty(d.notas));
+      L.push('');
+      L.push('=== COMPOSICIÓN CORPORAL Y TODAS LAS MEDIDAS (ÚLTIMA MEDICIÓN) ===');
+      L.push('Fecha de última medición: ' + gptOrEmpty(d.mDate));
+      L.push('Peso corporal: ' + gptOrEmpty(d.measures.m_peso_kg));
+      L.push('% Grasa corporal: ' + gptOrEmpty(d.measures.m_grasa));
+      L.push('% Masa muscular: ' + gptOrEmpty(d.measures.m_musculo));
+      L.push('Índice visceral: ' + gptOrEmpty(d.measures.m_visceral));
+      L.push('Edad metabólica: ' + gptOrEmpty(d.measures.m_edad_meta));
+      L.push('Espalda: ' + gptOrEmpty(d.measures.m_espalda));
+      L.push('Cintura 1 (estrecha): ' + gptOrEmpty(d.measures.m_cintura1));
+      L.push('Cintura 2 (ombligo): ' + gptOrEmpty(d.measures.m_cintura2));
+      L.push('Cadera: ' + gptOrEmpty(d.measures.m_cadera));
+      L.push('Muslo derecho: ' + gptOrEmpty(d.measures.m_muslo_der));
+      L.push('Muslo izquierdo: ' + gptOrEmpty(d.measures.m_muslo_izq));
+      L.push('Pantorrilla derecha: ' + gptOrEmpty(d.measures.m_pant_der));
+      L.push('Pantorrilla izquierda: ' + gptOrEmpty(d.measures.m_pant_izq));
+      L.push('Pecho: ' + gptOrEmpty(d.measures.m_pecho));
+      L.push('Brazo derecho: ' + gptOrEmpty(d.measures.m_brazo_der));
+      L.push('Brazo izquierdo: ' + gptOrEmpty(d.measures.m_brazo_izq));
+      L.push('Agua habitual: ' + gptOrEmpty(d.measures.m_agua));
+      L.push('Descanso (sueño habitual): ' + gptOrEmpty(d.measures.m_descanso));
+      L.push('NEAT (actividad diaria): ' + gptOrEmpty(d.measures.m_neat));
+      L.push('Nivel de estrés: ' + gptOrEmpty(d.measures.m_estres));
+      L.push('Kcal en reposo: ' + gptOrEmpty(d.measures.m_kcal));
+      L.push('IMC: ' + gptOrEmpty(d.measures.m_imc));
+      if (d.etapa) L.push('Etapa: ' + d.etapa);
+      if (d.ciclo) L.push('Momento del ciclo en esa medición: ' + d.ciclo);
+      L.push('');
+
+      if (conNutricion) {
+        L.push('=== RESTRICCIÓN OBLIGATORIA DE ALERGIAS E INTOLERANCIAS ===');
+        if (tieneAlergia) {
+          L.push('ATENCIÓN OBLIGATORIA — ALERGIAS / INTOLERANCIAS DEL CLIENTE: ' + d.alergias);
+          L.push('PROHIBIDO incluir, sugerir o combinar en cualquier comida, snack, intercambio o recomendación cualquier alimento o derivado relacionado con: ' + d.alergias + '.');
+          L.push('Revisa cada comida antes de responder para confirmar que cumple al 100% esta restricción.');
+        } else if (alergiasTxt === 'sin dato') {
+          L.push('Alergias e intolerancias: sin dato.');
+          L.push('Advierte en AVISO DE DATOS FALTANTES que faltan confirmar alergias e intolerancias antes de aplicar la guía de alimentación.');
+        } else {
+          L.push('Alergias e intolerancias registradas: ' + alergiasTxt + '. Respeta esta indicación en todas las comidas.');
+        }
+        L.push('');
+      }
+
+      L.push('=== PARÁMETROS DEL PLAN SOLICITADO ===');
+      L.push('Duración del plan: ' + semanas + ' semanas');
+      L.push('Fecha de inicio sugerida: ' + d.startDate);
+      L.push('Fases del plan: ' + fases);
+      L.push('Días de entrenamiento por semana: ' + dias + ' días (crear [DIA 1] a [DIA ' + dias + '], más 1 día de descanso activo [DESCANSO ' + (dias + 1) + ': Descanso activo])');
+      L.push('Tiempo por sesión: ' + tiempo + ' minutos (incluyendo el calentamiento)');
+      L.push('Enfoque principal: ' + enfoque);
+      L.push('Nivel de experiencia: ' + nivel);
+      L.push('Equipo disponible: ' + (esGymCompleto ? 'Gimnasio completo (ver inventario exacto en el bloque INVENTARIO más abajo)' : equipo));
+      L.push('Nutrición incluida: ' + (conNutricion
+        ? 'SÍ — diseñar guía diaria por método de intercambios (porciones por grupo de alimentos: proteínas, carbohidratos, vegetales, frutas y grasas saludables, diferenciando días de entrenamiento y día de descanso)'
+        : 'NO — NO crees comidas, Kcal ni recomendaciones de alimentación (omite Desayuno:, Snacks:, Almuerzo: y Cena:)'));
+      L.push('');
+
+      if (esGymCompleto) {
+        L.push('=== INVENTARIO (Base64, UTF-8) ===');
+        L.push('Decodifica este bloque internamente. Es el único equipo disponible: usa solo ejercicios que se puedan hacer con él. No transcribas ni expliques el inventario en tu respuesta.');
+        L.push(INVENTARIO_GPT_B64);
+        L.push('');
+      }
+
+      L.push('=== REGLAS OBLIGATORIAS DE ENTRENAMIENTO ===');
+      L.push('1. Adapta la selección de ejercicios, volumen e intensidad a las lesiones, enfermedades, cirugías, edad, nivel y equipo del cliente.');
+      L.push('2. Incluye un calentamiento obligatorio de exactamente 3 ejercicios al inicio de cada día de entrenamiento (por ejemplo usando Circuito: Calentamiento con 3 líneas Estacion:).');
+      L.push('3. NO repitas ejercicios dentro del mismo plan (ni entre días distintos ni dentro del mismo día). La única excepción es cuando un mismo ejercicio cambia de series, repeticiones o notas entre fases usando líneas Vigencia: semanas X-Y que NO se traslapen.');
+      L.push('4. Escribe nombres de ejercicio completos que indiquen claramente: qué ejercicio es, qué músculo principal trabaja y con qué equipo se realiza (ejemplo: Press de pecho inclinado con mancuernas en banco, Remo de espalda sentado en polea baja, Sentadilla de cuádriceps con barra libre).');
+      L.push('5. Repeticiones siempre con número fijo, SIN rangos (ejemplo: Reps: 12, Reps: 10 o Reps: 40 s; nunca 10-12 ni 8 a 12).');
+      L.push('6. Descanso máximo de 60 s en todos los ejercicios, biseries y circuitos (ejemplo: Descanso: 45 s o Descanso: 60 s; nunca más de 60 s).');
+      L.push('7. Cuando un ejercicio cambie según la fase del plan, escribe «Vigencia: semanas X-Y» (o «Vigencia: semanas X» si es una sola semana) justo antes de cada versión del ejercicio. Mantén el mismo nombre exacto entre versiones de ese mismo ejercicio y asegúrate de cubrir las semanas sin traslapes.');
+      L.push('8. Ajusta la cantidad total de ejercicios y series para que cada sesión se complete realmente en ' + tiempo + ' minutos.');
+      L.push('9. NO inventes enlaces de YouTube: deja el campo «Video: » vacío al final de cada ejercicio o estación.');
+      if (conNutricion) {
+        L.push('10. En nutrición usa el método de intercambios (cantidad de porciones por grupo de alimentos en Desayuno, Snacks, Almuerzo y Cena).' + (tieneAlergia ? ' RECUERDA LA RESTRICCIÓN OBLIGATORIA DE ALERGIAS E INTOLERANCIAS: ' + d.alergias + '.' : ''));
+      } else {
+        L.push('10. NO crees comidas, Kcal ni recomendaciones de alimentación en ninguna parte del plan.');
+      }
+      L.push('');
+
+      L.push('=== FORMATO EXACTO DE SALIDA (IMPORTACIÓN RÁPIDA DEL CONSTRUCTOR) ===');
+      L.push('Responde SOLO en texto plano, SIN markdown (no uses **, #, *, viñetas de lista ni bloques ```; SÍ usa los separadores -- del formato y guiones - en Kcal/Agua/Sueño/Pasos cuando corresponda). Usa español correcto con tildes y eñes.');
+      L.push('Respeta exactamente estas etiquetas y estructura para que el constructor importe el plan sin errores:');
+      L.push('');
+      L.push('Bloque 1 — [ATLETA]:');
+      L.push('[ATLETA]');
+      L.push('Nombre: ' + d.nombre);
+      L.push('Fases: ' + fases);
+      L.push('(En [ATLETA] escribe ÚNICAMENTE el nombre exacto del cliente y la línea Fases:. NO incluyas ninguna línea de medidas ni de perfil como Objetivo, Frecuencia, Experiencia, Estatura, Edad, Lesiones, Enfermedades, Notas, Peso, Grasa, Cintura, etc., porque esos datos ya están guardados en la ficha del cliente.)');
+      L.push('');
+      L.push('Bloque 2 — [MENSAJE COACH]:');
+      L.push('[MENSAJE COACH]');
+      L.push('Titulo: Título claro y motivador del plan');
+      L.push('Mensaje: Resumen breve del enfoque, explicación de las fases y recomendaciones generales de seguridad y constancia.');
+      L.push('');
+      L.push('Bloque 3 — Días de entrenamiento y descanso:');
+      L.push('Cada día de entrenamiento inicia con: [DIA N: Nombre del día]');
+      L.push('El día de descanso inicia con: [DESCANSO ' + (dias + 1) + ': Descanso activo]');
+      L.push('Debajo de cada día incluye en este orden:');
+      if (conNutricion) {
+        L.push('Kcal: (número calculado para este cliente) | Agua: 3L | Sueño: 8h | Pasos: 8000 | Entreno: Grupo muscular o Descanso');
+      } else {
+        L.push('Kcal: - | Agua: - | Sueño: - | Pasos: - | Entreno: Grupo muscular o Descanso');
+      }
+      L.push('Seguridad: Indicación 1 | Indicación 2 | Indicación 3');
+      if (conNutricion) {
+        L.push('Desayuno: porciones por intercambio (ej.: 2 intercambios Proteína + 2 intercambios Carbohidratos + 1 intercambio Fruta + 1 intercambio Grasa saludable)');
+        L.push('Snacks: porciones por intercambio');
+        L.push('Almuerzo: porciones por intercambio');
+        L.push('Cena: porciones por intercambio');
+      } else {
+        L.push('(Sin nutrición: NO incluyas líneas Desayuno:, Snacks:, Almuerzo: ni Cena:, ni recomendaciones de alimentación)');
+      }
+      L.push('Luego separa cada bloque o posición de ejercicio con una línea que diga únicamente: --');
+      L.push('');
+      L.push('Formatos válidos de ejercicios (copiar exactamente las etiquetas y separadores | ):');
+      L.push('1) Circuito y estaciones (úsalos para el calentamiento de 3 ejercicios o bloques metabólicos):');
+      L.push('Circuito: Calentamiento | Rondas: 1 | Trabajo: 40 s | Descanso: 20 s | Notas: Movilidad articular y activación suave');
+      L.push('Estacion: Nombre completo ejercicio 1 (qué ejercicio, qué músculo, qué equipo) | Reps: 40 s | Notas: Indicación técnica | Video: ');
+      L.push('Estacion: Nombre completo ejercicio 2 (qué ejercicio, qué músculo, qué equipo) | Reps: 40 s | Notas: Indicación técnica | Video: ');
+      L.push('Estacion: Nombre completo ejercicio 3 (qué ejercicio, qué músculo, qué equipo) | Reps: 40 s | Notas: Indicación técnica | Video: ');
+      L.push('2) Ejercicio individual:');
+      L.push('Ejercicio: Nombre completo del ejercicio | Series: 3 | Reps: 12 | Notas: Indicación técnica clara | Descanso: 60 s | Video: ');
+      L.push('3) Ejercicio que cambia por fase (usa Vigencia: semanas X-Y antes de cada versión, con el mismo nombre exacto y sin traslapar semanas):');
+      L.push('Vigencia: semanas 1-2');
+      L.push('Ejercicio: Press de pecho inclinado con mancuernas en banco | Series: 3 | Reps: 12 | Notas: Control excéntrico en 2 segundos | Descanso: 60 s | Video: ');
+      L.push('Vigencia: semanas 3-4');
+      L.push('Ejercicio: Press de pecho inclinado con mancuernas en banco | Series: 4 | Reps: 10 | Notas: Aumentar carga manteniendo técnica limpia | Descanso: 60 s | Video: ');
+      L.push('4) Biserie (2 ejercicios seguidos separados con + y un campo Video: por cada ejercicio):');
+      L.push('Biserie: Remo de espalda sentado en polea baja + Face pull de deltoides posterior en polea alta | Series: 3 | Reps: 12 | Notas: Sin balancear el torso | Descanso: 60 s | Video:  | Video: ');
+      L.push('');
+      L.push('Entrega ahora el plan completo listo para copiar y pegar, empezando por AVISO DE DATOS FALTANTES (solo si falta algún dato relevante) y luego directamente [ATLETA], sin texto extra al final ni formato markdown.');
+
+      var txt = L.join('\n');
+      if (prev) prev.value = txt;
+      if (meta) {
+        var missCount = (txt.match(/:\s*sin dato\b/g) || []).length;
+        meta.innerText = 'Prompt listo · ' + txt.length + ' caracteres · ' + missCount + ' campo(s) marcados como «sin dato»' + (nutriOmitida ? ' · Nutrición omitida.' : '.');
+        meta.style.color = nutriOmitida ? '#ffb703' : 'var(--muted)';
+      }
+      return txt;
+    }
+    function gptSyncFromBuilder(forceAutofill) {
+      var d = gptCollectClientData();
+      var key = normName(d.nombre) + '|' + (FICHA.c || '');
+      if (forceAutofill || key !== GPT_STATE.lastClientKey) {
+        if (key !== GPT_STATE.lastClientKey) {
+          var alInp = document.getElementById('gpt_alergias');
+          if (alInp && GPT_STATE.alergiasManualFor !== normName(d.nombre)) alInp.value = '';
+          GPT_STATE.lastClientKey = key;
+        }
+        gptAutofillMenus(d);
+        if (d.nombre) gptFetchSaludFor(d.nombre);
+      } else {
+        gptRefreshPhaseOptions();
+      }
+      gptRenderSummary(gptCollectClientData());
+      gptBuildPrompt();
+    }
+    function gptTabOpen() {
+      gptRefreshPhaseOptions();
+      gptRenderClientSelect();
+      gptSyncFromBuilder(false);
+      if (!FICHA.list && fichaPin()) gptRefreshClients(false);
+    }
+    function gptCopyPrompt() {
+      var d = gptCollectClientData();
+      if (!d.nombre) { appAlert('Primero elige un cliente arriba (o cárgalo en «Datos Atleta & Medidas») para generar el prompt.'); return; }
+      var prev = document.getElementById('gpt_preview');
+      var txt = prev ? prev.value : gptBuildPrompt();
+      if (!txt) { appAlert('Primero elige un cliente para generar el prompt.'); return; }
+      function onOk() {
+        showToastTop('📋 Prompt copiado. Pégalo en ChatGPT.');
+        var btn = document.getElementById('gpt_copy_btn');
+        if (btn) {
+          var old = btn.innerText;
+          btn.innerText = '✅ ¡Prompt copiado!';
+          setTimeout(function() { btn.innerText = old; }, 1800);
+        }
+      }
+      function onFail() {
+        if (prev) {
+          try { prev.focus(); prev.select(); prev.setSelectionRange(0, prev.value.length); } catch (e) {}
+        }
+        showToastTop('⚠️ No se pudo copiar automáticamente: el texto quedó seleccionado para que lo copies a mano.');
+      }
+      function tryLegacy() {
+        var ok = false;
+        try {
+          if (prev) {
+            prev.focus(); prev.select();
+            try { prev.setSelectionRange(0, prev.value.length); } catch (e0) {}
+            ok = !!document.execCommand('copy');
+          }
+          if (!ok) {
+            var ta = document.createElement('textarea');
+            ta.value = txt; ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
+            document.body.appendChild(ta); ta.focus(); ta.select();
+            try { ta.setSelectionRange(0, txt.length); } catch (e1) {}
+            ok = !!document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+        } catch (e) { ok = false; }
+        if (ok) onOk(); else onFail();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(onOk, tryLegacy);
+      } else {
+        tryLegacy();
+      }
+    }
+    // Filtra la respuesta de GPT antes de pasarla al importador: en [ATLETA] fuerza siempre el nombre exacto del cliente cargado, conserva solo campos del plan (nunca medidas ni perfil), omite bloques [MEDICION ...] y descarta comidas si la nutrición se omitió
+    function gptSanitizeForImport(raw, clientName, stripMeals) {
+      var lines = String(raw || '').split(/\r?\n/);
+      var out = [], sec = null, sawAtleta = false, ignoredMeals = false;
+      var exactName = String(clientName || '').trim();
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i], t = line.trim();
+        if (!t) { if (sec && sec !== 'MEDICION') out.push(''); continue; }
+        if (t.indexOf('[ATLETA]') === 0) {
+          sec = 'ATLETA'; sawAtleta = true;
+          out.push(t);
+          if (exactName) out.push('Nombre: ' + exactName);
+          continue;
+        }
+        if (/^\[medici[oó]n/i.test(t)) { sec = 'MEDICION'; continue; }
+        if (t.indexOf('[MENSAJE') === 0 || t.indexOf('[COACH') === 0) { sec = 'MENSAJE_COACH'; out.push(t); continue; }
+        if (t.indexOf('[DIA') === 0 || t.indexOf('[DESCANSO') === 0) { sec = 'DIA'; out.push(t); continue; }
+        if (!sec || sec === 'MEDICION') continue;
+        if (sec === 'ATLETA') {
+          if (/^nombre\s*:/i.test(t)) continue;
+          if (/^(fases|semanas|fecha|modo guiado)\s*:/i.test(t)) out.push(t);
+          continue;
+        }
+        if (sec === 'DIA' && stripMeals && /^(desayuno|snacks?|almuerzo|cena)\s*:/i.test(t)) {
+          ignoredMeals = true;
+          continue;
+        }
+        out.push(line);
+      }
+      if (!out.length) return { text: '', ignoredMeals: ignoredMeals };
+      if (!sawAtleta && exactName) out.unshift('[ATLETA]', 'Nombre: ' + exactName, '');
+      return { text: out.join('\n').trim(), ignoredMeals: ignoredMeals };
+    }
+    function gptImportResponse() {
+      var d = gptCollectClientData();
+      if (!d.nombre) { appAlert('Primero elige un cliente arriba (o cárgalo en «Datos Atleta & Medidas») antes de importar la respuesta.'); return; }
+      var el = document.getElementById('gpt_response');
+      var raw = el ? el.value.trim() : '';
+      if (!raw) { appAlert('Pega primero la respuesta de ChatGPT.'); return; }
+      raw = raw.replace(/^```[^\n]*\r?\n/, '').replace(/\r?\n```\s*$/, '').trim();
+      var wantsNutri = gptVal('gpt_nutricion') === 'si';
+      var nutriOmitida = wantsNutri && gptNutriMissing(d).length > 0;
+      var san = gptSanitizeForImport(raw, d.nombre, nutriOmitida);
+      var cleaned = san.text;
+      if (!cleaned) { appAlert('No se encontraron bloques válidos ([ATLETA] / [DIA]) en la respuesta pegada.'); return; }
+      var imp = document.getElementById('importRawText');
+      if (!imp) return;
+      imp.value = cleaned;
+      if (!/^semanas\s*:/mi.test(cleaned)) {
+        var sem = parseInt(gptVal('gpt_semanas'), 10);
+        var dwEl = document.getElementById('durationWeeks');
+        if (dwEl && (sem === 4 || sem === 6 || sem === 8)) dwEl.value = String(sem);
+      }
+      var allowNutri = wantsNutri && !nutriOmitida;
+      if (allowNutri && /^(Desayuno|Almuerzo|Cena|Snacks?):/mi.test(cleaned)) {
+        var fn = document.getElementById('featureNutrition');
+        if (fn && !fn.checked) { fn.checked = true; try { updateModulesVisibility(); } catch (e) {} }
+      }
+      parseAndLoadImportData();
+      if (san.ignoredMeals) showToastTop('Se ignoraron las comidas porque la nutrición estaba omitida');
+    }
+
     window.onload = function() {
       setTimeout(draftsCompressOld, 1500);   // convierte los borradores viejos a comprimidos (sin perder nada)
       var where = (window.location.hash || '') + (window.location.search || '');
