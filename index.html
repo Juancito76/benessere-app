@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-15-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-15-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -3279,7 +3279,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       for (var i = 0; i < b.items.length; i++) {
         if (normKey(b.items[i].n) === nk) { existing = b.items[i]; break; }
       }
-      var isProp = opts.hasOwnProperty('p') ? !!opts.p : false;
+      var hasP = Object.prototype.hasOwnProperty.call(opts, 'p');
+      if (existing && !hasP && !opts.force && vidKey(existing.v) === vidKey(video)) return false;
+      var isProp = hasP ? !!opts.p : !!(existing && existing.e === 'propuesto');
       var rec = {
         c: (existing && existing.c) || '',
         n: name,
@@ -3555,7 +3557,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (!name || !video) return;
       if (!COACH) return;
       if (!isCoachAdmin()) {
-        var opts = { p: false };
+        var opts = {};
         if (wasOverride !== undefined && String(wasOverride || '').trim()) opts.was = String(wasOverride).trim();
         myVidSaveEntry(name, video, opts);
         return;
