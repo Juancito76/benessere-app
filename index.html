@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-15-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-15-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -4242,11 +4242,29 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // Formato de un registro: { _v: 2, e: { ejercicio: link, ... }, n: 'id del siguiente' }. El formato anterior (objeto plano) se sigue leyendo.
     // El primero lleva además «x», la lista de borrados recientes, para que otro dispositivo con una copia vieja no los vuelva a subir.
     var VID_CHUNK_RAW = 30000, VID_MAX_CHUNKS = 40, VID_TOMB_MAX = 200;
-    function vidRecEncode(entries, next, tomb, rv, au) {
+    var VID_RECS_KEY = 'benessere_videolib_recs';
+    function vidRecsGet() {
+      try {
+        var a = JSON.parse(localStorage.getItem(VID_RECS_KEY) || 'null');
+        return (Array.isArray(a) && a.length && a[0] && a[0].id) ? a : null;
+      } catch (e) { return null; }
+    }
+    function vidRecsSet(recs) {
+      try {
+        var clean = (recs || []).map(function(r) {
+          var o = { id: r.id, e: r.e || {}, n: r.n || '', x: r.x || {}, r: r.r || {}, a: r.a || {} };
+          if (r.s && typeof r.s === 'object') o.s = r.s;
+          return o;
+        });
+        localStorage.setItem(VID_RECS_KEY, JSON.stringify(clean));
+      } catch (e) {}
+    }
+    function vidRecEncode(entries, next, tomb, rv, au, stamps) {
       var body = { _v: 2, e: entries, n: next || '' };
       if (tomb && Object.keys(tomb).length) body.x = tomb;
       if (rv && Object.keys(rv).length) body.r = rv;
       if (au && Object.keys(au).length) body.a = au;
+      if (stamps && Object.keys(stamps).length) body.s = stamps;
       return encodePayload(buildUltraCompactState({
         clientName: 'VIDEOS', clientGender: 'o', startDate: '', durationWeeks: 1,
         coachMsgTitle: '__VIDEOS__', coachMsgBody: JSON.stringify(body), coachName: COACH ? COACH.name : '',
@@ -4262,7 +4280,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         Object.keys(src).forEach(function(k) { if (typeof src[k] === 'string') e[k] = src[k]; });
         var aRaw = (o._v === 2 && o.a && typeof o.a === 'object' && !Array.isArray(o.a)) ? o.a : {}, a = {};
         Object.keys(aRaw).forEach(function(k) { if (typeof aRaw[k] === 'string' && aRaw[k].trim()) a[k] = aRaw[k].trim(); });
-        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {}, r: (o._v === 2 && o.r && typeof o.r === 'object') ? o.r : {}, a: a };
+        var sRaw = (o._v === 2 && o.s && typeof o.s === 'object' && !Array.isArray(o.s)) ? o.s : null, s = null;
+        if (sRaw && Object.keys(sRaw).length) {
+          s = {};
+          Object.keys(sRaw).forEach(function(k) { var v = Number(sRaw[k]); if (isFinite(v) && v >= 0) s[k] = v; });
+          if (!Object.keys(s).length) s = null;
+        }
+        return { e: e, n: (o._v === 2 && typeof o.n === 'string') ? o.n : '', x: (o._v === 2 && o.x && typeof o.x === 'object') ? o.x : {}, r: (o._v === 2 && o.r && typeof o.r === 'object') ? o.r : {}, a: a, s: s };
       } catch (err) { return null; }
     }
     // Anota un cambio pendiente (video vacío = quitar; «was» = el link que se quitó) y programa la subida (solo administrador)
@@ -4288,40 +4312,72 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function vidLibSchedule() {
       if (vidSyncTimer) clearTimeout(vidSyncTimer);
-      vidSyncTimer = setTimeout(function() { vidLibSync(false); }, 2500);
+      vidSyncTimer = setTimeout(function() { vidLibSync(false); }, 6000);
     }
-    // Baja toda la cadena de registros (uno tras otro) y devuelve [{id, e, n, x, r, a}, ...]
-    function vidFetchChain(id) {
-      var recs = [], seen = {};
-      function parseRec(cur, j) {
+    // Baja un solo registro de la biblioteca compartida
+    function vidFetchOne(cur) {
+      var pin = COACH ? COACH.pin : '';
+      if (!pin) { var ep = new Error('pin'); ep.code = 'pin'; return Promise.reject(ep); }
+      function parse(j) {
         if (!(j && j.ok && j.p)) {
           var er = new Error((j && j.error) || 'sin datos');
           if (j && j.error) er.code = j.error;
           throw er;
         }
         var r = vidRecDecode(j.p); if (!r) throw new Error('formato');
-        recs.push({ id: cur, e: r.e, n: r.n, x: r.x, r: r.r, a: r.a || {} });
-        return step(r.n);
+        return { id: cur, e: r.e, n: r.n, x: r.x, r: r.r, a: r.a || {}, s: r.s || null };
       }
+      return postJson({ a: 'biblioteca', id: cur, pin: pin }, 25000).then(function(j) {
+        if (j && j.ok && j.p) return parse(j);
+        if (j && !j.ok && j.error === 'clave') {
+          return fetchJson(SHARE_SCRIPT_URL + '?id=' + encodeURIComponent(cur), { redirect: 'follow' }, 25000).then(parse);
+        }
+        if (j && (j.error === 'pin' || j.error === 'bloqueado')) {
+          var er = new Error(j.error); er.code = j.error; throw er;
+        }
+        return parse(j);
+      });
+    }
+    // Baja toda la cadena de registros (uno tras otro) y devuelve [{id, e, n, x, r, a, s}, ...]
+    function vidFetchChain(id, startRec) {
+      var recs = startRec ? [startRec] : [], seen = {};
+      if (startRec) seen[startRec.id] = true;
       function step(cur) {
         if (!cur || seen[cur] || recs.length >= VID_MAX_CHUNKS) return Promise.resolve(recs);
         seen[cur] = true;
-        var pin = COACH ? COACH.pin : '';
-        if (!pin) { var ep = new Error('pin'); ep.code = 'pin'; return Promise.reject(ep); }
-        return postJson({ a: 'biblioteca', id: cur, pin: pin }, 25000).then(function(j) {
-          if (j && j.ok && j.p) return parseRec(cur, j);
-          if (j && !j.ok && j.error === 'clave') {
-            return fetchJson(SHARE_SCRIPT_URL + '?id=' + encodeURIComponent(cur), { redirect: 'follow' }, 25000).then(function(j2) {
-              return parseRec(cur, j2);
-            });
-          }
-          if (j && (j.error === 'pin' || j.error === 'bloqueado')) {
-            var er = new Error(j.error); er.code = j.error; throw er;
-          }
-          return parseRec(cur, j);
+        return vidFetchOne(cur).then(function(rec) {
+          recs.push(rec);
+          return step(rec.n);
         });
       }
-      return step(id);
+      return step(startRec ? startRec.n : id);
+    }
+    // Descarga incremental: baja solo la cabeza; si sus sellos «s» coinciden con la copia local no baja más; si alguno cambió, baja solo esos
+    function vidFetchIncremental(headId) {
+      return vidFetchOne(headId).then(function(head) {
+        var local = vidRecsGet();
+        var hs = head.s;
+        if (!hs || !Object.keys(hs).length || !local || !local.length || local[0].id !== headId || !local[0].s) {
+          return vidFetchChain(headId, head);   // cabeza sin «s» o sin copia local: descarga completa
+        }
+        var ls = local[0].s || {}, byId = {};
+        local.forEach(function(r) { if (r && r.id) byId[r.id] = r; });
+        var recs = [head], seen = {}; seen[head.id] = true;
+        function walk(cur) {
+          if (!cur || seen[cur] || recs.length >= VID_MAX_CHUNKS) return Promise.resolve(recs);
+          seen[cur] = true;
+          var loc = byId[cur];
+          if (loc && hs[cur] != null && ls[cur] === hs[cur]) {
+            recs.push(loc);
+            return walk(loc.n);
+          }
+          return vidFetchOne(cur).then(function(rec) {
+            recs.push(rec);
+            return walk(rec.n);
+          });
+        }
+        return walk(head.n);
+      });
     }
     // ----- Marcas «revisado» (check verde) de videos y animaciones: viajan con la biblioteca compartida -----
     // Clave: 'v|ejercicio' (valor: el video revisado) o 'a|ejercicio' (valor: la animación revisada). Valor vacío = se quitó la marca.
@@ -4397,62 +4453,196 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return out;
     }
 
-    // Reparte las entradas (ordenadas) en trozos que no pasen del tope de tamaño
-    function vidSplit(lib, firstUsed, rv, au) {
-      var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
-      var chunks = [{}], size = firstUsed || 0;   // el primer registro reserva espacio para la lista de borrados
-      names.forEach(function(n) {
-        var add = n.length + String(lib[n]).length + 8;
-        if (size + add > VID_CHUNK_RAW && Object.keys(chunks[chunks.length - 1]).length) { chunks.push({}); size = 0; }
-        chunks[chunks.length - 1][n] = lib[n]; size += add;
-      });
-      // Las marcas de revisado van a continuación, en el espacio que quede y en trozos nuevos
-      var revs = [], at = chunks.length - 1;
-      Object.keys(rv || {}).sort().forEach(function(k) {
-        var add = k.length + String(rv[k]).length + 8;
-        if (size + add > VID_CHUNK_RAW && size > 0) { chunks.push({}); at++; size = 0; }
-        (revs[at] || (revs[at] = {}))[k] = rv[k]; size += add;
-      });
-      // Los autores («a») van a continuación, con el mismo reparto que «r»
-      var aus = [];
-      Object.keys(au || {}).sort(function(a, b) { return a.localeCompare(b, 'es'); }).forEach(function(k) {
-        if (!au[k]) return;
-        var add = k.length + String(au[k]).length + 8;
-        if (size + add > VID_CHUNK_RAW && size > 0) { chunks.push({}); at++; size = 0; }
-        (aus[at] || (aus[at] = {}))[k] = au[k]; size += add;
-      });
-      chunks.rv = revs;
-      chunks.au = aus;
-      return chunks;
+    // Estima el peso en caracteres de un registro (entradas + revisados + autores + extra de cabeza)
+    function vidBucketSize(b, extra) {
+      var sz = extra || 0;
+      Object.keys(b.e || {}).forEach(function(k) { sz += k.length + String(b.e[k]).length + 8; });
+      Object.keys(b.r || {}).forEach(function(k) { sz += k.length + String(b.r[k]).length + 8; });
+      Object.keys(b.a || {}).forEach(function(k) { sz += k.length + String(b.a[k]).length + 8; });
+      return sz;
     }
-    // Escribe los trozos: primero crea los registros nuevos del final hacia el principio (para conocer su código), luego actualiza los existentes (solo administrador)
-    function vidWriteChunks(chunks, recs, tomb) {
+    // Reparto estable: cada ejercicio se queda en su registro; uno nuevo va al registro cuyo rango alfabético lo cubre;
+    // «r» y «a» viajan en el mismo registro que su ejercicio; si uno pasa del tope, se parte en dos enlazado con «n».
+    // En la primera escritura sin sellos «s» (migración), reparte ordenadamente con margen para futuros cambios.
+    function vidStablePack(recs, lib, tomb, rv, au) {
+      var tombLen = JSON.stringify(tomb || {}).length + 250;
+      var hasStamps = !!(recs && recs.length && recs[0] && recs[0].s && Object.keys(recs[0].s).length);
+      var buckets = [];
+      if (!hasStamps) {
+        // Migración inicial (o creación desde cero): reparte alfabéticamente colocando r y a junto a su ejercicio
+        var names = Object.keys(lib).sort(function(a, b) { return a.localeCompare(b, 'es'); });
+        var target = Math.floor(VID_CHUNK_RAW * 0.85);
+        var rvByEx = {}, rvOrphan = {};
+        Object.keys(rv || {}).forEach(function(k) {
+          if (k.indexOf('v|') === 0 || k.indexOf('a|') === 0) {
+            var nk = k.slice(2);
+            (rvByEx[nk] || (rvByEx[nk] = [])).push(k);
+          } else rvOrphan[k] = rv[k];
+        });
+        var auByNk = {};
+        Object.keys(au || {}).forEach(function(k) { if (au[k]) auByNk[normKey(k)] = { k: k, v: au[k] }; });
+        var placedRv = {};
+        buckets.push({ id: (recs && recs[0]) ? recs[0].id : '', e: {}, r: {}, a: {}, old: (recs && recs[0]) || null });
+        var sz = tombLen, bi = 0;
+        names.forEach(function(n) {
+          var nk = normKey(n), add = n.length + String(lib[n]).length + 8;
+          var rks = rvByEx[nk] || [];
+          rks.forEach(function(rk) { add += rk.length + String(rv[rk]).length + 8; });
+          var aIt = auByNk[nk]; if (aIt) add += aIt.k.length + String(aIt.v).length + 8;
+          if (sz + add > target && Object.keys(buckets[bi].e).length) {
+            bi++;
+            var prevR = (recs && recs[bi]) || null;
+            buckets.push({ id: prevR ? prevR.id : '', e: {}, r: {}, a: {}, old: prevR });
+            sz = 0;
+          }
+          buckets[bi].e[n] = lib[n];
+          rks.forEach(function(rk) { buckets[bi].r[rk] = rv[rk]; placedRv[rk] = 1; });
+          if (aIt) buckets[bi].a[aIt.k] = aIt.v;
+          sz += add;
+        });
+        // Marcas de animación de ejercicios que no están en la biblioteca de videos + cualquier resto
+        Object.keys(rv || {}).sort().forEach(function(rk) {
+          if (placedRv[rk]) return;
+          var add = rk.length + String(rv[rk]).length + 8;
+          if (sz + add > VID_CHUNK_RAW && sz > 0) {
+            bi++;
+            var prevR2 = (recs && recs[bi]) || null;
+            buckets.push({ id: prevR2 ? prevR2.id : '', e: {}, r: {}, a: {}, old: prevR2 });
+            sz = 0;
+          }
+          buckets[bi].r[rk] = rv[rk]; sz += add;
+        });
+        // Si había más registros viejos en la cadena, se dejan vacíos al final (o se conservan si no pasan)
+        return buckets;
+      }
+      // Reparto estable (con sellos «s»): cada ejercicio se queda en su registro
+      var home = {}, ranges = [], oldRvHome = {};
+      recs.forEach(function(r, idx) {
+        buckets.push({ id: r.id, e: {}, r: {}, a: {}, old: r });
+        var ks = Object.keys(r.e || {}).sort(function(a, b) { return a.localeCompare(b, 'es'); });
+        ks.forEach(function(n) { var nk = normKey(n); if (home[nk] === undefined) home[nk] = idx; });
+        Object.keys(r.r || {}).forEach(function(rk) { if (oldRvHome[rk] === undefined) oldRvHome[rk] = idx; });
+        ranges.push(ks.length ? ks[ks.length - 1] : '');
+      });
+      var exBucket = {};
+      Object.keys(lib).forEach(function(n) {
+        var nk = normKey(n), idx = home[nk];
+        if (idx === undefined) {
+          idx = buckets.length - 1;
+          for (var i = 0; i < ranges.length; i++) {
+            if (ranges[i] && n.localeCompare(ranges[i], 'es') <= 0) { idx = i; break; }
+          }
+        }
+        buckets[idx].e[n] = lib[n];
+        exBucket[nk] = idx;
+      });
+      Object.keys(au || {}).forEach(function(k) {
+        if (!au[k]) return;
+        var idx = exBucket[normKey(k)];
+        if (idx !== undefined) buckets[idx].a[k] = au[k];
+      });
+      Object.keys(rv || {}).forEach(function(rk) {
+        var idx;
+        if (rk.indexOf('v|') === 0 || rk.indexOf('a|') === 0) idx = exBucket[rk.slice(2)];
+        if (idx === undefined) idx = oldRvHome[rk];
+        if (idx === undefined || idx >= buckets.length) idx = buckets.length - 1;
+        buckets[idx].r[rk] = rv[rk];
+      });
+      // Si algún registro pasa del tope, se parte en dos en el mismo sitio (sin correr los demás)
+      for (var si = 0; si < buckets.length; si++) {
+        var b = buckets[si], extra = (si === 0) ? tombLen : 0;
+        if (vidBucketSize(b, extra) > VID_CHUNK_RAW && Object.keys(b.e).length > 1 && buckets.length < VID_MAX_CHUNKS) {
+          var sorted = Object.keys(b.e).sort(function(a, b2) { return a.localeCompare(b2, 'es'); });
+          var half = Math.ceil(sorted.length / 2);
+          var rightNames = sorted.slice(half), rightSet = {};
+          var nb = { id: '', e: {}, r: {}, a: {}, old: null };
+          rightNames.forEach(function(rn) { nb.e[rn] = b.e[rn]; delete b.e[rn]; rightSet[normKey(rn)] = 1; });
+          Object.keys(b.a).forEach(function(ak) { if (rightSet[normKey(ak)]) { nb.a[ak] = b.a[ak]; delete b.a[ak]; } });
+          Object.keys(b.r).forEach(function(rk) {
+            if ((rk.indexOf('v|') === 0 || rk.indexOf('a|') === 0) && rightSet[rk.slice(2)]) { nb.r[rk] = b.r[rk]; delete b.r[rk]; }
+          });
+          buckets.splice(si + 1, 0, nb);
+          si--;   // re-comprobar la mitad izquierda por si aún supera el tope
+        }
+      }
+      return buckets;
+    }
+    function vidMapSame(a, b) {
+      a = a || {}; b = b || {};
+      var ka = Object.keys(a), kb = Object.keys(b);
+      if (ka.length !== kb.length) return false;
+      for (var i = 0; i < ka.length; i++) if (a[ka[i]] !== b[ka[i]]) return false;
+      return true;
+    }
+    // Escribe solo los registros que cambiaron (creando los nuevos de splits primero, actualizando los cambiados y actualizando sellos «s» en la cabeza)
+    function vidWriteStable(buckets, recs, tomb) {
       if (!isCoachAdmin()) return Promise.reject(new Error('admin'));
-      var k = chunks.length, ids = recs.map(function(r) { return r.id; }), created = {};
+      var k = buckets.length;
       if (k > VID_MAX_CHUNKS) return Promise.reject(new Error('demasiados registros'));
-      function idOf(i) { return i < ids.length ? ids[i] : created[i]; }
-      function create(i) {
-        if (i < ids.length) return Promise.resolve();
-        var payloadText = vidRecEncode(chunks[i], i + 1 < k ? idOf(i + 1) : '', i === 0 ? tomb : null, (chunks.rv || [])[i], (chunks.au || [])[i]);
+      var prevStamps = (recs && recs[0] && recs[0].s) ? Object.assign({}, recs[0].s) : {};
+      var needStampsInit = !(recs && recs[0] && recs[0].s && Object.keys(recs[0].s).length);
+      var newStamps = {};
+      function nextId(i) { return (i + 1 < k) ? buckets[i + 1].id : ''; }
+      // 1) Crear registros nuevos (de atrás hacia adelante para conocer el «n» del siguiente)
+      function createNew(i) {
+        if (i < 0) return Promise.resolve();
+        var b = buckets[i];
+        if (b.id) return createNew(i - 1);
+        var isHead = i === 0;
+        var stInit = isHead ? {} : null;
+        var payloadText = vidRecEncode(b.e, nextId(i), isHead ? tomb : null, b.r, b.a, stInit);
         return fetchJson(SHARE_SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__VIDEOS__', pin: COACH.pin }) }, 25000).then(function(j) {
           if (!(j && j.ok && j.id)) { var er = new Error((j && j.error) || 'no se pudo crear'); er.code = j && j.error; throw er; }
-          created[i] = j.id;
-          return create(i - 1);
+          b.id = j.id;
+          newStamps[b.id] = 1;
+          return createNew(i - 1);
         });
       }
-      function update(i) {
-        if (i >= Math.min(ids.length, k)) return Promise.resolve();
-        var next = i + 1 < k ? idOf(i + 1) : '', old = recs[i];
-        var tb = i === 0 ? (tomb || {}) : {};
-        var rvi = (chunks.rv || [])[i] || {};
-        var aui = (chunks.au || [])[i] || {};
-        if (old && JSON.stringify(old.e) === JSON.stringify(chunks[i]) && (old.n || '') === next && JSON.stringify(old.x || {}) === JSON.stringify(tb) && revSame(old.r || {}, rvi) && revSame(old.a || {}, aui)) return update(i + 1);
-        return postJson({ a: 'actualizar', id: ids[i], p: vidRecEncode(chunks[i], next, tb, rvi, aui), pin: COACH.pin }).then(function(j) {
+      // 2) Actualizar los registros no-cabeza que realmente cambiaron
+      function updateBody(i) {
+        if (i >= k) return Promise.resolve();
+        var b = buckets[i], old = b.old, nxt = nextId(i);
+        if (!old) {
+          // recién creado en createNew: ya tiene su sello = 1
+          return updateBody(i + 1);
+        }
+        var same = vidMapSame(old.e, b.e) && (old.n || '') === nxt && vidMapSame(old.r, b.r) && vidMapSame(old.a, b.a);
+        if (same && !needStampsInit && prevStamps[b.id] != null) {
+          newStamps[b.id] = prevStamps[b.id];
+          return updateBody(i + 1);
+        }
+        if (same && needStampsInit) {
+          newStamps[b.id] = 1;
+          return updateBody(i + 1);
+        }
+        newStamps[b.id] = (Number(prevStamps[b.id]) || 0) + 1;
+        return postJson({ a: 'actualizar', id: b.id, p: vidRecEncode(b.e, nxt, null, b.r, b.a, null), pin: COACH.pin }).then(function(j) {
           if (!(j && j.ok)) { var er = new Error((j && j.error) || 'no se pudo actualizar'); er.code = j && j.error; throw er; }
-          return update(i + 1);
+          return updateBody(i + 1);
         });
       }
-      return create(k - 1).then(function() { return update(0); }).then(function() { return idOf(0); });
+      // 3) Actualizar cabeza (si cambió su contenido, sus sellos «s», «x» o faltaban sellos)
+      function updateHead() {
+        var b = buckets[0], old = b.old, nxt = nextId(0);
+        var tb = tomb || {};
+        newStamps[b.id] = (Number(prevStamps[b.id]) || 0);
+        var contentSame = old && vidMapSame(old.e, b.e) && (old.n || '') === nxt && vidMapSame(old.x, tb) && vidMapSame(old.r, b.r) && vidMapSame(old.a, b.a);
+        var stampsSame = !needStampsInit && vidMapSame(prevStamps, newStamps);
+        if (contentSame && stampsSame) {
+          return Promise.resolve();
+        }
+        newStamps[b.id] = (Number(prevStamps[b.id]) || 0) + 1;
+        return postJson({ a: 'actualizar', id: b.id, p: vidRecEncode(b.e, nxt, tb, b.r, b.a, newStamps), pin: COACH.pin }).then(function(j) {
+          if (!(j && j.ok)) { var er = new Error((j && j.error) || 'no se pudo actualizar'); er.code = j && j.error; throw er; }
+        });
+      }
+      return createNew(k - 1).then(function() { return updateBody(1); }).then(updateHead).then(function() {
+        var saved = buckets.map(function(b, i) {
+          return { id: b.id, e: b.e, n: nextId(i), x: i === 0 ? (tomb || {}) : {}, r: b.r, a: b.a, s: i === 0 ? newStamps : null };
+        });
+        vidRecsSet(saved);
+        return buckets[0].id;
+      });
     }
     // Combina lo compartido (recs) con los cambios pendientes de este coach (ops) y su copia local, respetando lo borrado
     function vidMerge(recs, ops, local) {
@@ -4490,15 +4680,15 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       keys.slice(0, Math.max(0, keys.length - VID_TOMB_MAX)).forEach(function(k) { delete tomb[k]; });
       return { lib: merged, tomb: tomb };
     }
-    // Saca de la cola lo que ya quedó subido; si mientras tanto entraron cambios nuevos, programa otra subida
+    // Saca de la cola lo que ya quedó subido; si mientras tanto entraron cambios nuevos, sube solo lo nuevo sin volver a descargar todo
     function vidOpsDone(sent) {
       var done = sent.map(function(o) { return JSON.stringify(o); });
       var left = vidOpsGet().filter(function(o) { return done.indexOf(JSON.stringify(o)) < 0; });
       vidOpsSet(left);
-      if (left.length) vidLibSchedule();
+      if (left.length) setTimeout(function() { try { vidLibSync(false, true); } catch (e) {} }, 600);
     }
-    // Baja la biblioteca compartida; si es administrador, combina y sube cambios; si es coach, solo descarga en lectura y sincroniza su propia biblioteca
-    function vidLibSync(manual) {
+    // Baja la biblioteca compartida; admin: automática usa sellos «s» (incremental) y manual baja completa; coach: solo descarga en lectura
+    function vidLibSync(manual, uploadOnly) {
       if (vidSyncing) return;
       if (!COACH) return;
       var admin = isCoachAdmin();
@@ -4511,9 +4701,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       vidSyncing = true;
       var sent = [];
       vidLibStatus(admin ? 'Sincronizando…' : 'Actualizando biblioteca general…', '');
-      var getRemote = id ? vidFetchChain(id) : Promise.resolve([]);
+      var getRemote;
+      if (!id) getRemote = Promise.resolve([]);
+      else if (admin && uploadOnly && vidRecsGet()) getRemote = Promise.resolve(vidRecsGet());
+      else if (manual) getRemote = vidFetchChain(id);
+      else getRemote = vidFetchIncremental(id);
       getRemote.then(function(recs) {
         if (!admin) {
+          if (recs.length) vidRecsSet(recs);
           var mC = vidMerge(recs, [], {}), general = mC.lib;
           setVideoLibrary(general);
           revSet(revMerge(recs, [], {}));
@@ -4537,16 +4732,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         // Si la rutina ya estaba armada antes de bajar la biblioteca compartida, completa los videos que quedaron vacíos
         try { if (autoFillVideosFromLibrary() > 0) { renderDays(); setTimeout(vidBadgeAll, 150); } } catch (e) {}
         var count = Object.keys(merged).length;
-        var same = Object.keys(merged).length === Object.keys(remote).length && Object.keys(merged).every(function(n) { return remote[n] === merged[n]; })
+        var hasStamps = !!(recs.length && recs[0] && recs[0].s && Object.keys(recs[0].s).length);
+        var same = hasStamps && Object.keys(merged).length === Object.keys(remote).length && Object.keys(merged).every(function(n) { return remote[n] === merged[n]; })
           && JSON.stringify((recs[0] && recs[0].x) || {}) === JSON.stringify(tomb) && revSame(rvAll, rvRemote) && revSame(auAll, auRemote);
         if (same && id) {
+          vidRecsSet(recs);
           vidSyncing = false; vidOpsDone(sent);
           vidLibStatus('✅ Al día · ' + count + ' ejercicios en la biblioteca compartida.' + vidIdHint(id), '#06d6a0');
           renderVideoLibrary(); try { animLibRender(); } catch (e) {}
           bibFlushAfterGeneral();
           return;
         }
-        return vidWriteChunks(vidSplit(merged, JSON.stringify(tomb).length, rvAll, auAll), recs, tomb).then(function(headId) {
+        var buckets = vidStablePack(recs, merged, tomb, rvAll, auAll);
+        return vidWriteStable(buckets, recs, tomb).then(function(headId) {
           vidSyncing = false;
           if (!id && headId) { try { localStorage.setItem(VID_ID_KEY, headId); } catch (e) {} }
           vidOpsDone(sent);
@@ -8360,7 +8558,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ k: conn.key, p: payloadText, coach: state.coachName, atleta: state.clientName })
         }, 25000).then(function(j) {
-          if (j && j.ok && j.id) finishShare(state, baseUrl + '#i=' + j.id, '', modo);
+          if (j && j.ok && j.id) { try { vidIdxPut(j.id, state); } catch (eI) {} finishShare(state, baseUrl + '#i=' + j.id, '', modo); }
           else finishShare(state, longLink, shareReasonText(j && j.error ? j.error : 'respuesta'));
         }).catch(function(e) {
           finishShare(state, longLink, shareReasonText(e && e.message));
@@ -15777,12 +15975,41 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     });
 
     // ---- Aviso al escribir un video: ✅ se puede usar / ❌ no permite incrustación ----
-    var VID_CHK = {};
+    var VID_CHK = {}, VID_CHK_KEY = 'benessere_vidchk_v1', VID_CHK_CACHE = null;
+    var VID_CHK_TTL_OK = 3 * 86400000, VID_CHK_TTL_BAD = 7 * 86400000;
+    function vidChkLoad() {
+      if (VID_CHK_CACHE) return VID_CHK_CACHE;
+      try {
+        var o = JSON.parse(localStorage.getItem(VID_CHK_KEY) || '{}');
+        VID_CHK_CACHE = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+      } catch (e) { VID_CHK_CACHE = {}; }
+      return VID_CHK_CACHE;
+    }
+    function vidChkCacheGet(id) {
+      if (!id) return '';
+      var m = vidChkLoad(), e = m[id];
+      if (!Array.isArray(e) || !e[0] || !e[1]) return '';
+      var ttl = e[0] === 'ok' ? VID_CHK_TTL_OK : ((e[0] === 'noembed' || e[0] === 'missing') ? VID_CHK_TTL_BAD : 0);
+      if (!ttl || Date.now() - Number(e[1]) > ttl) { delete m[id]; return ''; }
+      return e[0];
+    }
+    function vidChkCacheSet(id, st) {
+      if (!id || (st !== 'ok' && st !== 'noembed' && st !== 'missing')) return;
+      var m = vidChkLoad();
+      m[id] = [st, Date.now()];
+      try {
+        var ks = Object.keys(m);
+        if (ks.length > 2000) {
+          ks.sort(function(a, b) { return (m[a][1] || 0) - (m[b][1] || 0); }).slice(0, ks.length - 1600).forEach(function(k) { delete m[k]; });
+        }
+        localStorage.setItem(VID_CHK_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
     function vidIsInput(t) {
       if (!t || t.tagName !== 'INPUT') return false;
       return /_video$/.test(t.id || '') || /^clsV_/.test(t.id || '') || /\.(?:video|altVideo)\s*=/.test(t.getAttribute('oninput') || '');
     }
-    function vidBadge(inp) {
+    function vidBadge(inp, opts) {
       var b = inp._vb;
       if (!b) {
         b = document.createElement('div'); b.style.cssText = 'font-size:0.72rem; margin-top:3px; font-weight:700; text-align:left;';
@@ -15800,29 +16027,69 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       }
       if (!v) { b.innerText = ''; inp.dataset.vst = ''; return; }
       if (!id) { b.style.color = '#ff9a93'; b.innerText = '❌ No parece un enlace de YouTube.'; inp.dataset.vst = 'bad'; return; }
-      if (VID_CHK[id]) { show(VID_CHK[id]); return; }
+      var cached = VID_CHK[id] || vidChkCacheGet(id);
+      if (cached) { VID_CHK[id] = cached; show(cached); return; }
       b.style.color = '#aaa'; b.innerText = '⏳ Revisando si se puede mostrar en la app…'; inp.dataset.vst = 'wait';
-      vidCheckQ(id).then(function(st) { show(st); });
+      vidCheckQ(id, opts || { bg: false }).then(function(st) { show(st); });
     }
-    // Comprobación en fila (un video a la vez, sin repetir los que ya se revisaron ni los que van en curso)
-    var VID_Q = Promise.resolve(), VID_INFL = {}, VID_TRY = {};   // VID_TRY: videos que ya se intentaron comprobar (aunque no hubo respuesta)
-    function vidCheckQ(id) {
-      if (VID_CHK[id]) return Promise.resolve(VID_CHK[id]);
-      if (VID_INFL[id]) return VID_INFL[id];
-      var p = VID_Q.then(function() { return vidCheckOne(id); }).then(function(st) {
-        if (st !== 'timeout' && st !== 'error') VID_CHK[id] = st;
-        VID_TRY[id] = 1;
-        delete VID_INFL[id]; return st;
-      });
-      VID_INFL[id] = p; VID_Q = p.catch(function() {});
-      return p;
+    // Comprobación con dos filas de prioridad (alta: paste/change/Editar/Probar; fondo: buzón y vidBadgeAll), máx. 2 a la vez
+    var VID_Q_HI = [], VID_Q_BG = [], VID_RUNNING = 0, VID_MAX_CONC = 2;
+    var VID_INFL = {}, VID_TRY = {};   // VID_TRY: videos que ya se intentaron comprobar (aunque no hubo respuesta)
+    function vidCheckPump() {
+      while (VID_RUNNING < VID_MAX_CONC && (VID_Q_HI.length || VID_Q_BG.length)) {
+        var job = VID_Q_HI.length ? VID_Q_HI.shift() : VID_Q_BG.shift();
+        if (!job) break;
+        (function(j) {
+          VID_RUNNING++;
+          vidCheckOne(j.id).then(function(st) {
+            if (st !== 'timeout' && st !== 'error') {
+              VID_CHK[j.id] = st;
+              vidChkCacheSet(j.id, st);
+            }
+            VID_TRY[j.id] = 1;
+            if (VID_INFL[j.key] === j) delete VID_INFL[j.key];
+            j.res(st);
+          }).catch(function() {
+            if (VID_INFL[j.key] === j) delete VID_INFL[j.key];
+            j.res('error');
+          }).then(function() {
+            VID_RUNNING--;
+            vidCheckPump();
+          });
+        })(job);
+      }
     }
-    // Videos que se llenan solos (sugeridos o elegidos de la biblioteca): también se comprueban, sin esperar a que se escriba o pegue
+    function vidCheckQ(id, opts) {
+      opts = opts || {};
+      var bg = !!opts.bg, fresh = !!opts.fresh;
+      if (!fresh) {
+        var cached = VID_CHK[id] || vidChkCacheGet(id);
+        if (cached) { VID_CHK[id] = cached; return Promise.resolve(cached); }
+      }
+      var key = fresh ? ('fresh:' + id) : id;
+      var cur = VID_INFL[key] || (!fresh && VID_INFL['fresh:' + id]);
+      if (cur) {
+        // Si llega una petición de alta prioridad para un video en cola de fondo, se sube a la fila prioritaria
+        if (!bg && cur.bg) {
+          var bi = VID_Q_BG.indexOf(cur);
+          if (bi >= 0) { VID_Q_BG.splice(bi, 1); cur.bg = false; VID_Q_HI.push(cur); }
+        }
+        return cur.p;
+      }
+      var job = { id: id, key: key, bg: bg, res: null, p: null };
+      job.p = new Promise(function(resolve) { job.res = resolve; });
+      VID_INFL[key] = job;
+      if (bg) VID_Q_BG.push(job); else VID_Q_HI.push(job);
+      vidCheckPump();
+      return job.p;
+    }
+    // Videos que se llenan solos (sugeridos o elegidos de la biblioteca): salta los campos que no se ven (pestaña oculta o modal cerrado)
     function vidBadgeAll() {
       try {
         document.querySelectorAll('input').forEach(function(inp) {
           if (!vidIsInput(inp) || !inp.value.trim() || inp._vb) return;
-          vidBadge(inp);
+          if (inp.offsetParent === null) return;
+          vidBadge(inp, { bg: true });
         });
       } catch (e) {}
     }
@@ -17597,7 +17864,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     // Reintentos de la cola de avisos: al abrir la app, al recuperar internet y cada 2 minutos mientras quede algo por enviar
     setTimeout(function() { try { vrepFlush(); } catch (e) {} }, 4000);
-    window.addEventListener('online', function() { try { vrepFlush(); } catch (e) {} try { if (COACH) bibFlushQueue(false); } catch (e2) {} });
+    window.addEventListener('online', function() { try { vrepFlush(); } catch (e) {} try { if (COACH) bibFlushQueue(false); } catch (e2) {} try { if (COACH) vrepSwapResumeSoon(2000); } catch (e3) {} });
     setInterval(function() { try { if (vrepQ().length) vrepFlush(); } catch (e) {} }, 120000);
     // ----- Bandeja del coach: videos reportados por los clientes -----
     function vrepPin() { var pin = COACH ? COACH.pin : ''; if (!pin) pin = coachPinGuardado(); return pin; }
@@ -17709,18 +17976,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
             '<div><b>' + escHtml(r.cli || 'Cliente') + '</b> · ' + escHtml(r.dia || 'día sin nombre') + cntTag + '</div>' +
             '<div>Ejercicio: <b>' + escHtml(r.ej || '-') + '</b>' + (r.mot ? ' <span style="color:#ff9a93;">(' + escHtml(r.mot) + ')</span>' : '') + '</div>' +
             '<div style="color:var(--muted); font-size:0.72rem;">' + escHtml(when) + (r.coach ? ' · ' + escHtml(r.coach) : '') + '</div>' +
-            (ytIdStrict(r.url) ? '<div id="vrep_st_' + i + '" style="font-size:0.74rem; font-weight:700; margin-top:4px; color:' + vidStInfo(r._st || VID_CHK[ytIdStrict(r.url)], r.mot).c + ';">' + vidStInfo(r._st || VID_CHK[ytIdStrict(r.url)], r.mot).t + '</div>' : '') +
+            (ytIdStrict(r.url) ? '<div id="vrep_st_' + i + '" style="font-size:0.74rem; font-weight:700; margin-top:4px; color:' + vidStInfo(r._st, r.mot).c + ';">' + vidStInfo(r._st, r.mot).t + '</div>' : '') +
             vrepRepliedTag(r) +
             '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; align-items:center;">' + vrepReplyBtn(r, i) +
             (/^https?:\/\//i.test(String(r.url || '')) ? '<a href="' + escHtml(r.url) + '" target="_blank" rel="noopener" style="color:var(--primary); font-weight:800; font-size:0.78rem;">Ver video ↗</a>' : '') +
             (rid ? '<button type="button" onclick="vrepOpenFix(' + i + ')" style="background:#4d8bff; border:none; color:#fff; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✏️ Reemplazar video</button>' : '') +
             '<button type="button" onclick="vrepResolveGroup(' + idxsLit + ')" style="background:transparent; border:1px solid #06d6a0; color:#06d6a0; border-radius:6px; padding:3px 10px; font-size:0.74rem; font-weight:800; cursor:pointer;">✔ Ya lo arreglé</button></div></div>';
         }).join('') + '</div>';
-      // Comprobación automática de cada video reportado: dice si hoy sí/no se puede incrustar (una sola vez por grupo, no por duplicado)
+      // Comprobación automática de cada video reportado: en cola de fondo y siempre en fresco (sin usar lo guardado), para confirmar si hoy sirve o no
       groups.forEach(function(g) {
         var r = g.rep, i = (VREP_INBOX.indexOf(g.rep) >= 0 ? VREP_INBOX.indexOf(g.rep) : g.idxs[g.idxs.length - 1]);
         var id = ytIdStrict(r.url); if (!id || r._st) return;
-        vidCheckQ(id).then(function(st) {
+        vidCheckQ(id, { bg: true, fresh: true }).then(function(st) {
           r._st = st;
           var el = document.getElementById('vrep_st_' + i), inf = vidStInfo(st, r.mot);
           if (el && VREP_INBOX[i] === r) { el.style.color = inf.c; el.innerText = inf.t; }
@@ -17733,26 +18000,182 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (!COACH) { showToastTop('Entra primero a "Mis clientes" con tu PIN.'); return; }
       // Abre YouTube ya buscado con el nombre del ejercicio (en el mismo toque, para que el navegador no lo bloquee) mientras se abre la ventana para cambiar el link
       try { var ytNm = String(r.ej || '').trim(); window.open(ytNm ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytNm + ' ejercicio') : 'https://www.youtube.com/', '_blank', 'noopener'); } catch (e) {}
+      fgBegin();
       openClientRoutine(id).then(function(ok) {
+        fgEnd();
         if (ok && athleteRoutineId === id && isCoachView() && athleteActiveState) vrepEditFound(r);
         else showToastTop('No se pudo abrir esa rutina. Revisa la conexión e inténtalo otra vez.');
+      }, function() { fgEnd(); });
+    }
+    // ----- Prioridad de primer plano: pausa los barridos de fondo mientras el coach abre/guarda algo -----
+    var FG_BUSY = 0, FG_WAITERS = [];
+    function fgBegin() { FG_BUSY++; }
+    function fgEnd() {
+      if (FG_BUSY > 0) FG_BUSY--;
+      if (FG_BUSY === 0 && FG_WAITERS.length) {
+        var ws = FG_WAITERS.splice(0);
+        ws.forEach(function(fn) { try { fn(); } catch (e) {} });
+      }
+    }
+    function fgWait() {
+      if (FG_BUSY <= 0) return Promise.resolve();
+      return new Promise(function(res) { FG_WAITERS.push(res); });
+    }
+    // ----- Índice local de IDs de YouTube por rutina ('benessere_vididx_v1') -----
+    var VID_IDX_KEY = 'benessere_vididx_v1', VID_IDX_CACHE = null, VID_IDX_SAVE_T = null;
+    function vidIdxLoad() {
+      if (VID_IDX_CACHE) return VID_IDX_CACHE;
+      try {
+        var o = JSON.parse(localStorage.getItem(VID_IDX_KEY) || '{}');
+        VID_IDX_CACHE = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+      } catch (e) { VID_IDX_CACHE = {}; }
+      return VID_IDX_CACHE;
+    }
+    function vidIdxFlushSave() {
+      if (VID_IDX_SAVE_T) { clearTimeout(VID_IDX_SAVE_T); VID_IDX_SAVE_T = null; }
+      if (!VID_IDX_CACHE) return;
+      try {
+        var ks = Object.keys(VID_IDX_CACHE);
+        if (ks.length > 1500) {
+          ks.slice(0, ks.length - 1200).forEach(function(k) { delete VID_IDX_CACHE[k]; });
+        }
+        localStorage.setItem(VID_IDX_KEY, JSON.stringify(VID_IDX_CACHE));
+      } catch (e) {}
+    }
+    function vidIdxRowDate(id) {
+      if (!id || !Array.isArray(clientRows)) return '';
+      for (var i = 0; i < clientRows.length; i++) {
+        if (clientRows[i] && clientRows[i].id === id) return String(clientRows[i].f || '');
+      }
+      return '';
+    }
+    function vidIdxExtract(stateOrP) {
+      if (typeof stateOrP === 'string') {
+        if (stateOrP.indexOf(OFF_PREFIX) === 0) return { off: true, v: [] };
+        stateOrP = decodePayload('q', stateOrP);
+      }
+      if (!stateOrP || typeof stateOrP !== 'object') return null;
+      if (stateOrP.off) return { off: true, v: [] };
+      var seen = {}, ids = [];
+      function scanDays(rd) {
+        (rd || []).forEach(function(d) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) {
+          if (!sb) return;
+          var a = ytIdStrict(sb.video); if (a && !seen[a]) { seen[a] = 1; ids.push(a); }
+          var b = ytIdStrict(sb.altVideo); if (b && !seen[b]) { seen[b] = 1; ids.push(b); }
+        }); }); });
+      }
+      scanDays(stateOrP.routineDays);
+      if (stateOrP.next && stateOrP.next.routineDays) scanDays(stateOrP.next.routineDays);
+      return { off: false, v: ids };
+    }
+    function vidIdxPut(id, stateOrP, fOpt) {
+      if (!id) return;
+      var ex = vidIdxExtract(stateOrP);
+      if (!ex) return;
+      var m = vidIdxLoad();
+      var f = (fOpt !== undefined && fOpt !== null) ? String(fOpt) : vidIdxRowDate(id);
+      var rec = { f: f, v: ex.v };
+      if (ex.off) rec.off = 1;
+      m[id] = rec;
+      if (!VID_IDX_SAVE_T) VID_IDX_SAVE_T = setTimeout(vidIdxFlushSave, 500);
+    }
+    // ----- Cola persistente de reemplazos en otras rutinas ('benessere_vrep_swapq'), 20 s después del último guardado -----
+    var VREP_SWAPQ_KEY = 'benessere_vrep_swapq', VREP_SWAP_T = null, VREP_SWAP_BUSY = false;
+    function vrepSwapQGet() {
+      try {
+        var o = JSON.parse(localStorage.getItem(VREP_SWAPQ_KEY) || 'null');
+        if (o && Array.isArray(o.swaps)) return { swaps: o.swaps, skip: (o.skip && typeof o.skip === 'object') ? o.skip : {} };
+      } catch (e) {}
+      return { swaps: [], skip: {} };
+    }
+    function vrepSwapQSet(q) {
+      try {
+        if (!q || !q.swaps || !q.swaps.length) localStorage.removeItem(VREP_SWAPQ_KEY);
+        else localStorage.setItem(VREP_SWAPQ_KEY, JSON.stringify({ swaps: q.swaps, skip: q.skip || {} }));
+      } catch (e) {}
+    }
+    function vrepSwapEnqueue(swaps, curRid) {
+      if (!COACH || !swaps || !swaps.length || (typeof PRUEBA !== 'undefined' && PRUEBA.on)) return;
+      var q = vrepSwapQGet();
+      swaps.forEach(function(sw) {
+        if (!sw || !sw.o || !sw.url) return;
+        // Si ya había un cambio hacia sw.o, actualizar su destino final; si ya existía sw.o, actualizarlo
+        var found = false;
+        q.swaps.forEach(function(it) {
+          if (ytIdStrict(it.url) === sw.o) it.url = sw.url;
+          if (it.o === sw.o) { it.url = sw.url; found = true; }
+        });
+        if (!found) q.swaps.push({ o: sw.o, url: sw.url });
+      });
+      if (curRid) q.skip[curRid] = 1;
+      vrepSwapQSet(q);
+      vrepSwapSchedule(20000);
+    }
+    function vrepSwapSchedule(ms) {
+      if (VREP_SWAP_T) clearTimeout(VREP_SWAP_T);
+      VREP_SWAP_T = setTimeout(function() { VREP_SWAP_T = null; vrepSwapFlush(); }, ms != null ? ms : 20000);
+    }
+    function vrepSwapResumeSoon(ms) {
+      if (!COACH || VREP_SWAP_BUSY) return;
+      var q = vrepSwapQGet();
+      if (q.swaps.length) vrepSwapSchedule(ms != null ? ms : 4000);
+    }
+    function vrepSwapFlush() {
+      if (VREP_SWAP_BUSY || !COACH || (typeof PRUEBA !== 'undefined' && PRUEBA.on)) return Promise.resolve(null);
+      var q = vrepSwapQGet();
+      if (!q.swaps.length) return Promise.resolve(null);
+      var batch = q.swaps.slice(), skip = Object.assign({}, q.skip);
+      VREP_SWAP_BUSY = true;
+      var ready = (Array.isArray(clientRows) && clientRows.length)
+        ? Promise.resolve()
+        : postJson({ a: 'listar', pin: COACH.pin }).then(function(j) { if (j && j.ok) { clientRows = j.rutinas || []; try { clsyIndexFromListar(j); } catch (eC) {} } }).catch(function() {});
+      return ready.then(function() {
+        return vrepSwapAll(batch, skip);
+      }).then(function(r2) {
+        VREP_SWAP_BUSY = false;
+        var cur = vrepSwapQGet();
+        if (!r2 || r2.fail === 0) {
+          var doneSet = {}; batch.forEach(function(sw) { doneSet[sw.o + '|' + sw.url] = 1; });
+          cur.swaps = cur.swaps.filter(function(sw) { return !doneSet[sw.o + '|' + sw.url]; });
+          if (!cur.swaps.length) cur.skip = {};
+          vrepSwapQSet(cur);
+        }
+        if (r2 && (r2.ok || r2.fail)) showToastTop('✅ Revisé ' + r2.seen + ' rutinas: cambié ese video en ' + r2.ok + ' más' + (r2.fail ? ' (' + r2.fail + ' no se pudieron revisar o guardar; se reintenta luego)' : '') + '.', 7000);
+        else if (r2 && r2.seen) showToastTop('✅ Revisé ' + r2.seen + ' rutinas: ninguna otra usaba ese video.', 5000);
+        if (cur.swaps.length) vrepSwapSchedule(r2 && r2.fail ? 60000 : 20000);
+        return r2;
+      }).catch(function() {
+        VREP_SWAP_BUSY = false;
+        vrepSwapSchedule(60000);
+        return null;
       });
     }
     var EDX_FROM_REP = false, EDX_REP = null;
-    // Cuando arreglas un video desde un aviso, los avisos de OTROS clientes con ese mismo link también se arreglan:
-    // se cambia el video en la rutina de cada uno (y en su rutina en espera, si tiene) y se cierran sus avisos.
-    // Versión ampliada: busca el video viejo en TODAS las rutinas de clientes activos (no desconectados), con aviso o sin él, y lo cambia por el nuevo.
-    // Revisa cada enlace guardado de cada cliente (un cliente puede tener varios, de distintas fechas) y solo guarda los que de verdad lo traen.
-    function vrepSwapAll(swaps, curRid) {
-      var pin = vrepPin(); if (!pin || !swaps || !swaps.length) return Promise.resolve({ ok: 0, fail: 0, seen: 0 });
-      var ids = [], seen = {};
+    // Busca los videos viejos en las rutinas activas usando el índice local ('benessere_vididx_v1'):
+    // solo descarga las que no están en el índice, cuya fecha f cambió o que sí traen alguno de esos videos.
+    // 2 a la vez, fetchJson directo (sin segundo intento), pausando si hay una acción en primer plano.
+    function vrepSwapAll(swaps, curRidOrSkip) {
+      var pin = vrepPin(); if (!pin || !swaps || !swaps.length) return Promise.resolve({ ok: 0, fail: 0, seen: 0, fetched: 0 });
+      var skipMap = {};
+      if (typeof curRidOrSkip === 'string' && curRidOrSkip) skipMap[curRidOrSkip] = 1;
+      else if (curRidOrSkip && typeof curRidOrSkip === 'object') skipMap = curRidOrSkip;
+      var wantSet = {}; swaps.forEach(function(sw) { if (sw && sw.o) wantSet[sw.o] = 1; });
+      var idx = vidIdxLoad(), toFetch = [], seen = {}, okRid = {}, totalActive = 0;
       (clientRows || []).forEach(function(r) {
-        if (!r || !r.id || r.id === curRid || seen[r.id]) return;
+        if (!r || !r.id || skipMap[r.id] || seen[r.id]) return;
         if (!isCoachAdmin() && r.coach && COACH && COACH.name && normName(r.coach) !== normName(COACH.name)) return;
         var k = normName(r.atleta); if (!k || k.indexOf('__') === 0 || coachIsOff(r.atleta)) return;
-        seen[r.id] = 1; ids.push(r.id);
+        seen[r.id] = 1;
+        totalActive++;
+        var rowF = String(r.f || ''), rec = idx[r.id];
+        if (rec && rec.f === rowF) {
+          if (rec.off) return;
+          var hasAny = (rec.v || []).some(function(vid) { return !!wantSet[vid]; });
+          if (!hasAny) { okRid[r.id] = 1; return; }   // índice vigente y no trae el video viejo: ni se toca
+        }
+        toFetch.push({ id: r.id, f: rowF });
       });
-      var res = { ok: 0, fail: 0, seen: ids.length }, okRid = {}, i = 0;
+      var res = { ok: 0, fail: 0, seen: totalActive, fetched: toFetch.length }, i = 0;
       function swapIn(rd, sw) {
         var n = 0;
         (rd || []).forEach(function(d) { (d.items || []).forEach(function(it) { (it.sub || []).forEach(function(sb) {
@@ -17761,31 +18184,41 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }); }); });
         return n;
       }
-      function one(rid) {
-        return fetchRoutine(rid).then(function(j) {
+      function one(item) {
+        var rid = item.id, rowF = item.f;
+        return fgWait().then(function() {
+          if (!COACH) throw new Error('sin-sesion');
+          return fetchJson(SHARE_SCRIPT_URL + '?id=' + encodeURIComponent(rid), { redirect: 'follow' }, 25000);
+        }).then(function(j) {
           if (!j || !j.ok || !j.p) throw new Error('sin rutina');
-          if (String(j.p).indexOf(OFF_PREFIX) === 0) return;   // desconectado en la hoja: se salta
+          if (String(j.p).indexOf(OFF_PREFIX) === 0) { vidIdxPut(rid, j.p, rowF); return; }   // desconectado en la hoja: se anota y se salta
           var state = decodePayload('q', j.p); if (!state) throw new Error('dañada');
+          vidIdxPut(rid, state, rowF);
           var n = 0;
           swaps.forEach(function(sw) { n += swapIn(state.routineDays, sw); if (state.next) n += swapIn(state.next.routineDays, sw); });
           if (!n) { okRid[rid] = 1; return; }   // no usa ese video
           var np = encodePayload(buildUltraCompactState(state));
-          return postJson({ a: 'actualizar', id: rid, p: np, pin: pin }).then(function(jj) {
+          return fgWait().then(function() {
+            return postJson({ a: 'actualizar', id: rid, p: np, pin: pin });
+          }).then(function(jj) {
+            if (jj && jj.error === 'pin') { coachInvalidPin(); throw new Error('pin'); }
             if (!(jj && jj.ok)) throw new Error('no guardó');
             try { coachCacheSet(rid, np); } catch (e) {}
+            vidIdxPut(rid, state, rowF);
             okRid[rid] = 1; res.ok++;
           });
         }).catch(function() { res.fail++; });
       }
-      function worker() { if (i >= ids.length) return Promise.resolve(); return one(ids[i++]).then(worker); }
-      return Promise.all([worker(), worker(), worker(), worker()]).then(function() {
+      function worker() { if (i >= toFetch.length) return Promise.resolve(); return one(toFetch[i++]).then(worker); }
+      return Promise.all([worker(), worker()]).then(function() {
+        vidIdxFlushSave();
         // cierra los avisos de esos videos cuyas rutinas ya quedaron bien
         try {
           var ri = []; (VREP_INBOX || []).forEach(function(x, xi) {
             var xid = x && (x.id || x.rid);
             if (!x || vrepIsTask(x) || !xid) return;
             var oid = ytIdStrict(x.url); if (!oid || !swaps.some(function(sw) { return sw.o === oid; })) return;
-            if (okRid[xid]) ri.push(xi);
+            if (okRid[xid] || skipMap[xid]) ri.push(xi);
           });
           if (ri.length) vrepResolveGroup(ri);
         } catch (e) {}
@@ -17985,6 +18418,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       function one(c) {
         return fetchRoutine(c.id).then(function(j) {
           var st = (j && j.ok && j.p) ? decodePayload('q', j.p) : null;
+          if (j && j.ok && j.p) { try { vidIdxPut(c.id, st || j.p, c.f || vidIdxRowDate(c.id)); } catch (eV) {} }
           // la hoja manda: si la rutina está desconectada allá, aquí también (así vale en cualquier celular o PC); si se reconectó, también
           if (st) { var k0 = normName(c.name), was = !!coachOffGet()[k0]; if (!!st.off !== was) { coachOffSet(k0, !!st.off); offChanged = true; } }
           if (coachIsOff(c.name)) return;
@@ -18454,13 +18888,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     function normName(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
     var clientRows = [];   // rutinas devueltas por el servidor
 
-    function openCoachClients() {
+    function openCoachClients(opts) {
       openModal('modal_clients');
-      vrepInboxRefresh();
+      var fromFix = !!(opts && opts.fromFix);
+      if (!fromFix) vrepInboxRefresh();
       if (COACH) {
         renderClientList();
-        refreshClientList();
-        try { tcVivoLoad(); } catch (e7) {}
+        refreshClientList(false, fromFix);
+        if (!fromFix) { try { tcVivoLoad(); } catch (e7) {} }
         return;
       }
       var saved = coachPinGuardado();
@@ -18500,7 +18935,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           renderClientList();
           try { vrepInboxRefresh(); } catch (e0) {}
           try { attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e) {}
-          try { alertsScan(false); } catch (e4) {}
+          try { alertsScan(true); } catch (e4) {}
           try { expdAutoSchedule(); } catch (e6) {}
           try { tcVivoLoad(); } catch (e7) {}
           try { autoLinkSoon(); } catch (e8) {}
@@ -18510,16 +18945,27 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }
       }).catch(function(e) { showClientLogin(clientsErrorText(e && e.message)); });
     }
-    function refreshClientList() {
+    function refreshClientList(forceAlerts, softReturn) {
       if (!COACH) return;
-      var st = document.getElementById('cl_status'); if (st) st.innerText = 'Actualizando…';
+      var st = document.getElementById('cl_status'); if (st && !softReturn) st.innerText = 'Actualizando…';
       var pinAtStart = COACH.pin;
+      fgBegin();
       postJson({ a: 'listar', pin: pinAtStart }).then(function(j) {
+        fgEnd();
         if (!COACH || COACH.pin !== pinAtStart) return;   // cerró sesión o cambió de coach mientras tanto
-        if (j && j.ok) { clientRows = j.rutinas || []; try { clsyIndexFromListar(j); } catch (eC) {} renderClientList(); try { alertsScan(true); } catch (e5) {} try { expdAutoSchedule(); } catch (e7) {} try { ASIST_MANUAL = true; ASIST_DONE = ''; attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e2) {} }
+        if (j && j.ok) {
+          clientRows = j.rutinas || [];
+          try { clsyIndexFromListar(j); } catch (eC) {}
+          renderClientList();
+          try { alertsScan(!!forceAlerts); } catch (e5) {}
+          if (!softReturn) {
+            try { expdAutoSchedule(); } catch (e7) {}
+            try { ASIST_MANUAL = true; ASIST_DONE = ''; attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e2) {}
+          }
+        }
         else if (j && j.error === 'pin') { coachInvalidPin(); }
         else { var s2 = document.getElementById('cl_status'); if (s2) s2.innerText = clientsErrorText(j && j.error); }
-      }).catch(function(e) { if (!COACH || COACH.pin !== pinAtStart) return; var s3 = document.getElementById('cl_status'); if (s3) s3.innerText = clientsErrorText(e && e.message); });
+      }).catch(function(e) { fgEnd(); if (!COACH || COACH.pin !== pinAtStart) return; var s3 = document.getElementById('cl_status'); if (s3) s3.innerText = clientsErrorText(e && e.message); });
     }
     function coachLogout(msg) {
       try { pushCoachLogout(); } catch (e) {}
@@ -18868,7 +19314,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         { label: '🚪 Asistencia', desc: 'Quién entrenó esta semana, lista y mensajes', fn: function() { openCoachWeek(); } },
         { label: '🏆 Ranking del mes', desc: 'Socios que vinieron en el último mes', fn: function() { tcRankOpen(); }, color: '#ffd166' },
         { label: '📁 Actualizar expedientes ahora', desc: 'Crea o actualiza en Drive el expediente de cada cliente activo para Gemini (solo administrador)', fn: function() { expdRun(); }, color: '#4dd0e1', hide: !(COACH && COACH.todos) },
-        { label: '🔄 Actualizar lista', fn: function() { refreshClientList(); }, color: '#8d99ae' },
+        { label: '🔄 Actualizar lista', fn: function() { refreshClientList(true); }, color: '#8d99ae' },
         { label: 'Cerrar sesión', fn: function() { coachLogout(); }, color: '#aaa' }
       ].filter(function(it) { return !it.hide; }));
     }
@@ -19006,6 +19452,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     var COACH_RT_IDX = 'benessere_coach_rt_idx';
     function coachCacheGet(id) { try { var o = JSON.parse(localStorage.getItem('benessere_coach_rt_' + id) || 'null'); return (o && o.p) ? o.p : null; } catch (e) { return null; } }
     function coachCacheSet(id, p) {
+      try { vidIdxPut(id, p); } catch (eI) {}
       try {
         localStorage.setItem('benessere_coach_rt_' + id, JSON.stringify({ p: p, t: Date.now() }));
         var idx = JSON.parse(localStorage.getItem(COACH_RT_IDX) || '[]').filter(function(x) { return x !== id; });
@@ -19193,14 +19640,16 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         return Promise.resolve(true);
       }
       if (st) st.innerText = '⏳ Abriendo rutina… puede tardar unos segundos';
+      fgBegin();
       return fetchRoutine(id).then(function(j) {
+        fgEnd();
         if (!j || !j.ok || !j.p) { if (st) st.innerText = 'No se pudo abrir esa rutina.'; return false; }
         var r = coachShowRoutine(id, j.p);
         if (r === 'bad') { if (st) st.innerText = 'Los datos de esa rutina están dañados.'; return false; }
         if (r === 'err') { if (st) st.innerText = 'Error al mostrar la rutina.'; return false; }
         coachCacheSet(id, j.p);
         return true;
-      }).catch(function(e) { if (st) st.innerText = clientsErrorText(e && e.message); return false; });
+      }).catch(function(e) { fgEnd(); if (st) st.innerText = clientsErrorText(e && e.message); return false; });
     }
     // Botón «Salir»: en modo coach vuelve a la lista de clientes; en el celular del cliente intenta cerrar la app y, si el navegador no lo permite, deja una pantalla de despedida
     async function salirApp() {
@@ -19217,7 +19666,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         document.body.appendChild(d);
       }, 300);
     }
-    function exitClientRoutine(noList) {
+    function exitClientRoutine(noList, opts) {
       document.querySelectorAll('#athlete_client_view .view-screen.active').forEach(function(el) { el.classList.remove('active'); });
       try { if (typeof ctClose === 'function') ctClose(); } catch (e) {}
       TRK_NS = ''; athleteRoutineId = ''; athleteActiveState = null; PRUEBA.client = false; PRUEBA.queued = false;
@@ -19225,7 +19674,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var pill = document.getElementById('coach_mode_pill'); if (pill) pill.style.display = 'none';
       var rp = document.getElementById('coach_reset_pill'); if (rp) rp.style.display = 'none'; COACH_SNAP = null;
       showBuilder();
-      if (!noList) openCoachClients();
+      if (!noList) openCoachClients(opts);
     }
 
     // ----- Botón 🏠 Inicio del constructor: en cualquier pantalla interna del modo coach vuelve a la página principal (pestaña «Planificador de Rutina») -----
@@ -19426,8 +19875,28 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     async function saveEditEx() {
       var st = athleteActiveState; if (!st || !EDX || !isCoachView()) return;
       if (!athleteRoutineId) { await appAlert('Esta rutina no tiene enlace corto, no se puede actualizar desde aquí.'); return; }
-      var pendIn = document.querySelector('#edx_modal input[data-vst="wait"]'), badIn = document.querySelector('#edx_modal input[data-vst="bad"]'), msg0 = document.getElementById('edx_msg');
-      if (pendIn || badIn) { if (msg0) { msg0.style.color = '#ff6b6b'; msg0.innerText = pendIn ? 'Espera un momento: estoy revisando el video…' : 'Ese video no se puede mostrar en la app. Pega otro enlace antes de guardar.'; } return; }
+      var btn = document.getElementById('edx_save'), msg0 = document.getElementById('edx_msg');
+      var badIn = document.querySelector('#edx_modal input[data-vst="bad"]');
+      if (badIn) { if (msg0) { msg0.style.color = '#ff6b6b'; msg0.innerText = 'Ese video no se puede mostrar en la app. Pega otro enlace antes de guardar.'; } return; }
+      var pendIns = [].slice.call(document.querySelectorAll('#edx_modal input[data-vst="wait"]'));
+      if (pendIns.length) {
+        if (btn) { btn.disabled = true; btn.innerText = 'Guardando en cuanto termine la revisión…'; }
+        if (msg0) { msg0.style.color = '#ffd60a'; msg0.innerText = '⏳ Revisando el video… se guardará solo al terminar.'; }
+        var checks = pendIns.map(function(el) {
+          var vid = ytIdStrict(el.value.trim());
+          return vid ? vidCheckQ(vid, { bg: false }).then(function(resSt) {
+            if (ytIdStrict(el.value.trim()) === vid) el.dataset.vst = (resSt === 'noembed' || resSt === 'missing') ? 'bad' : '';
+          }) : Promise.resolve();
+        });
+        await Promise.race([Promise.all(checks), new Promise(function(r) { setTimeout(r, 15000); })]);
+        var mod = document.getElementById('edx_modal');
+        if (!mod || !mod.classList.contains('active') || !athleteActiveState || !EDX) return;
+        if (document.querySelector('#edx_modal input[data-vst="bad"]')) {
+          if (btn) { btn.disabled = false; btn.innerText = 'Guardar cambios'; }
+          if (msg0) { msg0.style.color = '#ff6b6b'; msg0.innerText = 'Ese video no se puede mostrar en la app. Pega otro enlace antes de guardar.'; }
+          return;
+        }
+      }
       var d = st.routineDays[EDX.di], cur = d.items[EDX.ii]; if (!cur) return;
       var snap = JSON.stringify(st.routineDays);
       var W = EDX.w, vd = parseInt(cur.vigenciaDesde, 10) || 1;
@@ -19462,11 +19931,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           if (ytIdStrict(sb.altVideo) === sw.o) sb.altVideo = sw.url;
         }); }); });
       });
-      var btn = document.getElementById('edx_save'), msg = document.getElementById('edx_msg');
+      var msg = document.getElementById('edx_msg');
       if (btn) { btn.disabled = true; btn.innerText = 'Guardando…'; }
       var payloadText;
       try { payloadText = encodePayload(buildUltraCompactState(st)); } catch (e) { st.routineDays = JSON.parse(snap); if (btn) { btn.disabled = false; btn.innerText = 'Guardar cambios'; } if (msg) msg.innerText = 'No se pudo preparar el cambio.'; return; }
+      fgBegin();
       postJson({ a: 'actualizar', id: athleteRoutineId, p: payloadText, pin: COACH.pin }).then(function(j) {
+        fgEnd();
         if (j && j.ok) {
           closeModal('edx_modal');
           try {   // biblioteca: admin actualiza la general; coach guarda el cambio en SU biblioteca (con was = link anterior)
@@ -19484,7 +19955,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           } catch (e) {}
           coachCacheSet(athleteRoutineId, payloadText);
           pushAvisarToast(athleteRoutineId, { que: 'rutina' });
-          if (EDX_FROM_REP) {   // arregló un video reportado: de vuelta a «Mis clientes» para seguir con los demás avisos
+          if (EDX_FROM_REP) {   // arregló un video reportado: de vuelta a «Mis clientes» sin barrido inmediato (se junta 20 s después)
             EDX_FROM_REP = false;
             var rid0 = athleteRoutineId, repDone = false;
             try {   // el aviso se resuelve solo al guardar el cambio (todos los avisos repetidos del mismo ejercicio)
@@ -19495,13 +19966,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
               }
             } catch (e3) {}
             EDX_REP = null;
-            var othersP = null; try { othersP = vrepSwapAll(vidSwaps, rid0); } catch (e4) {}
-            exitClientRoutine();
+            try { vrepSwapEnqueue(vidSwaps, rid0); } catch (e4) {}
+            exitClientRoutine(false, { fromFix: true });
             showToastTop('✅ Video cambiado en la rutina de ' + (st.clientName || 'el cliente') + (repDone ? '. El aviso ya salió de la lista.' : '. Toca «Ya lo arreglé» en el aviso.'));
-            if (othersP) othersP.then(function(r2) {
-              if (r2 && (r2.ok || r2.fail)) showToastTop('✅ Revisé ' + r2.seen + ' rutinas: cambié ese video en ' + r2.ok + ' más' + (r2.fail ? ' (' + r2.fail + ' no se pudieron revisar o guardar; inténtalo de nuevo)' : '') + '.', 7000);
-              else if (r2 && r2.seen) showToastTop('✅ Revisé ' + r2.seen + ' rutinas: ninguna otra usaba ese video.', 5000);
-            });
             return;
           }
           rerenderKeepingScroll(st);
@@ -19513,6 +19980,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           if (msg) { msg.style.color = '#ff6b6b'; msg.innerText = 'No se pudo guardar: ' + updateErrorText(j && j.error); }
         }
       }).catch(function(e) {
+        fgEnd();
         st.routineDays = JSON.parse(snap);
         if (btn) { btn.disabled = false; btn.innerText = 'Guardar cambios'; }
         if (msg) { msg.style.color = '#ff6b6b'; msg.innerText = 'No se pudo guardar: ' + updateErrorText(e && e.message); }
@@ -19552,10 +20020,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var myReq = ++EDIT_REQ;
       var expectName = ''; try { clientRows.forEach(function(r) { if (r && r.id === id) expectName = r.atleta || ''; }); } catch (eN) {}
       var st = document.getElementById('cl_status'); if (st) st.innerText = '⏳ Abriendo rutina para editar… puede tardar unos segundos';
+      fgBegin();
       fetchRoutine(id).then(async function(j) {
+        fgEnd();
         if (myReq !== EDIT_REQ) return;   // ya tocó otro cliente: esta respuesta es vieja
         var state = (j && j.ok && j.p) ? decodePayload('q', j.p) : null;
         if (!state) { if (st) st.innerText = 'No se pudo abrir esa rutina.'; return; }
+        try { vidIdxPut(id, state); } catch (eI) {}
         // Seguridad: el nombre guardado dentro de la rutina debe ser el del cliente que se tocó en la lista
         if (expectName && state.clientName && !sameClientName(state.clientName, expectName)) {
           if (st) st.innerText = '⚠️ No se abrió: el enlace de ' + expectName + ' trae la rutina de ' + state.clientName + '.';
@@ -19609,7 +20080,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         document.getElementById('pend_pick_wait').onclick = function() { pendCloseOverlay('pend_edit_pick'); go('pend'); };
         document.getElementById('pend_pick_date').onclick = function() { pendCloseOverlay('pend_edit_pick'); pendChangeDateModal(id); };
         document.getElementById('pend_pick_cancel').onclick = function() { pendCloseOverlay('pend_edit_pick'); };
-      }).catch(function(e) { if (st) st.innerText = clientsErrorText(e && e.message); });
+      }).catch(function(e) { fgEnd(); if (st) st.innerText = clientsErrorText(e && e.message); });
     }
     // Clonar: abre la rutina de un cliente como base para otro. Deja en blanco todo lo personal y crea un enlace NUEVO al enviarla (la original no se toca).
     async function cloneClientRoutine(id) {
@@ -23075,6 +23546,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         setTimeout(function() { try { if (COACH) vidLibSync(false); } catch (e) {} }, 3500);
         setTimeout(function() { try { if (COACH) bibSync(false); } catch (e) {} }, 2200);
         setTimeout(function() { try { if (COACH) clsySync(false); } catch (e) {} }, 5500);
+        setTimeout(function() { try { if (COACH) vrepSwapResumeSoon(2000); } catch (e) {} }, 4000);
       }
     }
     function showBuilder() {
