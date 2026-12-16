@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-15-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-15-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -1763,7 +1763,8 @@ Cena: 1.5 palmas Proteína + 2 puños Vegetales + 1 pulgar Grasa
 
     <!-- TAB: CLASES Y RETOS -->
     <div id="tab_class" class="gen-view">
-      <section class="section-box">
+      <div id="cls_admin_bar" style="display:none; margin-bottom:12px;"></div>
+      <section class="section-box" id="cls_editor_sec">
         <div class="section-title">🎓 Clases y Retos <span class="badge">Grupal</span></div>
         <p style="font-size:0.8rem; color:var(--muted); line-height:1.5; margin-bottom:10px;">
           Pega el texto de la clase (o del reto), toca <strong>Leer</strong>, pon los videos y guárdala. También puedes pegar <strong>varias de golpe</strong> (cada una empieza con «Clase:» o «Reto:» y puede tener fecha pasada): las guardas todas juntas y marcas con una casilla cuáles quedan activas. La clase de hoy y las que habilites se verán en el mismo link para todos.
@@ -1782,7 +1783,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         <div id="clsPreview"></div>
       </section>
       <section class="section-box">
-        <div class="section-title">📚 Mis clases y retos</div>
+        <div class="section-title" id="cls_list_title">📚 Mis clases y retos</div>
         <div id="clsList"></div>
       </section>
     </div>
@@ -17508,6 +17509,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (j && j.ok) {
           COACH = { pin: pin, name: j.coach, todos: !!j.todos };
           clientRows = j.rutinas || [];
+          try { clsyIndexFromListar(j); } catch (eC) {}
           COACH_BG_CHECKED = pin;
           coachSaveSession(pin, rem, COACH);
           if (inp) inp.value = '';
@@ -17558,6 +17560,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
             if (j && j.ok) {
               COACH = { pin: saved, name: j.coach, todos: !!j.todos };
               clientRows = j.rutinas || [];
+              try { clsyIndexFromListar(j); } catch (eC) {}
               try {
                 if (localStorage.getItem(COACH_PIN_KEY) === saved) {
                   if (!localStorage.getItem(COACH_SESION_KEY)) localStorage.setItem(COACH_SESION_KEY, String(Date.now() + COACH_SESION_MS));
@@ -17733,6 +17736,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           var remEl = document.getElementById('cl_remember');
           coachSaveSession(pin, !!(remEl && remEl.checked), COACH);
           clientRows = j.rutinas || [];
+          try { clsyIndexFromListar(j); } catch (eC) {}
           renderClientList();
           try { vrepInboxRefresh(); } catch (e0) {}
           try { attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e) {}
@@ -17752,7 +17756,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var pinAtStart = COACH.pin;
       postJson({ a: 'listar', pin: pinAtStart }).then(function(j) {
         if (!COACH || COACH.pin !== pinAtStart) return;   // cerró sesión o cambió de coach mientras tanto
-        if (j && j.ok) { clientRows = j.rutinas || []; renderClientList(); try { alertsScan(true); } catch (e5) {} try { expdAutoSchedule(); } catch (e7) {} try { ASIST_MANUAL = true; ASIST_DONE = ''; attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e2) {} }
+        if (j && j.ok) { clientRows = j.rutinas || []; try { clsyIndexFromListar(j); } catch (eC) {} renderClientList(); try { alertsScan(true); } catch (e5) {} try { expdAutoSchedule(); } catch (e7) {} try { ASIST_MANUAL = true; ASIST_DONE = ''; attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e2) {} }
         else if (j && j.error === 'pin') { coachInvalidPin(); }
         else { var s2 = document.getElementById('cl_status'); if (s2) s2.innerText = clientsErrorText(j && j.error); }
       }).catch(function(e) { if (!COACH || COACH.pin !== pinAtStart) return; var s3 = document.getElementById('cl_status'); if (s3) s3.innerText = clientsErrorText(e && e.message); });
@@ -17763,6 +17767,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       try { coachOpenClear(); } catch (e) {}
       if (autosaveTimer) { clearInterval(autosaveTimer); autosaveTimer = null; }
       COACH_BOOTED_BG = false;
+      try { clsResetCoachSession(); } catch (eC) {}
       TC_VIVO = null; try { tcVivoPaint(); } catch (e) {}
       try { if (typeof ctClose === 'function') ctClose(); } catch (e) {}
       TRK_NS = ''; athleteRoutineId = ''; athleteActiveState = null; PRUEBA.client = false; PRUEBA.queued = false;
@@ -21117,20 +21122,84 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // Una clase (o reto) es una lista de bloques; cada bloque es un circuito con estaciones. Se escribe en texto plano,
     // con las mismas líneas "Circuito:" y "Estacion:" de las rutinas, más una línea inicial "Clase:" o "Reto:".
     var CLS_KEY = 'benessere_clases_v1';
+    var CLS_OWNER_KEY = 'benessere_clases_owner';
     var CLS = { lista: [], hoy: '', hoyD: '', dirty: false };
-    var CLASS_ID = 'af2c58b9b2cec8e2';   // código del link único de clases (se pega aquí tras la primera publicación, como ANNOUNCE_ID)
+    var CLASS_ID = 'af2c58b9b2cec8e2';   // código del link de clases del administrador
     var CLS_ID_KEY = 'benessere_class_id', CLS_PAY_KEY = 'benessere_class_payload';
     var CLS_ME = '';   // código del cliente que está viendo las clases desde su rutina ('' = link público)
     var CLS_VIEW = false, CLS_PREVIEW = false, CLS_DATA = null, CLS_TAB = 'hoy', CLS_SEL = { ant: -1, ret: -1 }, CLS_SHOWN = { hoy: null, ant: [], ret: [] }, CLS_PUBMSG = '';
-    function clsLinkId() { var v = CLASS_ID; if (!v) { try { v = localStorage.getItem(CLS_ID_KEY) || ''; } catch (e) {} } return v; }
+    var CLS_COACHES = { list: [], byKey: {}, linkByKey: {}, loaded: false };
+    var CLS_OTHER = null;   // solo administrador (solo lectura): { key, name, loading, err, data, linkId, openId, retoIdx }
+    function clsIsAdmin() { return !!(COACH && COACH.todos); }
+    function clsCoachKey(name) { return normName(name || (COACH && COACH.name) || ''); }
+    function clsStorageKey() {
+      var k = clsCoachKey();
+      return k ? (CLS_KEY + '_' + k) : CLS_KEY;
+    }
+    function clsCoachLinkKey(name) {
+      var k = clsCoachKey(name);
+      return k ? (CLS_ID_KEY + '_' + k) : '';
+    }
+    function clsLinkId() {
+      if (COACH && !COACH.todos) {
+        var k = clsCoachLinkKey(COACH.name);
+        if (!k) return '';
+        try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+      }
+      var v = CLASS_ID;
+      if (!v) { try { v = localStorage.getItem(CLS_ID_KEY) || ''; } catch (e) {} }
+      return v;
+    }
+    function clsSaveLinkId(id, name) {
+      if (!id) return;
+      if (COACH && !COACH.todos) {
+        var k = clsCoachLinkKey(name || COACH.name);
+        if (k) { try { localStorage.setItem(k, id); } catch (e) {} }
+        return;
+      }
+      if (!CLASS_ID) { try { localStorage.setItem(CLS_ID_KEY, id); } catch (e) {} }
+    }
+    function clsResetCoachSession() {
+      CLS = { lista: [], hoy: '', hoyD: '', dirty: false };
+      CLS_WORK = null; CLS_EDIT_ID = ''; CLS_PUBMSG = '';
+      CLS_OTHER = null;
+      CLS_COACHES = { list: [], byKey: {}, linkByKey: {}, loaded: false };
+      CLSY.last = 0; CLSY.msg = null;
+      CLS_STATS = { at: 0, n: null, hoy: 0, sem: 0, err: false, busy: false, who: [], forId: '' };
+    }
     function clsHoyId() { return (CLS.hoy && (!CLS.hoyD || CLS.hoyD >= todayIso())) ? CLS.hoy : ''; }   // pasado el día, la clase de hoy cae a la lista
     var CLS_WORK = null;      // clase leída que se está revisando (aún sin guardar)
     var CLS_EDIT_ID = '';     // id de la clase guardada que se está editando
     function clsLoad() {
-      try { var o = JSON.parse(localStorage.getItem(CLS_KEY) || 'null'); if (o && Array.isArray(o.lista)) { CLS = { lista: o.lista, hoy: o.hoy || '', hoyD: o.hoyD || '', dirty: !!o.dirty, del: o.del || {}, known: o.known || null, hu: o.hu || 0, hh: o.hh || '' }; return; } } catch (e) {}
+      var key = clsStorageKey(), ck = clsCoachKey();
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw && ck && key !== CLS_KEY) {
+          var leg = localStorage.getItem(CLS_KEY);
+          var legOwner = localStorage.getItem(CLS_OWNER_KEY) || '';
+          if (leg && (!legOwner || legOwner === ck)) {
+            raw = leg;
+            localStorage.setItem(key, leg);
+            localStorage.setItem(CLS_OWNER_KEY, ck);
+          }
+        }
+        var o = JSON.parse(raw || 'null');
+        if (o && Array.isArray(o.lista)) { CLS = { lista: o.lista, hoy: o.hoy || '', hoyD: o.hoyD || '', dirty: !!o.dirty, del: o.del || {}, known: o.known || null, hu: o.hu || 0, hh: o.hh || '' }; return; }
+      } catch (e) {}
       CLS = { lista: [], hoy: '', hoyD: '', dirty: false };
     }
-    function clsSave(clean) { if (!clean) { try { clsySchedule(); } catch (e1) {} } if (!clean) CLS.dirty = true; try { clsStamp(); } catch (e0) {} try { localStorage.setItem(CLS_KEY, JSON.stringify(CLS)); return true; } catch (e) { CLS_SAVE_ERR = 'No se pudo guardar la clase: la memoria del navegador está llena. Tu texto sigue en pantalla. Libera espacio (borra borradores viejos desde «Borradores») y vuelve a tocar Guardar.'; return false; } }
+    function clsSave(clean) {
+      if (CLS_OTHER) return false;
+      if (!clean) { try { clsySchedule(); } catch (e1) {} }
+      if (!clean) CLS.dirty = true;
+      try { clsStamp(); } catch (e0) {}
+      try {
+        var key = clsStorageKey(), ck = clsCoachKey();
+        localStorage.setItem(key, JSON.stringify(CLS));
+        if (ck) localStorage.setItem(CLS_OWNER_KEY, ck);
+        return true;
+      } catch (e) { CLS_SAVE_ERR = 'No se pudo guardar la clase: la memoria del navegador está llena. Tu texto sigue en pantalla. Libera espacio (borra borradores viejos desde «Borradores») y vuelve a tocar Guardar.'; return false; }
+    }
     var CLS_SAVE_ERR = '';
     async function clsSaveAlertIfFailed(ok) { if (!ok && CLS_SAVE_ERR) { var m = CLS_SAVE_ERR; CLS_SAVE_ERR = ''; await appAlert(m); } return ok; }
     function clsProps(str) {
@@ -21474,6 +21543,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     // Al dejar lista la clase de hoy, se publica sola para quienes tienen las clases habilitadas (si ya existe el link y hay sesión de coach)
     function clsAutoPublish() {
+      if (CLS_OTHER) return;
       if (!clsLinkId()) { clsSetPubMsg('Todavía no hay link de clases: toca «Publicar y crear el link» para que tus clientes la vean.', '#ffd166'); return; }
       clsEnsureCoach(function(ok) {
         if (ok) clsPublish(true);
@@ -21486,20 +21556,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var saved = coachPinGuardado();
       if (!saved) { cb(false); return; }
       postJson({ a: 'listar', pin: saved }).then(function(j) {
-        if (j && j.ok) { COACH = { pin: saved, name: j.coach, todos: !!j.todos }; cb(true); }
+        if (j && j.ok) { COACH = { pin: saved, name: j.coach, todos: !!j.todos }; try { clsyIndexFromListar(j); } catch (eC) {} cb(true); }
         else { if (j && j.error === 'pin') coachInvalidPin(); cb(false); }
       }).catch(function() { cb(false); });
     }
     function clsFind(id) { for (var i = 0; i < CLS.lista.length; i++) { if (CLS.lista[i].id === id) return CLS.lista[i]; } return null; }
-    function clsSetToday(id) { var c = clsFind(id); if (!c || c.k !== 'c') return; CLS.hoy = id; CLS.hoyD = c.f > todayIso() ? c.f : todayIso(); clsSave(); clsRender(); clsAutoPublish(); }
-    function clsToggleVis(id) { var c = clsFind(id); if (!c) return; c.vis = !c.vis; clsSave(); clsRender(); if (clsLinkId()) clsAutoPublish(); }
+    function clsSetToday(id) { if (CLS_OTHER) return; var c = clsFind(id); if (!c || c.k !== 'c') return; CLS.hoy = id; CLS.hoyD = c.f > todayIso() ? c.f : todayIso(); clsSave(); clsRender(); clsAutoPublish(); }
+    function clsToggleVis(id) { if (CLS_OTHER) return; var c = clsFind(id); if (!c) return; c.vis = !c.vis; clsSave(); clsRender(); if (clsLinkId()) clsAutoPublish(); }
     async function clsDelete(id) {
+      if (CLS_OTHER) return;
       var c = clsFind(id); if (!c) return;
       if (!(await appConfirm('¿Borrar "' + c.t + '"?'))) return;
       CLS.lista = CLS.lista.filter(function(x) { return x.id !== id; }); if (CLS.hoy === id) { CLS.hoy = ''; CLS.hoyD = ''; }
       clsSave(); clsRender();
     }
     function clsEdit(id) {
+      if (CLS_OTHER) return;
       var c = clsFind(id); if (!c) return;
       CLS_EDIT_ID = id; CLS_WORK = JSON.parse(JSON.stringify(c));
       document.getElementById('clsText').value = c.src || clsToText(c);
@@ -21532,14 +21604,153 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     var CLS_RSEL = 0;
     function clsRetoSel(i) { CLS_RSEL = i; clsRender(); }
+    // ----- Solo administrador: selector para ver (en solo lectura) las clases de otros coaches -----
+    function clsAdminBarRender() {
+      var bar = document.getElementById('cls_admin_bar');
+      var ed = document.getElementById('cls_editor_sec');
+      var ttl = document.getElementById('cls_list_title');
+      if (!bar) return;
+      var showSel = !!(clsIsAdmin() && (CLS_COACHES.list.length || CLS_OTHER));
+      bar.style.display = showSel ? 'block' : 'none';
+      if (ed) ed.style.display = CLS_OTHER ? 'none' : '';
+      if (ttl) ttl.innerText = CLS_OTHER ? ('📚 Clases y retos de ' + CLS_OTHER.name) : '📚 Mis clases y retos';
+      if (!showSel) { bar.innerHTML = ''; return; }
+      var curKey = CLS_OTHER ? CLS_OTHER.key : '';
+      var opts = '<option value=""' + (!curKey ? ' selected' : '') + '>Mis clases</option>' +
+        CLS_COACHES.list.map(function(c) {
+          return '<option value="' + escHtml(c.key) + '"' + (curKey === c.key ? ' selected' : '') + '>' + escHtml(c.name) + '</option>';
+        }).join('');
+      var h = '<div class="section-box" style="margin-bottom:0; padding:12px 14px;">' +
+        '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">' +
+        '<label for="cls_coach_sel" style="font-size:0.82rem; font-weight:800; color:var(--primary); margin:0; white-space:nowrap;">👥 Ver clases de:</label>' +
+        '<select id="cls_coach_sel" onchange="clsAdminSelectCoach(this.value)" style="flex:1; min-width:170px;">' + opts + '</select>' +
+        '</div>';
+      if (CLS_OTHER) {
+        h += '<div style="margin-top:10px; background:#1b282c; border:1px solid var(--primary); border-radius:10px; padding:10px 12px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">' +
+          '<div style="font-size:0.82rem; font-weight:800; color:var(--primary);">👀 Estás viendo las clases de ' + escHtml(CLS_OTHER.name) + ' (solo lectura)</div>' +
+          '<button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.76rem;" onclick="clsAdminSelectCoach(\'\')">↩ Volver a mis clases</button>' +
+          '</div>';
+      }
+      h += '</div>';
+      bar.innerHTML = h;
+    }
+    function clsAdminSelectCoach(key) {
+      if (!clsIsAdmin()) return;
+      if (!key) {
+        CLS_OTHER = null;
+        clsRender();
+        return;
+      }
+      var info = CLS_COACHES.byKey[key];
+      if (!info) { CLS_OTHER = null; clsRender(); return; }
+      CLS_OTHER = { key: key, name: info.name, loading: true, err: '', data: null, linkId: CLS_COACHES.linkByKey[key] || '', openId: '', retoIdx: 0 };
+      clsAdminBarRender();
+      clsRenderOther();
+      clsyLoadHeadsList(info.heads).then(function(recs) {
+        if (!CLS_OTHER || CLS_OTHER.key !== key) return;
+        CLS_OTHER.loading = false;
+        CLS_OTHER.data = clsyAssemble(recs);
+        clsRenderOther();
+      }).catch(function(e) {
+        if (!CLS_OTHER || CLS_OTHER.key !== key) return;
+        CLS_OTHER.loading = false;
+        CLS_OTHER.err = 'No se pudieron cargar las clases de ' + info.name + ' (' + ((e && e.message) || 'sin conexión') + ').';
+        clsRenderOther();
+      });
+    }
+    function clsOtherFind(id) {
+      var list = (CLS_OTHER && CLS_OTHER.data && CLS_OTHER.data.lista) || [];
+      for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
+      return null;
+    }
+    function clsOtherToggleOpen(id) {
+      if (!CLS_OTHER) return;
+      CLS_OTHER.openId = (CLS_OTHER.openId === id) ? '' : id;
+      clsRenderOther();
+    }
+    function clsOtherRetoSel(i) {
+      if (!CLS_OTHER) return;
+      CLS_OTHER.retoIdx = i;
+      clsRenderOther();
+    }
+    function clsOtherPlay(id) {
+      var c = clsOtherFind(id);
+      if (c) clsPlay(c);
+    }
+    function clsCopyOtherLink() {
+      if (!CLS_OTHER || !CLS_OTHER.linkId) return;
+      copyTextSilently(getAppBaseUrl() + '#i=' + CLS_OTHER.linkId);
+      showToastTop('📋 Link de ' + CLS_OTHER.name + ' copiado.');
+    }
+    function clsOtherContentHtml(c) {
+      return '<div style="margin-top:8px; padding-top:8px; border-top:1px solid #2b2b2b; font-size:0.76rem; color:#ddd; line-height:1.5;">' +
+        (c.items || []).map(function(it, bi) {
+          var cc = it.circ || {};
+          var meta = [cc.tipo ? (CLS_TIPO_NAME[cc.tipo] || cc.tipo) : '', cc.rondas ? (cc.rondas + ' rondas') : '', cc.trabajo ? ('Trabajo: ' + cc.trabajo) : '', cc.descanso ? ('Descanso: ' + cc.descanso) : '', cc.cambio ? ('Cambio: ' + cc.cambio) : '', cc.total ? ('Tiempo: ' + cc.total) : ''].filter(Boolean).join(' · ');
+          var sts = (it.sub || []).filter(function(sb) { return sb && !sb.filler; }).map(function(sb, si) {
+            var sm = [sb.reps ? sb.reps : '', sb.tempo ? ('Tempo ' + sb.tempo) : '', sb.uni ? 'Unilateral' : '', sb.notes ? sb.notes : ''].filter(Boolean).join(' · ');
+            var vb = sb.video ? ' <button type="button" class="btn btn-secondary" style="padding:2px 7px; font-size:0.68rem; margin-left:4px;" onclick="libVideoTest(' + jsArg(sb.name) + ',' + jsArg(sb.video) + ',true)">▶ Video</button>' : '';
+            return '<div style="padding:3px 0 3px 10px; border-left:2px solid #333; margin-top:3px;"><b>' + (si + 1) + '. ' + escHtml(sb.name || '') + '</b>' + (sm ? ' <span style="color:var(--muted);">— ' + escHtml(sm) + '</span>' : '') + vb + '</div>';
+          }).join('');
+          return '<div style="margin-bottom:8px;"><div style="font-weight:800; color:var(--primary);">' + (bi + 1) + ') ' + escHtml(cc.nombre || 'Bloque') + (meta ? ' <span style="font-weight:600; color:#aaa;">· ' + escHtml(meta) + '</span>' : '') + '</div>' +
+            (cc.notas ? '<div style="color:#ffd166; font-size:0.72rem; margin-top:2px;">📝 ' + escHtml(cc.notas) + '</div>' : '') + sts + '</div>';
+        }).join('') + '</div>';
+    }
+    function clsOtherRowHtml(c, isToday) {
+      var dur = clsHasOpen(c.items) ? '' : clsFmtMin(clsDuration(c.items));
+      var opened = CLS_OTHER && CLS_OTHER.openId === c.id;
+      return '<div style="background:#161616; border:1px solid #2c2c2c; border-left:4px solid ' + (isToday ? '#06d6a0' : '#444') + '; border-radius:10px; padding:10px; margin-bottom:8px;">' +
+        '<div style="font-weight:800; font-size:0.9rem; color:#fff;">' + escHtml(c.t) + (isToday ? ' <span style="font-size:0.72rem; color:#06d6a0;">⭐ Clase de hoy</span>' : '') + (c.vis && !isToday ? ' <span style="font-size:0.7rem; color:#9fe8c8;">· Visible</span>' : '') + '</div>' +
+        ((c.prog || (c.para && c.para.length)) ? '<div style="font-size:0.72rem; color:#9fe8c8; margin-top:2px;">' + (c.prog ? '📅 Programada para ' + fmtDate(c.f) : '') + (c.prog && c.para && c.para.length ? ' · ' : '') + (c.para && c.para.length ? '👤 Solo: ' + escHtml(c.para.join(', ')) : '') + '</div>' : '') +
+        '<div style="font-size:0.72rem; color:var(--muted); margin:2px 0 8px;">📅 ' + fmtDate(c.f) + (dur ? ' · ⏱ ' + dur : '') + ' · ' + (c.items || []).length + ' bloque' + ((c.items || []).length === 1 ? '' : 's') + (c.m ? ' · 💪 ' + escHtml(c.m) : '') + '</div>' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+        '<button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.74rem;" onclick="clsOtherToggleOpen(\'' + escHtml(c.id) + '\')">' + (opened ? '▲ Ocultar contenido' : '👁 Ver contenido') + '</button>' +
+        '<button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.74rem;" onclick="clsOtherPlay(\'' + escHtml(c.id) + '\')">▶ Probar</button>' +
+        '</div>' + (opened ? clsOtherContentHtml(c) : '') + '</div>';
+    }
+    function clsRenderOther() {
+      var box = document.getElementById('clsList'); if (!box || !CLS_OTHER) return;
+      clsAdminBarRender();
+      if (CLS_OTHER.loading) { box.innerHTML = '<div class="med-sum">⏳ Cargando clases de ' + escHtml(CLS_OTHER.name) + '…</div>'; return; }
+      if (CLS_OTHER.err) { box.innerHTML = '<div style="color:#ff9a9a; font-size:0.82rem;">' + escHtml(CLS_OTHER.err) + '</div>'; return; }
+      var d = CLS_OTHER.data || { lista: [], hoy: '', hoyD: '' };
+      var byDate = function(a, b) { return a.f < b.f ? 1 : (a.f > b.f ? -1 : 0); };
+      var hoyId = (d.hoy && (!d.hoyD || d.hoyD >= todayIso())) ? d.hoy : '';
+      var today = hoyId ? clsOtherFind(hoyId) : null;
+      var clases = (d.lista || []).filter(function(c) { return c.k === 'c' && c.id !== hoyId; }).sort(byDate);
+      var retos = (d.lista || []).filter(function(c) { return c.k === 'r'; }).sort(byDate);
+      var link = CLS_OTHER.linkId ? getAppBaseUrl() + '#i=' + CLS_OTHER.linkId : '';
+      var h = '<div class="med-h">Link de clases de ' + escHtml(CLS_OTHER.name) + '</div><div class="edx-sub">' +
+        (link ? '<div style="font-size:0.78rem; word-break:break-all; color:#9fe8c8; margin-bottom:6px;">' + escHtml(link) + '</div><button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:0.76rem;" onclick="clsCopyOtherLink()">📋 Copiar link</button>'
+          : '<div style="font-size:0.78rem; color:var(--muted);">' + escHtml(CLS_OTHER.name) + ' todavía no ha publicado su link de clases.</div>') +
+        '</div>' +
+        '<div class="med-h" style="margin-top:12px;">Clase de hoy</div>' + (today ? clsOtherRowHtml(today, true) : '<div class="med-sum">No tiene clase de hoy seleccionada.</div>');
+      h += '<details style="margin-top:10px;"' + (clases.length && !today ? ' open' : '') + '><summary style="cursor:pointer; font-weight:800; color:var(--primary); font-size:0.88rem; padding:6px 0;">📅 Clases anteriores (' + clases.length + ')</summary>' +
+        (clases.length ? clases.map(function(c) { return clsOtherRowHtml(c, false); }).join('') : '<div class="med-sum">Sin clases anteriores.</div>') + '</details>';
+      var ri = Math.min(CLS_OTHER.retoIdx || 0, Math.max(0, retos.length - 1));
+      h += '<div class="med-h" style="margin-top:12px;">🏆 Retos (' + retos.length + ')</div>' + (retos.length ?
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">' + retos.map(function(c, k) {
+          var on = k === ri;
+          return '<button type="button" onclick="clsOtherRetoSel(' + k + ')" style="padding:8px 12px; border-radius:999px; font-weight:800; font-size:0.78rem; cursor:pointer; border:1px solid ' + (on ? '#ff9f1c' : '#333') + '; background:' + (on ? '#ff9f1c' : '#161616') + '; color:' + (on ? '#000' : '#fff') + ';">' + escHtml(c.t) + ' · ' + fmtDate(c.f).slice(0, 5) + (c.vis ? ' ✅' : '') + '</button>';
+        }).join('') + '</div>' + clsOtherRowHtml(retos[ri], false)
+        : '<div class="med-sum">Sin retos guardados.</div>');
+      box.innerHTML = h;
+    }
     function clsRender() {
+      if (clsIsAdmin() && !CLS_COACHES.loaded && Array.isArray(clientRows) && clientRows.length) {
+        try { clsyIndexFromListar({ coach: COACH.name, rutinas: clientRows }); } catch (e) {}
+      }
+      if (CLS_OTHER && clsIsAdmin()) { clsRenderOther(); return; }
+      CLS_OTHER = null;
+      clsAdminBarRender();
       clsLoad();
       var box = document.getElementById('clsList'); if (!box) return;
       var byDate = function(a, b) { return a.f < b.f ? 1 : (a.f > b.f ? -1 : 0); };
       var hoyId = clsHoyId(), today = clsFind(hoyId), clases = CLS.lista.filter(function(c) { return c.k === 'c' && c.id !== hoyId; }).sort(byDate), retos = CLS.lista.filter(function(c) { return c.k === 'r'; }).sort(byDate);
       var lid = clsLinkId(), link = lid ? getAppBaseUrl() + '#i=' + lid : '';
-      var h = '<div class="med-h">Link de clases (uno solo para todos)</div><div class="edx-sub">' +
-        (link ? '<div style="font-size:0.78rem; word-break:break-all; color:#9fe8c8; margin-bottom:6px;">' + escHtml(link) + '</div>' : '<div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Todavía no has publicado. Al publicar por primera vez se crea el link, que ya no cambia.</div>') +
+      var linkHead = clsIsAdmin() ? 'Link de clases (uno solo para todos)' : 'Tu link de clases';
+      var h = '<div class="med-h">' + linkHead + '</div><div class="edx-sub">' +
+        (link ? '<div style="font-size:0.78rem; word-break:break-all; color:#9fe8c8; margin-bottom:6px;">' + escHtml(link) + '</div>' : '<div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Todavía no has publicado. Al publicar por primera vez se crea tu link, que ya no cambia.</div>') +
         (link && CLS.dirty ? '<div style="font-size:0.76rem; color:#ffd166; margin-bottom:6px;">⚠️ Hay cambios sin publicar: tus clientes todavía ven la versión anterior.</div>' : '') +
         '<div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-accent" id="clsPubBtn" style="flex:1; min-width:140px;" onclick="clsPublish()">📤 ' + (lid ? 'Actualizar el link' : 'Publicar y crear el link') + '</button>' +
         '<button type="button" class="btn btn-secondary" style="flex:1; min-width:120px;" onclick="clsPreviewPortada()">👁 Ver portada</button>' +
@@ -21572,7 +21783,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       try { localStorage.setItem(key, String(now)); } catch (e) {}
       postJson({ a: 'sesion', id: id, s: JSON.stringify(who && who.n ? { k: 'open', t: now, r: who.r || '', n: String(who.n).slice(0, 60) } : { k: 'open', t: now }) }).catch(function() { try { localStorage.removeItem(key); } catch (e) {} });
     }
-    var CLS_STATS = { at: 0, n: null, hoy: 0, sem: 0, err: false, busy: false, who: [] };
+    var CLS_STATS = { at: 0, n: null, hoy: 0, sem: 0, err: false, busy: false, who: [], forId: '' };
     function clsStatsHtml() {
       if (CLS_STATS.busy && CLS_STATS.n == null) return '👁 Aperturas del link: cargando…';
       if (CLS_STATS.err && CLS_STATS.n == null) return '👁 Aperturas del link: no se pudo cargar. <a href="#" onclick="clsStatsLoad(true); return false;" style="color:var(--primary);">Reintentar</a>';
@@ -21587,6 +21798,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function clsStatsLoad(force) {
       var id = clsLinkId(); if (!id || CLS_STATS.busy) return;
+      if (CLS_STATS.forId !== id) { CLS_STATS = { at: 0, n: null, hoy: 0, sem: 0, err: false, busy: false, who: [], forId: id }; }
       if (!force && CLS_STATS.n != null && Date.now() - CLS_STATS.at < 60000) return;
       CLS_STATS.busy = true; CLS_STATS.err = false;
       var paint = function() { var el = document.getElementById('clsStats'); if (el) el.innerHTML = clsStatsHtml(); };
@@ -21644,23 +21856,74 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var st = decodePayload('q', p); if (!st) return null;
       try { var o = JSON.parse(st.coachMsgBody || '{}'); return (o && typeof o === 'object' && Array.isArray(o.l)) ? o : null; } catch (e) { return null; }
     }
-    function clsyFindHeads() {   // los registros principales se encuentran por su nombre en la lista de la hoja (no hay que pegar ningún código)
+    // Indexa desde listar: descubre el link __CLASES__ del propio coach y (para el admin) la lista de otros coaches con clases
+    function clsyIndexFromListar(j) {
+      var rows = (j && Array.isArray(j.rutinas)) ? j.rutinas : [];
+      var myCoach = normName((j && j.coach) || (COACH && COACH.name) || '');
+      if (COACH && !COACH.todos && myCoach) {
+        var myLinks = rows.filter(function(r) { return r && r.id && normName(r.atleta) === '__clases__' && normName(r.coach) === myCoach; });
+        if (myLinks.length) {
+          myLinks.sort(function(a, b) { return String(a.f) < String(b.f) ? 1 : (String(a.f) > String(b.f) ? -1 : 0); });
+          clsSaveLinkId(myLinks[0].id, myCoach);
+        }
+      }
+      if (COACH && COACH.todos) {
+        var byKey = {}, linkRows = {};
+        rows.forEach(function(r) {
+          if (!r || !r.id || !r.coach) return;
+          var ck = normName(r.coach), at = normName(r.atleta);
+          if (!ck || ck === myCoach) return;
+          if (at === '__clases_lista__') {
+            if (!byKey[ck]) byKey[ck] = { key: ck, name: String(r.coach).trim(), rows: [] };
+            byKey[ck].rows.push(r);
+          } else if (at === '__clases__') {
+            if (!linkRows[ck]) linkRows[ck] = [];
+            linkRows[ck].push(r);
+          }
+        });
+        var list = [], cleanByKey = {}, linkByKey = {};
+        Object.keys(byKey).forEach(function(ck) {
+          var item = byKey[ck];
+          item.rows.sort(function(a, b) { return String(a.f) < String(b.f) ? -1 : 1; });
+          var rec = { key: ck, name: item.name, heads: item.rows.map(function(r) { return r.id; }) };
+          list.push(rec);
+          cleanByKey[ck] = rec;
+        });
+        Object.keys(linkRows).forEach(function(ck) {
+          linkRows[ck].sort(function(a, b) { return String(a.f) < String(b.f) ? 1 : (String(a.f) > String(b.f) ? -1 : 0); });
+          if (linkRows[ck][0]) linkByKey[ck] = linkRows[ck][0].id;
+        });
+        list.sort(function(a, b) { return a.name.localeCompare(b.name, 'es'); });
+        CLS_COACHES = { list: list, byKey: cleanByKey, linkByKey: linkByKey, loaded: true };
+        try { if (clsyTabOpen()) clsAdminBarRender(); } catch (e) {}
+      }
+    }
+    function clsyFindHeads() {   // solo las cabezas __CLASES_LISTA__ DEL PROPIO COACH (nunca se mezclan entre coaches)
       return postJson({ a: 'listar', pin: COACH.pin }).then(function(j) {
         if (!(j && j.ok)) { var er = new Error((j && j.error) || 'lista'); er.code = j && j.error; throw er; }
-        var rows = (j.rutinas || []).filter(function(r) { return r && r.id && normName(r.atleta) === '__clases_lista__'; });
-        rows.sort(function(a, b) { return String(a.f) < String(b.f) ? -1 : 1; });   // si hubiera varios, se prueba del más antiguo al más nuevo y gana el primero que se pueda leer
-        return rows.map(function(r) { return r.id; });
+        clsyIndexFromListar(j);
+        var myCoach = normName(j.coach || (COACH && COACH.name) || '');
+        var rows = (j.rutinas || []).filter(function(r) { return r && r.id && normName(r.atleta) === '__clases_lista__' && normName(r.coach) === myCoach; });
+        rows.sort(function(a, b) { return String(a.f) < String(b.f) ? -1 : 1; });   // entre las propias, se prueba de la más antigua a la más nueva y gana la primera legible
+        return { owner: myCoach, ids: rows.map(function(r) { return r.id; }) };
       });
     }
-    // Abre el primer registro principal legible. Los que no se pueden leer (formato viejo o dañado) se saltan; si ninguno se lee, devuelve vacío y se crea uno nuevo
+    // Abre la primera cabeza legible de una lista de códigos (usado tanto para las propias como para ver las de otro coach)
+    function clsyLoadHeadsList(ids) {
+      var i = 0;
+      function next() {
+        if (i >= ids.length) return Promise.resolve([]);
+        return clsyFetchChain(ids[i++]).catch(function(e) { if (e && e.message === 'formato') return next(); throw e; });
+      }
+      return next();
+    }
+    // Abre el primer registro principal legible DEL PROPIO COACH. Si ninguno se lee, devuelve vacío y se crea uno nuevo
     function clsyLoadChain() {
-      return clsyFindHeads().then(function(ids) {
-        var i = 0;
-        function next() {
-          if (i >= ids.length) return Promise.resolve([]);
-          return clsyFetchChain(ids[i++]).catch(function(e) { if (e && e.message === 'formato') return next(); throw e; });
-        }
-        return next();
+      return clsyFindHeads().then(function(found) {
+        return clsyLoadHeadsList(found.ids).then(function(rs) {
+          rs.owner = found.owner;
+          return rs;
+        });
       });
     }
     function clsyFetchChain(id) {
@@ -21720,6 +21983,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return chunks;
     }
     function clsyWrite(m, recs) {
+      if (CLS_OTHER || !COACH || !COACH.name) return Promise.reject(new Error('no-permiso'));
+      if (recs && recs.length && (!recs.owner || normName(recs.owner) !== normName(COACH.name))) return Promise.reject(new Error('no-permiso'));
       var chunks = clsySplit(m.lista), k = chunks.length, ids = recs.map(function(r) { return r.id; }), created = {};
       if (k > CLSY_MAX) return Promise.reject(new Error('demasiadas clases'));
       function idOf(i) { return i < ids.length ? ids[i] : created[i]; }
@@ -21755,6 +22020,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       try { if (overwrite || !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ t: new Date().toISOString(), CLS: CLS })); } catch (e) {}
     }
     function clsySync(manual) {
+      if (CLS_OTHER) return;
       if (PRUEBA && PRUEBA.on) { if (manual) clsyStatus('Estás en modo prueba (no se guarda nada). Sal de la prueba para sincronizar las clases.', '#ffd166'); return; }
       if (CLSY.busy) return;
       if (!manual && Date.now() - CLSY.last < 15000) return;
@@ -21767,6 +22033,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       clsyStatus('🔄 Sincronizando clases…', '');
       var recs = [];
       clsyLoadChain().then(function(rs) {
+        if (CLS_OTHER) return null;
         recs = rs;
         var rem = clsyAssemble(recs);
         clsLoad(); clsStamp();
@@ -21782,6 +22049,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         return clsyWrite(m, recs).then(function() { return info; });
       }).then(function(info) {
         CLSY.busy = false;
+        if (!info || CLS_OTHER) return;
         var count = info.count;
         CLSY.okMsg = '✅ Sincronizado · aquí había ' + info.aqui + ', en la hoja ' + info.hoja + ' → ahora ' + count + (info.escrito ? ' (hoja actualizada)' : ' (hoja ya al día)') + '.';
         clsyStatus(CLSY.okMsg, '#06d6a0');
@@ -21793,8 +22061,8 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         clsyStatus('No se pudo sincronizar las clases (' + escHtml(msg) + '). Tus clases siguen guardadas aquí; se reintenta solo.', '#ffd166');
       });
     }
-    document.addEventListener('visibilitychange', function() { if (!document.hidden && COACH) { try { clsySync(false); } catch (e) {} } });
-    setInterval(function() { try { if (!document.hidden && COACH && clsyTabOpen() && !(CLSY && CLSY.busy)) clsySync(false); } catch (e) {} }, 180000);   // con «Clases y Retos» abierta, se vuelve a sincronizar cada 3 min
+    document.addEventListener('visibilitychange', function() { if (!document.hidden && COACH && !CLS_OTHER) { try { clsySync(false); } catch (e) {} } });
+    setInterval(function() { try { if (!document.hidden && COACH && !CLS_OTHER && clsyTabOpen() && !(CLSY && CLSY.busy)) clsySync(false); } catch (e) {} }, 180000);   // con «Clases y Retos» abierta, se vuelve a sincronizar cada 3 min
 
     // ----- Publicar: un solo link permanente para todas las clases (atleta especial "__CLASES__") -----
     // Código corto (no reversible a simple vista) de un cliente: así el link de clases no lleva los nombres de los clientes
@@ -21826,6 +22094,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function clsSetPubMsg(txt, col) { CLS_PUBMSG = txt ? '<span style="color:' + col + ';">' + txt + '</span>' : ''; var m = document.getElementById('clsPubMsg'); if (m) m.innerHTML = CLS_PUBMSG; }
     async function clsPublish(auto) {
+      if (CLS_OTHER) return;
       if (!COACH) { clsEnsureCoach(async function(ok) { if (ok) clsPublish(auto); else { await appAlert('Primero entra a "👥 Mis clientes" con tu PIN.'); openCoachClients(); } }); return; }
       clsLoad();
       if (!clsHoyId() && !CLS.lista.some(function(c) { return c.vis || c.prog; })) { if (!(await appConfirm('No hay clase de hoy ni clases/retos habilitados. ¿Publicar la portada vacía?'))) return; }
@@ -21833,20 +22102,26 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (payloadText.length > 45000) { clsSetPubMsg('Son demasiadas clases habilitadas para un solo link. Deshabilita algunas anteriores.', '#ff6b6b'); return; }
       if (btn) { btn.disabled = true; btn.innerText = 'Publicando…'; }
       clsSetPubMsg('', '');
-      var pr = id ? postJson({ a: 'actualizar', id: id, p: payloadText, pin: COACH.pin })
-        : postJson({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__CLASES__', pin: COACH.pin }, 25000);
-      pr.then(function(j) {
+      var findOwn = (!id && COACH && !COACH.todos)
+        ? postJson({ a: 'listar', pin: COACH.pin }).then(function(j) { if (j && j.ok) clsyIndexFromListar(j); else if (j && j.error === 'pin') { coachInvalidPin(); throw new Error('pin'); } return clsLinkId(); }).catch(function(e) { if (e && e.message === 'pin') throw e; return ''; })
+        : Promise.resolve(id);
+      findOwn.then(function(useId) {
+        id = useId || '';
+        return id ? postJson({ a: 'actualizar', id: id, p: payloadText, pin: COACH.pin })
+          : postJson({ k: SHARE_KEY, p: payloadText, coach: COACH.name, atleta: '__CLASES__', pin: COACH.pin }, 25000);
+      }).then(function(j) {
         if (j && j.ok) {
           var newId = id || j.id;
-          if (!id && newId) { try { localStorage.setItem(CLS_ID_KEY, newId); } catch (e) {} }
+          if (!id && newId) clsSaveLinkId(newId);
           CLS.dirty = false; clsSave(true); clsRender();
-          clsSetPubMsg('✅ Publicado. El link no cambia: tus clientes ven la clase al abrirlo.' + ((!CLASS_ID && newId) ? '<br><span style="color:#ffd166;">Para que otros coaches/dispositivos actualicen este mismo link, hay que pegar este código en la app (CLASS_ID): <b>' + escHtml(newId) + '</b></span>' : ''), '#06d6a0');
+          var hint = (clsIsAdmin() && !CLASS_ID && newId) ? '<br><span style="color:#ffd166;">Para que otros coaches/dispositivos actualicen este mismo link, hay que pegar este código en la app (CLASS_ID): <b>' + escHtml(newId) + '</b></span>' : '';
+          clsSetPubMsg('✅ Publicado. El link no cambia: tus clientes ven la clase al abrirlo.' + hint, '#06d6a0');
         } else {
           if (j && j.error === 'pin') { coachInvalidPin(); return; }
           if (btn) { btn.disabled = false; btn.innerText = '📤 Reintentar'; }
           clsSetPubMsg('No se pudo publicar: ' + escHtml(updateErrorText(j && j.error)), '#ff6b6b');
         }
-      }).catch(function(e) { if (btn) { btn.disabled = false; btn.innerText = '📤 Reintentar'; } clsSetPubMsg('No se pudo publicar: ' + escHtml(updateErrorText(e && e.message)), '#ff6b6b'); });
+      }).catch(function(e) { if (e && e.message === 'pin') return; if (btn) { btn.disabled = false; btn.innerText = '📤 Reintentar'; } clsSetPubMsg('No se pudo publicar: ' + escHtml(updateErrorText(e && e.message)), '#ff6b6b'); });
     }
     function clsShareText() {
       var hoy = clsFind(clsHoyId()), link = getAppBaseUrl() + '#i=' + clsLinkId();
