@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-16-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-19-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -6945,14 +6945,50 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       }
     }
 
-    // Auto-guardado silencioso: se sobreescribe solo a sí mismo, nunca se carga automáticamente
+    // Auto-guardado silencioso: se sobreescribe solo a sí mismo.
+    // Si el celular recarga la app (por ejemplo, después de un rato en otra app), al volver se recupera solo lo que se estaba armando.
+    // Un constructor vacío no pisa el último auto-guardado (antes, a los 20 s de recargar se borraba el plan que se estaba armando).
+    var AUTOSAVE_MAX_MS = 24 * 3600 * 1000;
+    function builderHasContent() {
+      try {
+        var cn = document.getElementById('clientName'), name = cn ? cn.value.trim() : '';
+        return !!(name || routineDays.length > 1 || (routineDays[0] && routineDays[0].items && routineDays[0].items.length));
+      } catch (e) { return false; }
+    }
     function autosaveSilently() {
-      if (!COACH) return;
+      if (!COACH || PRUEBA.on) return;
+      var bv = document.getElementById('coach_builder_view');
+      if (!bv || !BUILDER_READY || document.body.classList.contains('fichas-only')) return;   // el constructor todavía no se ha abierto en esta visita (o es el enlace de solo fichas)
+      if (!builderHasContent()) return;
       try {
         var state = getBuilderState();
-        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ state: state, savedAt: new Date().toISOString() }));
+        var er = (typeof editingRoutine !== 'undefined' && editingRoutine) ? { id: editingRoutine.id, name: editingRoutine.name || '', coach: editingRoutine.coach || '', target: editingRoutine.target || 'cur' } : null;
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ z: draftPack(state), savedAt: new Date().toISOString(), coach: (COACH && COACH.name) || '', er: er }));
       } catch (e) {}
     }
+    function autosaveRead() {
+      try {
+        var a = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); if (!a) return null;
+        var st = a.state || (a.z ? draftUnpack(a.z) : null);
+        return st ? { state: st, savedAt: a.savedAt || '', coach: a.coach || '', er: a.er || null } : null;
+      } catch (e) { return null; }
+    }
+    // Al entrar al constructor después de que el celular recargó la app: si está vacío y hay un auto-guardado reciente del mismo coach, se recupera
+    var BUILDER_READY = false, BUILDER_RESTORE_TRIED = false;
+    function autosaveAutoRestore() {
+      if (BUILDER_RESTORE_TRIED) return; BUILDER_RESTORE_TRIED = true;
+      try {
+        if (!COACH || PRUEBA.on || document.body.classList.contains('fichas-only') || builderHasContent()) return;
+        var a = autosaveRead(); if (!a || !a.state) return;
+        var t = Date.parse(a.savedAt || ''); if (!(t > 0) || Date.now() - t > AUTOSAVE_MAX_MS) return;
+        if (a.coach && COACH.name && normName(a.coach) !== normName(COACH.name)) return;   // otro coach en el mismo celular: no se le abre lo ajeno
+        applyRestoredState(a.state);
+        if (a.er && a.er.id && normName(a.er.name || '') === normName(a.state.clientName || '')) { editingRoutine = { id: a.er.id, name: a.er.name, coach: a.er.coach, target: a.er.target || 'cur', nextRaw: null }; try { showEditBanner(''); } catch (e1) {} }
+        setDraftStatus('♻️ Recuperé lo que estabas armando (' + fmtDraftDate(a.savedAt) + ').');
+        setTimeout(function() { try { showToastTop('♻️ Recuperé el plan que estabas armando' + (a.state.clientName ? ' de ' + a.state.clientName : '') + '.', 4500); } catch (e2) {} }, 300);
+      } catch (e) {}
+    }
+    function autosaveClear() { try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {} }
 
     function fmtDraftDate(iso) {
       try {
@@ -6975,9 +7011,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var delAll = document.getElementById('draftDelAll'); if (delAll) delAll.style.display = all.length ? '' : 'none';
       if (cnt) cnt.innerText = all.length ? (q ? idx.length + ' de ' + all.length + ' borradores' : all.length + ' borrador' + (all.length === 1 ? '' : 'es')) : '';
       var auto = null;
-      if (!q) { try { auto = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch (e) {} }   // el auto-guardado solo se muestra sin búsqueda
+      if (!q) auto = autosaveRead();   // el auto-guardado solo se muestra sin búsqueda
 
       var html = '';
+      try { var su = storeUsage(); html += '<div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;">💾 Memoria usada en este navegador: ~' + (su.total * 2 / 1048576).toFixed(1) + ' MB de unos 5 MB</div>'; } catch (eSu) {}
       if (auto && auto.state) {
         html += '<div style="border:1px solid #333; border-radius:8px; padding:10px; margin-bottom:10px; background:#141414;">' +
           '<div style="font-weight:700; font-size:0.85rem; margin-bottom:2px;">🕒 Auto-guardado más reciente</div>' +
@@ -7021,7 +7058,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
 
     function loadAutosave() {
       try {
-        var auto = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null');
+        var auto = autosaveRead();
         if (!auto || !auto.state) return;
         applyRestoredState(auto.state);
         closeModal('modal_drafts');
@@ -7143,6 +7180,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       secAuto();
       switchGenTab('tab_builder', document.querySelectorAll('.gen-tab-btn')[0]);
       window.scrollTo(0, 0);
+      autosaveClear();   // empezó una rutina nueva a propósito: no se recupera la anterior al volver
       setDraftStatus('✅ Guardado. Constructor reiniciado, listo para el siguiente cliente.');
     }
 
@@ -8259,7 +8297,20 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         var SP = Storage.prototype, oGet = SP.getItem, oSet = SP.setItem, oRem = SP.removeItem, oClr = SP.clear, oKey = SP.key;
         var lenDesc = Object.getOwnPropertyDescriptor(SP, 'length');
         SP.getItem = function(k) { if (PRUEBA.on && this === window.localStorage) { k = String(k); return Object.prototype.hasOwnProperty.call(PRUEBA.data, k) ? PRUEBA.data[k] : null; } return oGet.apply(this, arguments); };
-        SP.setItem = function(k, v) { if (PRUEBA.on && this === window.localStorage) { PRUEBA.data[String(k)] = String(v); return; } return oSet.apply(this, arguments); };
+        SP.setItem = function(k, v) {
+          if (PRUEBA.on && this === window.localStorage) { PRUEBA.data[String(k)] = String(v); return; }
+          try { return oSet.apply(this, arguments); }
+          catch (err) {
+            // Memoria del navegador llena: antes, las marcas, los entrenos y el auto-guardado se perdían en silencio.
+            // Ahora se liberan copias que se pueden volver a bajar de la hoja y se intenta de nuevo.
+            if (this !== window.localStorage || !storeIsQuota(err)) throw err;
+            var self = this, args = arguments, ok = false;
+            storeFreeSpace(String(k), function() { try { oSet.apply(self, args); ok = true; return true; } catch (e2) { return false; } });
+            if (ok) return;
+            storeFullWarn();
+            throw err;
+          }
+        };
         SP.removeItem = function(k) { if (PRUEBA.on && this === window.localStorage) { delete PRUEBA.data[String(k)]; return; } return oRem.apply(this, arguments); };
         SP.clear = function() { if (PRUEBA.on && this === window.localStorage) { PRUEBA.data = {}; return; } return oClr.apply(this, arguments); };
         SP.key = function(i) { if (PRUEBA.on && this === window.localStorage) { var ks = Object.keys(PRUEBA.data); return i < ks.length ? ks[i] : null; } return oKey.apply(this, arguments); };
@@ -8268,6 +8319,81 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         PRUEBA.snapshot = function() { var d = {}; for (var i = 0, n = lenDesc.get.call(window.localStorage); i < n; i++) { var k = oKey.call(window.localStorage, i); d[k] = oGet.call(window.localStorage, k); } return d; };
       } catch (e) {}
     })();
+
+    // ----- Memoria del navegador (localStorage) -----
+    // El celular del coach guardaba una copia del historial completo de cada cliente que abría, más copias de sus rutinas.
+    // Con muchos clientes la memoria (unos 5 MB) se llenaba y lo nuevo (marcas, entrenos cerrados, cronómetro, auto-guardado del constructor)
+    // ya no se podía guardar. Aquí se mide cuánto se usa y se liberan solo copias que se vuelven a bajar de la hoja.
+    function storeIsQuota(e) {
+      if (!e) return false;
+      var n = String(e.name || ''), c = e.code;
+      return c === 22 || c === 1014 || n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(String(e.message || ''));
+    }
+    function storeRawKeys() {   // claves reales del celular (también durante el modo prueba)
+      var out = [];
+      try {
+        var ls = window.localStorage, keyFn = Storage.prototype.key, n = 0;
+        var was = PRUEBA.on; PRUEBA.on = false;
+        try { n = ls.length; for (var i = 0; i < n; i++) { var k = ls.key(i); if (k != null) out.push(k); } } finally { PRUEBA.on = was; }
+      } catch (e) {}
+      return out;
+    }
+    function storeUsage() {   // caracteres usados (aprox.) por grupo
+      var tot = 0, groups = {};
+      var was = PRUEBA.on; PRUEBA.on = false;
+      try {
+        storeRawKeys().forEach(function(k) {
+          var v = localStorage.getItem(k) || '', n = k.length + v.length; tot += n;
+          var g = k.indexOf('benessere_sess_') === 0 ? 'historiales' : k.indexOf('benessere_coach_rt_') === 0 ? 'rutinas guardadas' : k.indexOf('benessere_draft_') === 0 ? 'borradores' : k.indexOf('c:') === 0 ? 'marcas de clientes' : 'otros';
+          groups[g] = (groups[g] || 0) + n;
+        });
+      } catch (e) {} finally { PRUEBA.on = was; }
+      return { total: tot, groups: groups };
+    }
+    // Clave del historial de quien está abierto ahora (ese no se toca nunca)
+    function storeCurSessKey() { try { return (typeof athleteActiveState !== 'undefined' && athleteActiveState) ? sessKey() : ''; } catch (e) { return ''; } }
+    // Libera espacio por etapas, de lo más prescindible a lo menos, y después de cada etapa vuelve a intentar (retry() = true si ya se pudo)
+    function storeFreeSpace(keepKey, retry) {
+      var was = PRUEBA.on; PRUEBA.on = false;
+      try {
+        var keys = storeRawKeys(), curSess = storeCurSessKey(), curRt = (typeof athleteRoutineId !== 'undefined' && athleteRoutineId) ? 'benessere_coach_rt_' + athleteRoutineId : '';
+        var today = (typeof todayIso === 'function') ? todayIso() : '';
+        var drop = function(list) { var n = 0; list.forEach(function(k) { if (k !== keepKey) { try { localStorage.removeItem(k); n++; } catch (e) {} } }); return n; };
+        var stages = [
+          // 1) marcas de «ya abrió este día» de días anteriores (solo sirven para no repetir el aviso el mismo día)
+          function() { return keys.filter(function(k) { return k.indexOf('benessere_vis_') === 0 && (!today || k.slice(-10) < today); }); },
+          // 2) índices y revisiones de videos (se rehacen solos)
+          function() { return keys.filter(function(k) { return k === 'benessere_vididx_v1' || k === 'benessere_vidchk_v1'; }); },
+          // 3) copias de rutinas de clientes que el coach abrió (se vuelven a bajar de la hoja)
+          function() { return keys.filter(function(k) { return k.indexOf('benessere_coach_rt_') === 0 && k !== curRt; }); },
+          // 4) copias del historial de OTROS clientes en el celular del coach (están en la hoja; lo que falta por subir va aparte en la cola)
+          function() { return keys.filter(function(k) { return k.indexOf('benessere_sess_') === 0 && k !== curSess; }); }
+        ];
+        for (var s = 0; s < stages.length; s++) {
+          if (drop(stages[s]()) && retry()) return true;
+        }
+      } catch (e) {} finally { PRUEBA.on = was; }
+      return false;
+    }
+    // En el celular del coach: si la memoria va muy llena, se adelanta la limpieza de copias de otros clientes (las más grandes primero)
+    function storeTrimCoach() {
+      try {
+        if (!COACH) return;
+        var u = storeUsage(); if (u.total < 1800000) return;   // ~1,8 millones de caracteres: hay margen
+        var was = PRUEBA.on; PRUEBA.on = false;
+        try {
+          var curSess = storeCurSessKey(), list = storeRawKeys().filter(function(k) { return k.indexOf('benessere_sess_') === 0 && k !== curSess; })
+            .map(function(k) { return { k: k, n: (localStorage.getItem(k) || '').length }; }).sort(function(a, b) { return b.n - a.n; });
+          var left = u.total;
+          for (var i = 0; i < list.length && left > 1400000; i++) { localStorage.removeItem(list[i].k); left -= list[i].n; }
+        } finally { PRUEBA.on = was; }
+      } catch (e) {}
+    }
+    var STORE_WARNED = false;
+    function storeFullWarn() {
+      if (STORE_WARNED) return; STORE_WARNED = true;
+      setTimeout(function() { try { showToastTop('⚠️ La memoria de este navegador está llena y algo no se pudo guardar.', 7000); } catch (e) {} }, 50);
+    }
     function pruebaBanner() {
       var b = document.getElementById('prueba_pill');
       if (!PRUEBA.on) { if (b) b.remove(); return; }
@@ -23690,7 +23816,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       renderDays();
       updateModulesVisibility();
       initMeasureForm();
+      BUILDER_READY = true;
+      autosaveAutoRestore();   // si el celular recargó la app, vuelve lo que se estaba armando
       startAutosaveTimer();
+      setTimeout(storeTrimCoach, 4000);   // memoria del navegador: si va muy llena, se liberan copias de historiales de otros clientes
       try { coachHomePaint(); } catch (e) {}
       try { installBtnSync(); } catch (e) {}
       try { frLowInit(); } catch (e) {}
@@ -23709,11 +23838,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (!COACH) { coachOpenWithGate(document.body.classList.contains('fichas-only') ? 'fichas' : 'builder'); return; }
       startCoachBuilder();
     }
-    var autosaveTimer = null;
+    var autosaveTimer = null, AUTOSAVE_HOOKED = false;
     function startAutosaveTimer() {
       if (autosaveTimer) return;   // no duplicar el intervalo si showBuilder se llama más de una vez
       autosaveTimer = setInterval(autosaveSilently, 20000);   // cada 20s, en silencio, sin avisar ni interrumpir
-      window.addEventListener('beforeunload', autosaveSilently);   // último respaldo justo antes de cerrar/recargar
+      if (!AUTOSAVE_HOOKED) {
+        AUTOSAVE_HOOKED = true;
+        window.addEventListener('beforeunload', autosaveSilently);   // último respaldo justo antes de cerrar/recargar (en computadora)
+        // En el celular «beforeunload» casi nunca llega: se guarda también al salir a otra app o al apagar la pantalla
+        window.addEventListener('pagehide', autosaveSilently);
+        document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') autosaveSilently(); });
+      }
     }
     function openCoachAccess() {
       document.body.classList.remove('fichas-only');
