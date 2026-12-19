@@ -12452,7 +12452,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (isCoachView()) return false;
         var ds = (athleteActiveState && athleteActiveState.routineDays) || [];
         if (wkManual(ds)) {   // días fijados: descansa si hoy no cae ningún entreno y no hay uno atrasado esta semana
-          var pk = wkPlanPick(ds, loadWorkouts()), tw = ((new Date().getDay() + 6) % 7) + 1, pl = wkPlan(ds), tdy = todayIso();
+          var pk = wkPlanPick(ds, wkRealWorkouts()), tw = ((new Date().getDay() + 6) % 7) + 1, pl = wkPlan(ds), tdy = todayIso();
           if (Object.keys(pl).some(function(i) { return pl[i] === tw; }) || (pk && pk.due)) return false;
           return !loadWorkouts().some(function(x) { return sessDateIso(x) === tdy; });
         }
@@ -12668,6 +12668,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
     function wkRecordNoMarks(dayId, secs, silent) {
       if (secs < 600 || !athleteActiveState) return;
+      try { if (daySavedToday(dayId)) return; } catch (eS) {}   // ese día ya quedó guardado hoy con sus marcas: no se duplica «sin marcas»
       try {
         var now = new Date(), dayEl = document.getElementById(dayId);
         var hd = now.toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
@@ -12696,7 +12697,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var secs = Math.round((Date.now() - WK.start) / 1000);
       WK.start = 0; WK.dayId = ''; vivoPing(false, dayId);
       if (WK.tick) { clearInterval(WK.tick); WK.tick = null; }
-      try { localStorage.removeItem(tk(WK_KEY)); localStorage.setItem(tk('wkdur_' + dayId), String(secs)); localStorage.setItem(tk('wklast_' + dayId), String(secs)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
+      try { localStorage.removeItem(tk(WK_KEY)); localStorage.setItem(tk('wkdur_' + dayId), String(secs)); localStorage.setItem(tk('wkdurd_' + dayId), todayIso()); localStorage.setItem(tk('wklast_' + dayId), String(secs)); localStorage.removeItem(tk('wkwatch_' + dayId)); } catch (e) {}
       wkPaint(dayId);
       if (!CT.active) tmrWakeOff();
       tmrVibrate([200, 80, 200]);
@@ -12819,6 +12820,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     }
 
     function wkTakeDuration(dayId) {   // duración terminada del día (para guardarla con la sesión); la limpia al usarla
+      try {   // una duración de otro día no se le pega a este entreno (quedaba guardada y aparecía días después)
+        var dd = localStorage.getItem(tk('wkdurd_' + dayId));
+        if (dd && dd !== todayIso()) { localStorage.removeItem(tk('wkdur_' + dayId)); localStorage.removeItem(tk('wkdurd_' + dayId)); return 0; }
+      } catch (eD) {}
       var v = parseInt(localStorage.getItem(tk('wkdur_' + dayId)) || '0', 10);
       if (v > 0) { try { localStorage.removeItem(tk('wkdur_' + dayId)); } catch (e) {} wkPaint(dayId); return v; }
       return 0;
@@ -13154,12 +13159,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       for (var k = 0; k < 7; k++) { var p = sched.indexOf((dow + k) % 7); if (p >= 0) return trainIdx[p]; }
       return trainIdx[0];
     }
+    // Entrenos que cuentan para saber qué día sigue: un «sin marcas» de una fecha en la que ya guardó un entreno con marcas no cuenta
+    // (pasaba al abrir otros días después de entrenar y tocar «Terminar»: la app creía que había hecho esos días y le repetía el mismo).
+    function wkRealWorkouts() {
+      var all = loadWorkouts(), marked = {};
+      all.forEach(function(x) { if (x && (x.ex || []).length) marked[sessDateIso(x)] = 1; });
+      return all.filter(function(x) { return !(x && x.nm && !(x.ex || []).length && marked[sessDateIso(x)]); });
+    }
     function wkNextDayIndex() {   // el día que sigue después del último que entrenó (saltando descansos); sin historial usable, el que toca por el día de la semana
       var days = (athleteActiveState && athleteActiveState.routineDays) || [], trainIdx = [], li = -1;
       days.forEach(function(d, i) { if (!d.rest) trainIdx.push(i); });
       if (!trainIdx.length) return -1;
-      if (wkManual(days)) { var p = wkPlanPick(days, loadWorkouts()); return p ? p.i : trainIdx[0]; }
-      var sess = loadWorkouts().slice().sort(function(a, b) { return a.t < b.t ? -1 : 1; }), last = sess.length ? sess[sess.length - 1] : null;
+      if (wkManual(days)) { var p = wkPlanPick(days, wkRealWorkouts()); return p ? p.i : trainIdx[0]; }
+      var sess = wkRealWorkouts().slice().sort(function(a, b) { return a.t < b.t ? -1 : 1; }), last = sess.length ? sess[sess.length - 1] : null;
       if (!last || !last.day) return wkWeekdayIndex(trainIdx);
       days.forEach(function(d, i) { if (normName(d.title) === normName(last.day)) li = i; });
       if (li < 0) return wkWeekdayIndex(trainIdx);
@@ -13257,7 +13269,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (idx < 0 || !days[idx]) return;
         var today = todayIso();
         if (loadWorkouts().some(function(s) { return sessDateIso(s) === today; })) return;   // hoy ya entrenó: no se le insiste
-        var pk = wkManual(days) ? wkPlanPick(days, loadWorkouts()) : null;
+        var pk = wkManual(days) ? wkPlanPick(days, wkRealWorkouts()) : null;
         if (pk && !pk.due) return;   // con días fijados, hoy no le toca ninguno
         for (var j = 0; j < cards.length; j++) if (cards[j].getAttribute('data-day') === days[idx].id) { cards[j].classList.add('day-sug'); if (pk && pk.late) cards[j].classList.add('day-late'); }
       } catch (e) {}
@@ -17191,7 +17203,18 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var dayEl = document.getElementById(dayId), dt = normName(dayEl ? (dayEl.getAttribute('data-day-title') || '') : ''), today = todayIso();
       return loadWorkouts().some(function(x) { return sessDateIso(x) === today && normName(x.day) === dt && (x.ex || []).length; });
     }
+    // Ya entrenó hoy otro día y solo abrió este para verlo (sin marcas, sin cronómetro, sin bloques hechos): no se registra nada
+    function dayOnlyPeek(dayId) {
+      try {
+        if (WK.start && WK.dayId === dayId) return false;
+        if (dayHasMarks(dayId) || nmTodayFor(dayId) || daySavedToday(dayId)) return false;
+        var today = todayIso(); if (!loadWorkouts().some(function(x) { return sessDateIso(x) === today; })) return false;
+        var bl = guideBlocks(dayId), st = bl.length ? gdStatus(dayId, bl) : [];
+        return !st.some(function(x) { return x === 'done' || x === 'pend' || x === 'here'; });
+      } catch (e) { return false; }
+    }
     async function dayClose(dayId) {
+      if (dayOnlyPeek(dayId)) { closeModal(dayId); try { window.scrollTo(0, 0); } catch (e) {} return; }
       var blocks = guideBlocks(dayId), st = blocks.length ? gdStatus(dayId, blocks) : [], left = st.filter(function(x) { return x !== 'done'; }).length;
       if (left > 0 && !(await appConfirm('Aún ' + (left === 1 ? 'te falta 1 bloque' : 'te faltan ' + left + ' bloques') + '. ¿Cerrar el entreno de todos modos?\n\nPodrás volver a este día y terminarlos hasta el domingo.'))) return;
       try { gdLeftSave(dayId, blocks, st); } catch (e) {}
@@ -17251,7 +17274,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var saved = (ctx && ctx.saved !== undefined) ? ctx.saved : (daySavedToday(dayId) && !marks);
       if (saved || (!marks && !N && nmTodayFor(dayId))) { bar.style.display = 'none'; return; }
       bar.style.display = 'flex';
-      var label = marks ? '🏁 Terminar y guardar' : '✅ Terminar (ya entrené hoy)';
+      var label = marks ? '🏁 Terminar y guardar' : (dayOnlyPeek(dayId) ? '↩ Volver al inicio' : '✅ Terminar (ya entrené hoy)');
       var btn = document.getElementById('day_bar_end_' + dayId);
       if (btn && btn.getAttribute('data-lbl') !== label) { btn.innerText = label; btn.setAttribute('data-lbl', label); }
     }
