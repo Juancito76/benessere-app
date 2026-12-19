@@ -13159,12 +13159,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       for (var k = 0; k < 7; k++) { var p = sched.indexOf((dow + k) % 7); if (p >= 0) return trainIdx[p]; }
       return trainIdx[0];
     }
-    // Entrenos que cuentan para saber qué día sigue: un «sin marcas» de una fecha en la que ya guardó un entreno con marcas no cuenta
-    // (pasaba al abrir otros días después de entrenar y tocar «Terminar»: la app creía que había hecho esos días y le repetía el mismo).
+    // Entrenos que cuentan para saber qué día sigue: un «sin marcas» creado a los pocos minutos (30 o menos) de guardar otro entreno con marcas
+    // ese mismo día no cuenta (pasaba al abrir otros días justo después de entrenar y tocar «Terminar»: la app creía que había hecho esos días
+    // y le repetía el mismo). Un segundo entreno de verdad el mismo día tarda más que eso, así que sigue contando.
     function wkRealWorkouts() {
       var all = loadWorkouts(), marked = {};
-      all.forEach(function(x) { if (x && (x.ex || []).length) marked[sessDateIso(x)] = 1; });
-      return all.filter(function(x) { return !(x && x.nm && !(x.ex || []).length && marked[sessDateIso(x)]); });
+      all.forEach(function(x) { if (x && (x.ex || []).length) { var dk = sessDateIso(x); (marked[dk] = marked[dk] || []).push(Date.parse(x.t || '') || 0); } });
+      return all.filter(function(x) {
+        if (!(x && x.nm && !(x.ex || []).length)) return true;
+        var ts = Date.parse(x.t || '') || 0, list = marked[sessDateIso(x)] || [];
+        return !list.some(function(m) { return m && ts >= m && ts - m <= 30 * 60000; });
+      });
     }
     function wkNextDayIndex() {   // el día que sigue después del último que entrenó (saltando descansos); sin historial usable, el que toca por el día de la semana
       var days = (athleteActiveState && athleteActiveState.routineDays) || [], trainIdx = [], li = -1;
@@ -17203,7 +17208,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var dayEl = document.getElementById(dayId), dt = normName(dayEl ? (dayEl.getAttribute('data-day-title') || '') : ''), today = todayIso();
       return loadWorkouts().some(function(x) { return sessDateIso(x) === today && normName(x.day) === dt && (x.ex || []).length; });
     }
-    // Ya entrenó hoy otro día y solo abrió este para verlo (sin marcas, sin cronómetro, sin bloques hechos): no se registra nada
+    // Ya guardó hoy otro día y este no tiene marcas, cronómetro ni bloques hechos: antes de registrarlo como entrenado «sin marcas», se le pregunta
     function dayOnlyPeek(dayId) {
       try {
         if (WK.start && WK.dayId === dayId) return false;
@@ -17214,7 +17219,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       } catch (e) { return false; }
     }
     async function dayClose(dayId) {
-      if (dayOnlyPeek(dayId)) { closeModal(dayId); try { window.scrollTo(0, 0); } catch (e) {} return; }
+      if (dayOnlyPeek(dayId)) {
+        var otro = ''; try { var tdy0 = todayIso(), w0 = loadWorkouts().filter(function(x) { return sessDateIso(x) === tdy0 && x.day; }); otro = w0.length ? w0[w0.length - 1].day : ''; } catch (e0) {}
+        var yes = await appConfirm('Hoy ya guardaste ' + (otro ? '«' + otro + '»' : 'un entreno') + '.\n\n¿También hiciste hoy «' + wkDayName(dayId) + '»?\n\nAceptar = sí, lo entrené (queda registrado sin marcas; si anotaste pesos, primero escríbelos)\nCancelar = no, solo lo estaba viendo');
+        if (!yes) { closeModal(dayId); try { window.scrollTo(0, 0); } catch (e) {} return; }
+      }
       var blocks = guideBlocks(dayId), st = blocks.length ? gdStatus(dayId, blocks) : [], left = st.filter(function(x) { return x !== 'done'; }).length;
       if (left > 0 && !(await appConfirm('Aún ' + (left === 1 ? 'te falta 1 bloque' : 'te faltan ' + left + ' bloques') + '. ¿Cerrar el entreno de todos modos?\n\nPodrás volver a este día y terminarlos hasta el domingo.'))) return;
       try { gdLeftSave(dayId, blocks, st); } catch (e) {}
@@ -17274,7 +17283,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var saved = (ctx && ctx.saved !== undefined) ? ctx.saved : (daySavedToday(dayId) && !marks);
       if (saved || (!marks && !N && nmTodayFor(dayId))) { bar.style.display = 'none'; return; }
       bar.style.display = 'flex';
-      var label = marks ? '🏁 Terminar y guardar' : (dayOnlyPeek(dayId) ? '↩ Volver al inicio' : '✅ Terminar (ya entrené hoy)');
+      var label = marks ? '🏁 Terminar y guardar' : '✅ Terminar (ya entrené hoy)';
       var btn = document.getElementById('day_bar_end_' + dayId);
       if (btn && btn.getAttribute('data-lbl') !== label) { btn.innerText = label; btn.setAttribute('data-lbl', label); }
     }
