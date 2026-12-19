@@ -9049,6 +9049,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       loadTracker();
       autoPrefillAll();
       wkRestore();
+      try { marksAutoArchive(); } catch (eMa) { console.error(eMa); }   // marcas de un día anterior que quedaron sin cerrar: se guardan solas
       try { guidePaintAll(); } catch (e) {}   // bloques cerrados en pestañas; el primero parpadea "inicia aquí"
       try { pendAfterRender(state); } catch (ePa) { console.error(ePa); }   // avisos de rutina en espera / "hoy iniciamos nueva rutina"
     }
@@ -9056,7 +9057,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
     // ----- Rutina en espera: avisos al cliente -----
     // Borra las marcas y los "completado" de la rutina anterior (el Historial de Cargas no se toca: ahí quedan sus pesos)
     function pendClearTracker() {
-      var pre = ['pw_', 'pr_', 'alc_', 'nsets_', 'wkdur_', 'wknm_', 'wkwatch_', 'wksc_pend', 'wklast_', 'gdst_', 'gdleft_', 'hist_'].map(function(x) { return tk(x); }), kill = [];
+      var pre = ['pw_', 'pr_', 'alc_', 'nsets_', 'wkdur_', 'wknm_', 'wkwatch_', 'wksc_pend', 'wklast_', 'gdst_', 'gdleft_', 'hist_', 'mkat_'].map(function(x) { return tk(x); }), kill = [];
       try {
         for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && pre.some(function(p) { return k.indexOf(p) === 0; })) kill.push(k); }
         kill.forEach(function(k) { localStorage.removeItem(k); });
@@ -9711,6 +9712,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       if (inp && inp.id) {
         if (inp.classList && inp.classList.contains('prefilled')) inp.classList.remove('prefilled');
         localStorage.setItem(tk(inp.id), inp.value);
+        if (String(inp.value || '').trim() && /^p[wr]_/.test(inp.id)) { try { var mkD = dayIdOfEl(inp); if (mkD) localStorage.setItem(tk('mkat_' + mkD), todayIso()); } catch (eMk) {} }   // fecha en que anotó marcas en ese día
         var h = inp.closest && inp.closest('.set-rows[data-key]');
         if (h) refreshSetSummary(h.getAttribute('data-key'));
         return;
@@ -9791,6 +9793,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return 'Hola, ' + (compuesto ? p[0] + ' ' + p[1] : p[0]);
     }
     var APP_NOTICES = [
+      { id: '2026-12-19-marcas-solas', title: '💾 Tus marcas ya no se pierden', text: 'Si anotas tus pesos y sales de la app sin tocar «Terminar entreno», la próxima vez que entres otro día tus marcas se guardan solas en tu Historial de Cargas, con la fecha en que entrenaste, y la app te sugiere el día que sigue.' },
       { id: '2026-12-13-calendario-periodo', title: '🗓️ Calendario de periodo renovado', text: 'En rutinas de mujeres, «Mi calendario de periodo» (en «Datos y asistencia», opcional) ahora muestra el día de tu ciclo, la fase y duración estimada, selector de mes, ventana fértil y ovulación estimadas, días con datos registrados y el resumen de tus últimos 6 periodos. Es un cálculo aproximado y no sirve como método anticonceptivo.' },
       { id: '2026-12-08-boton-iniciar', title: '▶ Botón «Iniciar» más grande y redondo', text: 'Al abrir un bloque, el botón «▶ INICIAR» de la franja de arriba ahora es redondo y más grande, para tocarlo con más comodidad.' },
       { id: '2026-12-08-medidas-ciclo', title: '📅 Ciclo en tus mediciones', text: 'En fichas de mujeres, al registrar una medición en «Datos y asistencia» ahora puedes marcar opcionalmente el momento del ciclo ese día (y la etapa a partir de los 40 años). Queda como etiqueta en el historial de mediciones.' },
@@ -10455,18 +10458,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       try { window.scrollTo(0, 0); } catch (e) {}
       return r;
     }
-    function archiveCurrentDayCore(dayId) {
+    // opts.silent: guardado automático de marcas que quedaron sin cerrar (sin ventanas); opts.at = fecha en que se entrenó; opts.sc = entreno que se cerró solo
+    function archiveCurrentDayCore(dayId, opts) {
+      opts = opts || {};
       var dayEl = document.getElementById(dayId);
+      if (!dayEl) return null;
       var boxes = dayEl.querySelectorAll('.exercise-variant:not([style*="display: none"]) .exercise-item-box:not(.alt-off)');
       var ok = false;
       boxes.forEach(function(b) { if (readBoxSets(b).counted) ok = true; });
-      if (!ok) { dayCloseNoMarks(dayId); return; }   // sin pesos anotados no se bloquea: el entreno se cierra igual (hay quien usa la rutina solo de guía)
+      if (!ok) { if (!opts.silent) dayCloseNoMarks(dayId); return null; }   // sin pesos anotados no se bloquea: el entreno se cierra igual (hay quien usa la rutina solo de guía)
 
       congratsCommit();   // si quedó una sesión anterior sin enviar, se envía primero
-      var now = new Date();
+      var now = opts.at ? new Date(opts.at) : new Date();
+      if (isNaN(now.getTime())) now = new Date();
       var dateFormatted = now.toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' });
       var timeFormatted = now.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
-      var fullDateStr = dateFormatted + ' ' + timeFormatted;
+      var fullDateStr = opts.noTime ? dateFormatted : dateFormatted + ' ' + timeFormatted;
       var sessEx = [];
 
       boxes.forEach(function(box) {
@@ -10489,8 +10496,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       // Además de la última marca por ejercicio, se guarda la sesión completa con su fecha (cada guardado suma una nueva)
       var newSess = null;
       if (sessEx.length) {
-        if (WK.start && WK.dayId === dayId) wkEnd(dayId, true, true);   // si olvidó tocar "Final del entrenamiento", se cierra al guardar
-        newSess = { d: todayIso(), t: now.toISOString(), hd: fullDateStr, day: dayEl.getAttribute('data-day-title') || '', ex: sessEx };
+        if (!opts.silent && WK.start && WK.dayId === dayId) wkEnd(dayId, true, true);   // si olvidó tocar "Final del entrenamiento", se cierra al guardar
+        newSess = { d: opts.at ? isoOfDate(now) : todayIso(), t: (opts.at ? new Date() : now).toISOString(), hd: fullDateStr, day: dayEl.getAttribute('data-day-title') || '', ex: sessEx };
+        if (opts.sc) newSess.sc = 1;
+        if (opts.silent) newSess.au = 1;   // guardado automático: el cliente salió sin tocar «Terminar entreno»
         var wkSecs = wkTakeDuration(dayId);
         if (wkSecs > 0) { newSess.dur = wkSecs; newSess.kc = kcalEstimate(wkSecs); }
         var wkw = wkTakeWatch(dayId);
@@ -10505,8 +10514,11 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           try { localStorage.removeItem(tk('wknm_' + dayId)); } catch (e) {}
         }
         addSession(newSess);
-        CONGRATS_PENDING = newSess;   // se sube a la hoja al cerrar la ventana final, con lo que anote del reloj (si no, la sincronización lo sube después)
+        if (opts.silent) { if (!opts.noPush) pushSession(newSess); }   // sin ventana final: se sube de una vez (el que se cerró solo se sube al contestar cuánto duró)
+        else CONGRATS_PENDING = newSess;   // se sube a la hoja al cerrar la ventana final, con lo que anote del reloj (si no, la sincronización lo sube después)
       }
+      try { localStorage.removeItem(tk('mkat_' + dayId)); } catch (eMk) {}
+      if (opts.silent) { loadTracker(); autoPrefillDay(dayId); return newSess; }
       loadTracker();
       autoPrefillDay(dayId);   // el día queda cargado con lo último de cada ejercicio, listo para la próxima vez
       lastActiveDayId = dayId;
@@ -12578,6 +12590,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var d0 = new Date(startTs), title = '';
       (st.routineDays || []).forEach(function(x) { if (x.id === dayId) title = x.title || ''; });
       var hd = d0.toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d0.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
+      // Si dejó marcas anotadas, se guardan con el entreno (antes se registraba «sin marcas» y sus pesos quedaban sueltos en el día)
+      var withMarks = null;
+      try { withMarks = archiveCurrentDayCore(dayId, { silent: true, at: startTs, sc: true, noPush: true }); } catch (eA) { console.error(eA); }
+      if (withMarks) {
+        try { localStorage.setItem(tk('wksc_pend'), withMarks.t); } catch (e0) {}
+        wkScAsk(withMarks.t);
+        return;
+      }
       var sess = { d: isoOfDate(d0), t: new Date().toISOString(), hd: hd, day: title, ex: [], nm: 1, sc: 1 };
       if (COACH) sess.o = COACH.name;
       addSession(sess);
@@ -12701,6 +12721,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (!closedStale) { var pend = localStorage.getItem(tk('wksc_pend')); if (pend) wkScAsk(pend); }   // quedó una pregunta de duración sin contestar
       } catch (e) {}
       ((athleteActiveState && athleteActiveState.routineDays) || []).forEach(function(d) { wkPaint(d.id); });
+    }
+    // El cliente anotó sus pesos y salió sin tocar «Terminar entreno» (y sin cronómetro): antes esas marcas se quedaban sueltas en el día,
+    // no pasaban al historial y la app le seguía sugiriendo el mismo día. Al volver otro día, se guardan solas con la fecha en que las anotó.
+    function marksAutoArchive() {
+      if (!athleteActiveState || (typeof PRUEBA !== 'undefined' && PRUEBA.preview)) return;
+      var today = todayIso(), n = 0;
+      (athleteActiveState.routineDays || []).forEach(function(d) {
+        if (!d || d.rest) return;
+        if (WK.start && WK.dayId === d.id) return;   // entreno en marcha: se respeta
+        var at = ''; try { at = localStorage.getItem(tk('mkat_' + d.id)) || ''; } catch (e) {}
+        if (!isIsoDate(at) || at >= today) return;   // anotadas hoy (puede seguir entrenando) o sin fecha (marcas de antes de este cambio)
+        if (!dayHasMarks(d.id)) { try { localStorage.removeItem(tk('mkat_' + d.id)); } catch (e2) {} return; }
+        var s = archiveCurrentDayCore(d.id, { silent: true, at: at + 'T12:00:00', noTime: true });
+        if (s) n++;
+      });
+      if (n) { try { athWeekPanel(); wkSuggestPaint(); } catch (e3) {} }
     }
     // ----- Calorías estimadas (etapa 2) -----
     var WK_MET = 5;   // equivalente metabólico medio de un entreno de fuerza/funcional (3.5 suave – 8 muy intenso)
