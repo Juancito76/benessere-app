@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-22-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-22-e';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -25537,13 +25537,13 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }
         var fl = jf.fichas || [], fRow = fichaFind(targetName, fl);
         if (!fRow) { sinPapelDropClient(k); return; }
+        var curRec = sinPapelLoadPend()[k];
+        if (!curRec) return;
+        snapV = Number(curRec.v) || 0;
+        pendingDates = Array.isArray(curRec.d) ? curRec.d.slice() : [];
+        snapDv = {};
+        pendingDates.forEach(function(dt) { snapDv[dt] = sinPapelDateVer(curRec, dt); });
         return postJson({ a: 'ficha', pin: pin, c: fRow.c }, 30000).then(function(j) {
-          var curRec = sinPapelLoadPend()[k];
-          if (!curRec) return;
-          snapV = Number(curRec.v) || 0;
-          pendingDates = Array.isArray(curRec.d) ? curRec.d.slice() : [];
-          snapDv = {};
-          pendingDates.forEach(function(dt) { snapDv[dt] = sinPapelDateVer(curRec, dt); });
           if (!j || !j.ok || !j.p) {
             if (j && j.error === 'pin') invalidPin = true;
             else if (j && (j.error === 'permiso' || j.error === 'no-permiso')) permDenied = true;
