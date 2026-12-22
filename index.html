@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-22-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-22-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -8602,6 +8602,10 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var enc = encodeURIComponent(text);
       var waUrl = phone ? ('https://wa.me/' + phone + '?text=' + enc) : ('https://wa.me/?text=' + enc);
       lastShare = { text: text, waUrl: waUrl };
+
+      var planStateSnap = null;
+      try { planStateSnap = JSON.parse(JSON.stringify(state)); } catch (ePC0) { planStateSnap = state; }
+      try { planCopia(state && state.clientName, planStateSnap); } catch (ePC) {}
 
       var isShort = link.indexOf('#i=') !== -1;
       if (isShort) { try { espDone(state.clientName); } catch (eE) {} }
@@ -18906,6 +18910,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           if (inp) inp.value = '';
           if (msg) msg.innerText = '';
           coachFinishEnter();
+          try { if (COACH.todos) sinPapelReintentar(); } catch (eSP) {}
         } else {
           if (j && j.error === 'pin') coachClearSession();
           if (msg) { msg.style.color = '#ff6b6b'; msg.innerText = clientsErrorText(j && j.error); }
@@ -18944,6 +18949,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         try { var cfg = JSON.parse(localStorage.getItem(COACH_CFG_KEY) || '{}'); fallbackName = (cfg && cfg.name) || ''; } catch (e) {}
         COACH = { pin: saved, name: (meta && meta.name) || fallbackName, todos: !!(meta && meta.todos) };
         coachFinishEnter();
+        try { if (COACH.todos) setTimeout(sinPapelReintentar, 1500); } catch (eSP0) {}
         if (COACH_BG_CHECKED !== saved) {
           COACH_BG_CHECKED = saved;
           postJson({ a: 'listar', pin: saved }).then(function(j) {
@@ -18952,6 +18958,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
               COACH = { pin: saved, name: j.coach, todos: !!j.todos };
               clientRows = j.rutinas || [];
               try { clsyIndexFromListar(j); } catch (eC) {}
+              try { if (COACH.todos) sinPapelReintentar(); } catch (eSP) {}
               try {
                 if (localStorage.getItem(COACH_PIN_KEY) === saved) {
                   if (!localStorage.getItem(COACH_SESION_KEY)) localStorage.setItem(COACH_SESION_KEY, String(Date.now() + COACH_SESION_MS));
@@ -19135,6 +19142,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           try { attLoad(); attFromServer(function() { try { renderClientList(); } catch (e) {} try { asistAutoPush(); } catch (e3) {} }); } catch (e) {}
           try { alertsScan(true); } catch (e4) {}
           try { expdAutoSchedule(); } catch (e6) {}
+          try { if (COACH.todos) sinPapelReintentar(); } catch (eSP) {}
           try { tcVivoLoad(); } catch (e7) {}
           try { autoLinkSoon(); } catch (e8) {}
         } else {
@@ -20579,6 +20587,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       btn.disabled = true; btn.innerText = 'Actualizando…';
       var prevObj = '', newObj = String((state.measures && state.measures.m_objetivo) || '').trim();
       if (newObj === '-') newObj = '';
+      var planStateSnap = null;
       // Siempre se parte de lo último que hay en la hoja para preservar rutina en espera, fases, mensajes directos y pesaje
       var prep = fetchRoutine(editingRoutine.id).then(function(jj) {
         if (!jj || !jj.ok || !jj.p) throw new Error('respuesta');
@@ -20593,10 +20602,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         if (editWaiting) {
           // La fecha de inicio de la rutina en espera NO se toca al editarla: se conserva la que ya tenía (si no, tomaba la «Fecha» del texto o del formulario y se adelantaba)
           try { var cur0 = decodePayload('q', jj.p); if (cur0 && cur0.next && isIsoDate(cur0.next.startDate)) state.startDate = cur0.next.startDate; } catch (eK) {}
+          try { planStateSnap = JSON.parse(JSON.stringify(state)); } catch (ePC1) { planStateSnap = state; }
           var np = payloadWithNext(jj.p, buildUltraCompactState(state));
           if (!np) throw new Error('respuesta');
           return np;
         }
+        try { planStateSnap = JSON.parse(JSON.stringify(state)); } catch (ePC2) { planStateSnap = state; }
         var spOld = payloadSplit(jj.p), spNew = payloadSplit(payloadText);
         if (!spOld || !spNew) return payloadText;
         var curOld = decodePayload('q', jj.p), wasDue = !!(curOld && pendDue(curOld));
@@ -20615,6 +20626,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         btn.disabled = false;
         if (j && j.ok) {
           try { coachCacheSet(editingRoutine.id, payloadText); } catch (eC) {}
+          try { planCopia(editingRoutine.name || (planStateSnap && planStateSnap.clientName), planStateSnap || state); } catch (ePC3) {}
           if (newObj && newObj !== prevObj) { try { fichaObjetivoDesdeRutina(editingRoutine.name, newObj); } catch (eO2) {} }
           if (!editWaiting) pushAvisarToast(editingRoutine.id, { que: 'rutina' });
           var t = new Date();
@@ -24717,7 +24729,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var perfil = fichaPerfilFromForm(), log = normalizeMeasureLog(measureLog);
       fichaSet('Creando la ficha…');
       return postJson({ a: 'ficha_guardar', pin: pin, n: nm, p: fichaEncode(fichaBuild(perfil, log, FICHA.notes, FICHA.texts, FICHA.authors, FICHA.dc, [])), r: fichaSummary(perfil, log) }, 30000).then(function(j) {
-        if (j && j.ok) { FICHA.base = fichaCloneLog(log); FICHA.hist = []; FICHA.c = j.c; FICHA.t = j.t || ''; FICHA.rev = j.rev || ''; FICHA.dirty = false; FICHA.listAt = 0; fichaRenderPanel(); fichaSet('✅ Ficha ' + j.c + ' creada para ' + nm + '.', 'ok'); fichaLoadList(true); return true; }
+        if (j && j.ok) { FICHA.base = fichaCloneLog(log); FICHA.hist = []; FICHA.c = j.c; FICHA.t = j.t || ''; FICHA.rev = j.rev || ''; FICHA.dirty = false; FICHA.listAt = 0; fichaRenderPanel(); fichaSet('✅ Ficha ' + j.c + ' creada para ' + nm + '.', 'ok'); try { sinPapelProgramar(nm, log.map(function(e) { return e.d; })); } catch (eSP) {} fichaLoadList(true); return true; }
         else { FICHA.name = ''; if (j && j.error === 'pin') { coachInvalidPin(); return false; } fichaSet('⚠️ ' + fichaErrText(j), 'err'); return false; }
       }).catch(function() { FICHA.name = ''; fichaSet('⚠️ Sin conexión.', 'err'); return false; });
     }
@@ -24746,11 +24758,17 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return postJson({ a: 'ficha_guardar', pin: pin, c: FICHA.c, n: FICHA.name, p: payload, rev: FICHA.rev, r: fichaSummary(perfil, log) }, 30000).then(function(j) {
         FICHA.saving = false;
         if (j && j.ok) {
+          var spDates = [];
+          try {
+            var bmSp = {}; (FICHA.base || []).forEach(function(e) { if (e && isIsoDate(e.d)) bmSp[e.d] = e.v; });
+            log.forEach(function(e) { if (e && isIsoDate(e.d) && (!bmSp[e.d] || !sameValues(bmSp[e.d], e.v))) spDates.push(e.d); });
+          } catch (eSP0) {}
           FICHA.rev = j.rev || FICHA.rev; if (j.t) FICHA.t = j.t; FICHA.dirty = false;
           FICHA.hist = newHist; FICHA.base = fichaCloneLog(log); fichaRenderPanel();
           var now = new Date(); fichaSet('✅ Guardado en la ficha ' + FICHA.c + ' · ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()), 'ok');
           var row = (FICHA.list || []).filter(function(f) { return f.c === FICHA.c; })[0];
           if (row) { var s = fichaSummary(perfil, log); row.k = String(s.k); row.f = s.f; row.p = s.p == null ? '' : String(s.p); row.g = s.g == null ? '' : String(s.g); }
+          try { sinPapelProgramar(FICHA.name, spDates); } catch (eSP) {}
           try { fichaAutoSyncRoutine(pin); } catch (e) {}   // la medición también llega a la rutina del cliente (su app la lee de ahí si el nombre de la ficha no coincide exacto)
           if (FICHA.again) { FICHA.again = false; FICHA.dirty = true; return fichaSaveNow(); }
           return true;
@@ -24843,14 +24861,14 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       Promise.resolve(ready).then(function() {
         var f = fichaFind(name);
         var norm = normalizeMeasureLog(log);
-        if (!f) return postJson({ a: 'ficha_guardar', pin: pin, n: String(name).trim(), p: fichaEncode(fichaBuild({ nombre: String(name).trim() }, norm, {}, {}, savedDate ? (function() { var a = {}; a[savedDate] = fichaWho(); return a; })() : {}, [], [])), r: fichaSummary({}, norm) }, 30000).then(function(j) { if (j && j.ok) { FICHA.listAt = 0; showToastTop('🗂️ Ficha de ' + name + ' creada en la hoja'); } });
+        if (!f) return postJson({ a: 'ficha_guardar', pin: pin, n: String(name).trim(), p: fichaEncode(fichaBuild({ nombre: String(name).trim() }, norm, {}, {}, savedDate ? (function() { var a = {}; a[savedDate] = fichaWho(); return a; })() : {}, [], [])), r: fichaSummary({}, norm) }, 30000).then(function(j) { if (j && j.ok) { FICHA.listAt = 0; showToastTop('🗂️ Ficha de ' + name + ' creada en la hoja'); try { if (savedDate) sinPapelProgramar(name, [savedDate]); } catch (eSP) {} } });
         return postJson({ a: 'ficha', pin: pin, c: f.c }, 30000).then(function(j) {
           var d = (j && j.ok) ? fichaDecode(j.p) : null; if (!d) return;
           var merged = fichaUnion(d.log, norm), au = d.authors || {}, dcs = (d.dc || []).slice();
           if (savedDate) { var ne = norm.filter(function(e) { return e.d === savedDate; })[0]; if (ne) merged = fichaUnion([ne], merged); }
           if (delDate) { merged = merged.filter(function(e) { return e.d !== delDate; }); delete au[delDate]; if (dcs.indexOf(delDate) < 0) dcs.push(delDate); }
           if (savedDate) { au[savedDate] = fichaStampName(au[savedDate]); dcs = dcs.filter(function(x) { return x !== savedDate; }); }
-          return postJson({ a: 'ficha_guardar', pin: pin, c: f.c, n: f.n, p: fichaEncode(fichaBuild(d.p, merged, d.notes, d.texts, au, dcs, (d.hist || []).concat(fichaDiff(d.log, merged, fichaWho())).slice(-300))), rev: j.rev, r: fichaSummary(d.p, merged) }, 30000).then(function(j2) { if (j2 && j2.ok) FICHA.listAt = 0; });
+          return postJson({ a: 'ficha_guardar', pin: pin, c: f.c, n: f.n, p: fichaEncode(fichaBuild(d.p, merged, d.notes, d.texts, au, dcs, (d.hist || []).concat(fichaDiff(d.log, merged, fichaWho())).slice(-300))), rev: j.rev, r: fichaSummary(d.p, merged) }, 30000).then(function(j2) { if (j2 && j2.ok) { FICHA.listAt = 0; try { if (savedDate) sinPapelProgramar(f.n || name, [savedDate]); } catch (eSP2) {} } });
         });
       }).catch(function() {});
     }
@@ -25162,24 +25180,33 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       return rows;
     }
     function expdBuild(name, rows, fRow, pin) {
+      rows = Array.isArray(rows) ? rows : [];
+      var hasRut = !!(rows[0] && rows[0].id);
       var state = null, ficha = null, hist = null;
-      var pFicha = fRow ? postJson({ a: 'ficha', pin: pin, c: fRow.c }, 30000).then(function(j) { if (j && j.ok && j.p) ficha = fichaDecode(j.p); }).catch(function() {}) : Promise.resolve();
-      var pRut = fetchRoutine(rows[0].id).then(function(j) {
+      var pFicha = fRow ? postJson({ a: 'ficha', pin: pin, c: fRow.c }, 30000).then(function(j) {
+        if (!j || !j.ok || !j.p) throw new Error('ficha');
+        ficha = fichaDecode(j.p);
+        if (!ficha) throw new Error('ficha');
+      }) : Promise.resolve();
+      var pRut = hasRut ? fetchRoutine(rows[0].id).then(function(j) {
         if (!j || !j.ok || !j.p) throw new Error('lectura');
         if (String(j.p).indexOf(OFF_PREFIX) === 0) throw new Error('off');
         state = decodePayload('q', j.p); if (!state) throw new Error('lectura');
         if (pendDue(state)) state = pendPromote(state);
-      });
-      var pHist = fetchJson(SHARE_SCRIPT_URL + '?a=historial&id=' + encodeURIComponent(rows[0].id), { redirect: 'follow' }, 25000).then(function(h) { hist = h; }).catch(function() {});
+      }) : Promise.resolve();
+      var pHist = hasRut ? fetchJson(SHARE_SCRIPT_URL + '?a=historial&id=' + encodeURIComponent(rows[0].id), { redirect: 'follow' }, 25000).then(function(h) {
+        if (!h || !h.ok || !Array.isArray(h.sesiones)) throw new Error('historial');
+        hist = h;
+      }) : Promise.resolve();
       var prev = [];
-      var pPrev = Promise.all(rows.slice(1, 3).map(function(r) {
+      var pPrev = hasRut ? Promise.all(rows.slice(1, 3).map(function(r) {
         return fetchRoutine(r.id).then(function(j) {
           if (!j || !j.ok || !j.p) return;
           var s = decodePayload('q', String(j.p).replace(/^OFF_/, '')); if (!s) return;
           var names = expdDayNames(s.routineDays);
           if (names.length) prev.push('Plan guardado el ' + (r.f || '?') + ':\n' + names.join('\n'));
         }).catch(function() {});
-      }));
+      })) : Promise.resolve();
       return Promise.all([pFicha, pRut, pHist, pPrev]).then(function() {
         var L = [];
         L.push('EXPEDIENTE DE CLIENTE - Benessere Gym', 'Cliente: ' + name, 'Generado: ' + todayIso() + ' (automático desde el constructor)', 'Fuente: constructor de rutinas (ficha, mediciones, plan vigente, planes anteriores, asistencia y marcas)', '');
@@ -25209,6 +25236,24 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           if (nl.length) { L.push('', '[NOTAS DE LAS MEDICIONES]'); nl.forEach(function(x) { L.push(x); }); }
         } else L.push('(Sin ficha en la hoja: las mediciones salen solo de lo guardado en el plan.)');
         L.push('');
+        if (!hasRut) {
+          L.push('[ATLETA]');
+          L.push('Nombre: ' + expClean(perfil.nombre || name));
+          if (perfil.objetivo) L.push('Objetivo: ' + expClean(perfil.objetivo));
+          if (perfil.estatura) L.push('Estatura: ' + expClean(perfil.estatura));
+          if (perfil.edad) L.push('Edad: ' + expClean(perfil.edad));
+          var flog = normalizeMeasureLog((ficha && ficha.log) || []);
+          var flast = flog.length ? flog[flog.length - 1] : null;
+          if (flast) {
+            expMeasureLines(L, flast.v);
+            L.push('Fecha medicion: ' + flast.d);
+            if (ficha && ficha.authors && ficha.authors[flast.d]) L.push('Registrada por: ' + expClean(ficha.authors[flast.d]));
+            if (ficha && ficha.notes && ficha.notes[flast.d]) L.push('Nota medicion: ' + expClean(ficha.notes[flast.d]));
+          }
+          expHistoryBlocks(L, flog, flast ? flast.d : '', ficha && ficha.notes, ficha && ficha.authors);
+          L.push('', 'Cliente sin plan vigente: es cliente nuevo.');
+          return L.join('\n') + '\n';
+        }
         L.push(buildExportTextFromState(state, (ficha && ficha.log) || []).replace(/\s+$/, ''));
         // Asistencia y marcas (historial de sesiones del cliente)
         var ses = (hist && hist.ok && Array.isArray(hist.sesiones)) ? hist.sesiones.filter(function(x) { return x && !isMetaSess(x); }) : [];
@@ -25247,13 +25292,21 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       EXPD.busy = true; if (!auto) expdSet('⏳ Preparando expedientes…');
       var ok = 0, fail = [], todo = [];
       postJson({ a: 'fichas', pin: pin }, 30000).then(function(j) {
-        var fl = (j && j.ok) ? (j.fichas || []) : [];
-        var seenN = {};
+        if (!j || !j.ok) throw new Error('fichas');
+        var fl = j.fichas || [];
+        var seenN = {}, wantKeys = names ? names.map(normName) : null;
         (clientRows || []).forEach(function(r) {
           if (!r || !r.id) return; var k = normName(r.atleta);
           if (!k || k.indexOf('__') === 0 || seenN[k] || coachIsOff(r.atleta)) return;
-          if (names && names.map(normName).indexOf(k) < 0) return;
+          if (wantKeys && wantKeys.indexOf(k) < 0) return;
           seenN[k] = 1; todo.push(r.atleta);
+        });
+        fl.forEach(function(f) {
+          if (!f || !f.n) return; var k = normName(f.n);
+          if (!k || k.indexOf('__') === 0 || k === 'atleta benessere' || seenN[k] || coachIsOff(f.n)) return;
+          if (Object.keys(seenN).some(function(sk) { return nameLike(sk, f.n); })) return;
+          if (wantKeys && !wantKeys.some(function(wk) { return wk === k || nameLike(wk, f.n); })) return;
+          seenN[k] = 1; todo.push(f.n);
         });
         if (auto) todo = todo.filter(function(n) { return sigs[normName(n)] !== expdSig(n, fichaFind(n, fl)); });
         if (limit) todo = todo.slice(0, limit);
@@ -25279,6 +25332,258 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         EXPD.busy = false;
         if (auto) { EXPD.auto = false; return; }
         expdSet('⚠️ ' + ((e && e.message === 'script') ? 'Falta publicar la versión 10 del script de Google (la de los expedientes).' : 'No se pudo conectar.') + (ok ? ' Ya quedaron ' + ok + '.' : ''), true);
+      });
+    }
+
+    // ================= MEDIDAS SIN PAPEL + COPIA DE PLANES (Drive para Gemini) =================
+    var SINPAPEL_KEY = 'benessere_sinpapel_pend';
+    var SINPAPEL = { timers: {}, queue: [], busy: false, retryTimer: null };
+    function sinPapelSkipName(nm) {
+      var s = String(nm || '').trim(), k = normName(s);
+      return !s || !k || k.indexOf('__') === 0 || k === 'atleta benessere';
+    }
+    function sinPapelCanRun() {
+      if (typeof PRUEBA !== 'undefined' && PRUEBA.on) return false;
+      if (!fichaPin()) return false;
+      if (COACH && COACH.todos !== true) return false;
+      if (!COACH) { var m = coachLoadMeta(); if (m && !m.todos) return false; }
+      return true;
+    }
+    function sinPapelAuthorIsAdmin(author, adminName) {
+      var a = String(author || '').trim();
+      if (!a || /^cliente\b/i.test(a) && !/corregida por/i.test(a)) return false;
+      if (/corregida por/i.test(a)) a = a.replace(/^.*corregida por\s*/i, '').trim();
+      var ck = clCoachKey(a);
+      if (!ck) return false;
+      var ak = clCoachKey(adminName || (COACH && COACH.name) || '');
+      if (ak && ck === ak) return true;
+      return ck === 'juan' || ck === 'juancito';
+    }
+    function sinPapelLoadPend() {
+      try {
+        var o = JSON.parse(localStorage.getItem(SINPAPEL_KEY) || '{}');
+        return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+      } catch (e) { return {}; }
+    }
+    function sinPapelSavePend(o) {
+      try { localStorage.setItem(SINPAPEL_KEY, JSON.stringify(o || {})); } catch (e) {}
+    }
+    function sinPapelPutPend(nombre, fechas) {
+      var nm = String(nombre || '').trim(), k = normName(nm);
+      if (!k) return;
+      var all = sinPapelLoadPend();
+      var rec = all[k] && typeof all[k] === 'object' ? all[k] : { n: nm, d: [] };
+      rec.n = nm;
+      if (!Array.isArray(rec.d)) rec.d = [];
+      (Array.isArray(fechas) ? fechas : []).forEach(function(dt) {
+        if (isIsoDate(dt) && rec.d.indexOf(dt) < 0) rec.d.push(dt);
+      });
+      rec.d.sort();
+      all[k] = rec;
+      sinPapelSavePend(all);
+    }
+    function sinPapelDropDate(k, dt) {
+      var all = sinPapelLoadPend();
+      if (!all[k] || !Array.isArray(all[k].d)) return;
+      all[k].d = all[k].d.filter(function(x) { return x !== dt; });
+      sinPapelSavePend(all);
+    }
+    function sinPapelDropClient(k) {
+      var all = sinPapelLoadPend();
+      if (k in all) { delete all[k]; sinPapelSavePend(all); }
+    }
+    function sinPapelBuildMedText(fName, d, fecha, author) {
+      var pf = (d && d.p) || {}, entry = null;
+      (d.log || []).forEach(function(e) { if (e && e.d === fecha) entry = e; });
+      if (!entry) return '';
+      var cleanName = expClean(fName || pf.nombre || '');
+      var L = [
+        'MEDICIÓN NUEVA PARA GEMINI',
+        'Cliente: ' + cleanName,
+        'Fecha: ' + fecha,
+        'Tomada por: ' + expClean(author || (COACH && COACH.name) || 'Juan'),
+        '',
+        '[ATLETA]',
+        'Nombre: ' + expClean(pf.nombre || fName || '')
+      ];
+      [['Estatura', 'estatura'], ['Edad', 'edad'], ['Objetivo', 'objetivo'], ['Frecuencia', 'frecuencia'], ['Lesiones', 'lesiones'], ['Enfermedades', 'enfermedades'], ['Experiencia', 'experiencia'], ['Notas', 'notas']].forEach(function(r) {
+        var v = String(pf[r[1]] == null ? '' : pf[r[1]]).trim();
+        if (v && v !== '-') L.push(r[0] + ': ' + expClean(v));
+      });
+      L.push('', '[MEDICION ' + fecha + ']');
+      expMeasureLines(L, entry.v || {});
+      var nota = d.notes && d.notes[fecha] ? String(d.notes[fecha]).trim() : '';
+      if (nota) L.push('Nota: ' + expClean(nota));
+      L.push('', 'Expediente: Expediente - ' + cleanName);
+      return L.join('\n') + '\n';
+    }
+    function sinPapelWaitExpd() {
+      if (!EXPD.busy) return Promise.resolve();
+      return new Promise(function(resolve) {
+        var n = 0, t = setInterval(function() {
+          if (!EXPD.busy || ++n > 300) { clearInterval(t); resolve(); }
+        }, 250);
+      });
+    }
+    function sinPapelUpdateExpd(fName, fRow, fl, pin) {
+      if (coachIsOff(fName)) return Promise.resolve({ ok: true });
+      return sinPapelWaitExpd().then(function() {
+        return lastLinkFor(fName, pin);
+      }).then(function(rid) {
+        var rows = expdRows(fName);
+        if (!rows.length && rid) {
+          (clientRows || []).forEach(function(r) { if (r && r.id && nameLike(r.atleta, fName)) rows.push(r); });
+          if (!rows.length) rows = [{ id: rid, atleta: fName, f: '' }];
+        }
+        return sinPapelWaitExpd().then(function() {
+          return expdBuild(fName, rows, fRow, pin).then(function(txt) {
+            return postJson({ a: 'expediente_guardar', pin: pin, n: fName, t: txt }, 60000).then(function(jj) {
+              if (jj && jj.ok) {
+                var sigs = expdSigs();
+                sigs[normName(fName)] = expdSig(fName, fichaFind(fName, fl) || fRow);
+                expdSigSave(sigs);
+                return { ok: true };
+              }
+              return { ok: false, error: (jj && jj.error) || 'error' };
+            });
+          });
+        });
+      }).catch(function(e) {
+        if (e && e.message === 'off') return { ok: true };
+        return { ok: false, error: (e && e.message) || 'red' };
+      });
+    }
+    function sinPapelProgramar(nombre, fechas) {
+      if (!sinPapelCanRun() || sinPapelSkipName(nombre)) return;
+      var nm = String(nombre).trim(), k = normName(nm);
+      sinPapelPutPend(nm, fechas);
+      if (SINPAPEL.timers[k]) clearTimeout(SINPAPEL.timers[k]);
+      SINPAPEL.timers[k] = setTimeout(function() {
+        delete SINPAPEL.timers[k];
+        sinPapelEnviar(nm);
+      }, 8000);
+    }
+    function sinPapelEnviar(nombre) {
+      if (!sinPapelCanRun() || sinPapelSkipName(nombre)) return Promise.resolve(false);
+      var nm = String(nombre).trim(), k = normName(nm);
+      if (SINPAPEL.timers[k]) { clearTimeout(SINPAPEL.timers[k]); delete SINPAPEL.timers[k]; }
+      if (SINPAPEL.queue.indexOf(k) < 0) SINPAPEL.queue.push(k);
+      return sinPapelDrain();
+    }
+    function sinPapelDrain() {
+      if (SINPAPEL.busy) return Promise.resolve(false);
+      if (!sinPapelCanRun() || !SINPAPEL.queue.length) return Promise.resolve(true);
+      var k = SINPAPEL.queue.shift();
+      var all = sinPapelLoadPend(), rec = all[k];
+      if (!rec) return sinPapelDrain();
+      SINPAPEL.busy = true;
+      var pin = fichaPin(), targetName = rec.n || k, pendingDates = Array.isArray(rec.d) ? rec.d.slice() : [];
+      var sentMed = 0, hadFail = false, permDenied = false, invalidPin = false;
+      return postJson({ a: 'fichas', pin: pin }, 30000).then(function(jf) {
+        if (!jf || !jf.ok) {
+          if (jf && jf.error === 'pin') invalidPin = true;
+          else if (jf && (jf.error === 'permiso' || jf.error === 'no-permiso')) permDenied = true;
+          else hadFail = true;
+          return;
+        }
+        var fl = jf.fichas || [], fRow = fichaFind(targetName, fl);
+        if (!fRow) { sinPapelDropClient(k); return; }
+        return postJson({ a: 'ficha', pin: pin, c: fRow.c }, 30000).then(function(j) {
+          if (!j || !j.ok || !j.p) {
+            if (j && j.error === 'pin') invalidPin = true;
+            else if (j && (j.error === 'permiso' || j.error === 'no-permiso')) permDenied = true;
+            else hadFail = true;
+            return;
+          }
+          var d = fichaDecode(j.p);
+          if (!d) { hadFail = true; return; }
+          var fName = fRow.n || j.n || (d.p && d.p.nombre) || targetName;
+          var adminName = (COACH && COACH.todos && COACH.name) ? COACH.name : '';
+          var di = 0;
+          function nextDate() {
+            if (di >= pendingDates.length || invalidPin || permDenied) return Promise.resolve();
+            var dt = pendingDates[di++];
+            var inLog = (d.log || []).some(function(e) { return e && e.d === dt; });
+            var au = (d.authors && d.authors[dt]) || '';
+            if (!inLog || !sinPapelAuthorIsAdmin(au, adminName)) {
+              sinPapelDropDate(k, dt);
+              return nextDate();
+            }
+            var txt = sinPapelBuildMedText(fName, d, dt, au);
+            if (!txt) { sinPapelDropDate(k, dt); return nextDate(); }
+            return postJson({ a: 'medicion_gemini', pin: pin, n: fName, d: dt, t: txt }, 45000).then(function(jm) {
+              if (jm && jm.ok) { sentMed++; sinPapelDropDate(k, dt); }
+              else if (jm && jm.error === 'pin') invalidPin = true;
+              else if (jm && (jm.error === 'permiso' || jm.error === 'no-permiso')) permDenied = true;
+              else hadFail = true;
+            }).catch(function() { hadFail = true; }).then(nextDate);
+          }
+          return nextDate().then(function() {
+            if (invalidPin || permDenied) return;
+            return sinPapelUpdateExpd(fName, fRow, fl, pin).then(function(re) {
+              if (!re || !re.ok) {
+                if (re && re.error === 'pin') invalidPin = true;
+                else if (re && (re.error === 'permiso' || re.error === 'no-permiso')) permDenied = true;
+                else hadFail = true;
+              }
+            });
+          });
+        });
+      }).catch(function() { hadFail = true; }).then(function() {
+        SINPAPEL.busy = false;
+        if (permDenied) {
+          sinPapelDropClient(k);
+        } else if (invalidPin) {
+          SINPAPEL.queue = [];
+          coachInvalidPin();
+          return false;
+        } else if (!hadFail) {
+          var curAll = sinPapelLoadPend();
+          if (curAll[k] && (!curAll[k].d || !curAll[k].d.length)) sinPapelDropClient(k);
+          if (sentMed > 0) showToastTop('📁 Medición lista para Gemini');
+        } else {
+          showToastTop('⚠️ La medición quedó en la ficha, pero no llegó a Drive. Se reintenta sola.');
+          sinPapelAutoRetry();
+        }
+        return sinPapelDrain();
+      });
+    }
+    function sinPapelAutoRetry() {
+      if (SINPAPEL.retryTimer) return;
+      SINPAPEL.retryTimer = setTimeout(function() {
+        SINPAPEL.retryTimer = null;
+        sinPapelReintentar();
+      }, 60000);
+    }
+    function sinPapelReintentar() {
+      if (!sinPapelCanRun()) return;
+      if (COACH && COACH.todos !== true) return;
+      var all = sinPapelLoadPend(), ks = Object.keys(all);
+      if (!ks.length) return;
+      ks.forEach(function(k) {
+        if (all[k] && !SINPAPEL.timers[k] && SINPAPEL.queue.indexOf(k) < 0) SINPAPEL.queue.push(k);
+      });
+      sinPapelDrain();
+    }
+    function planCopia(nombre, state) {
+      if (typeof PRUEBA !== 'undefined' && PRUEBA.on) return Promise.resolve(false);
+      var pin = fichaPin();
+      if (!pin || !state) return Promise.resolve(false);
+      if (state.coachMsgTitle === '__CLASES__' || (state.configFeatures && state.configFeatures.uso === 'c')) return Promise.resolve(false);
+      var nm = String(nombre || state.clientName || '').trim();
+      if (sinPapelSkipName(nm) || normName(nm) === 'clases') return Promise.resolve(false);
+      var txt = '';
+      try { txt = buildExportTextFromState(state, []); } catch (e) { return Promise.resolve(false); }
+      if (!txt) return Promise.resolve(false);
+      return postJson({ a: 'plan_copia', pin: pin, n: nm, t: txt }, 45000).then(function(j) {
+        if (j && j.ok) return true;
+        if (j && j.error === 'pin') { coachInvalidPin(); return false; }
+        if (j && (j.error === 'permiso' || j.error === 'no-permiso')) return false;
+        showToastTop('⚠️ El plan se envió, pero la copia no llegó a Drive.');
+        return false;
+      }).catch(function() {
+        showToastTop('⚠️ El plan se envió, pero la copia no llegó a Drive.');
+        return false;
       });
     }
 
