@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-22-c';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-22-d';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -25337,7 +25337,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
 
     // ================= MEDIDAS SIN PAPEL + COPIA DE PLANES (Drive para Gemini) =================
     var SINPAPEL_KEY = 'benessere_sinpapel_pend';
-    var SINPAPEL = { timers: {}, queue: [], busy: false, retryTimer: null };
+    var SINPAPEL = { timers: {}, queue: [], busy: false, retryTimer: null, retryStep: {}, warned: {} };
     function sinPapelSkipName(nm) {
       var s = String(nm || '').trim(), k = normName(s);
       return !s || !k || k.indexOf('__') === 0 || k === 'atleta benessere';
@@ -25372,31 +25372,55 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var nm = String(nombre || '').trim(), k = normName(nm);
       if (!k) return;
       var all = sinPapelLoadPend();
-      var rec = all[k] && typeof all[k] === 'object' ? all[k] : { n: nm, d: [] };
+      var rec = all[k] && typeof all[k] === 'object' ? all[k] : { n: nm, d: [], v: 0, dv: {} };
       rec.n = nm;
       if (!Array.isArray(rec.d)) rec.d = [];
+      if (!rec.dv || typeof rec.dv !== 'object' || Array.isArray(rec.dv)) rec.dv = {};
+      rec.v = (Number(rec.v) || 0) + 1;
       (Array.isArray(fechas) ? fechas : []).forEach(function(dt) {
-        if (isIsoDate(dt) && rec.d.indexOf(dt) < 0) rec.d.push(dt);
+        if (isIsoDate(dt)) {
+          if (rec.d.indexOf(dt) < 0) rec.d.push(dt);
+          rec.dv[dt] = rec.v;
+        }
       });
       rec.d.sort();
       all[k] = rec;
       sinPapelSavePend(all);
     }
-    function sinPapelDropDate(k, dt) {
-      var all = sinPapelLoadPend();
-      if (!all[k] || !Array.isArray(all[k].d)) return;
-      all[k].d = all[k].d.filter(function(x) { return x !== dt; });
+    function sinPapelDateVer(rec, dt) {
+      if (!rec) return 0;
+      return (rec.dv && typeof rec.dv === 'object' && rec.dv[dt] != null) ? (Number(rec.dv[dt]) || 0) : 0;
+    }
+    function sinPapelDropDateIfUnchanged(k, dt, snapDv) {
+      var all = sinPapelLoadPend(), rec = all[k];
+      if (!rec || !Array.isArray(rec.d)) return false;
+      var curDv = sinPapelDateVer(rec, dt);
+      if (curDv !== (Number(snapDv) || 0)) return false;
+      rec.d = rec.d.filter(function(x) { return x !== dt; });
+      if (rec.dv && typeof rec.dv === 'object') delete rec.dv[dt];
       sinPapelSavePend(all);
+      return true;
     }
     function sinPapelDropClient(k) {
       var all = sinPapelLoadPend();
       if (k in all) { delete all[k]; sinPapelSavePend(all); }
     }
-    function sinPapelBuildMedText(fName, d, fecha, author) {
+    function sinPapelDropClientIfUnchanged(k, snapV) {
+      var all = sinPapelLoadPend(), rec = all[k];
+      if (!rec) return true;
+      var curV = Number(rec.v) || 0;
+      if (curV !== (Number(snapV) || 0)) return false;
+      if (Array.isArray(rec.d) && rec.d.length) return false;
+      delete all[k];
+      sinPapelSavePend(all);
+      return true;
+    }
+    function sinPapelBuildMedText(fName, d, fecha, author, expdName) {
       var pf = (d && d.p) || {}, entry = null;
       (d.log || []).forEach(function(e) { if (e && e.d === fecha) entry = e; });
       if (!entry) return '';
       var cleanName = expClean(fName || pf.nombre || '');
+      var cleanExpd = expClean(expdName || fName || pf.nombre || '');
       var L = [
         'MEDICIÓN NUEVA PARA GEMINI',
         'Cliente: ' + cleanName,
@@ -25414,8 +25438,32 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       expMeasureLines(L, entry.v || {});
       var nota = d.notes && d.notes[fecha] ? String(d.notes[fecha]).trim() : '';
       if (nota) L.push('Nota: ' + expClean(nota));
-      L.push('', 'Expediente: Expediente - ' + cleanName);
+      L.push('', 'Expediente: Expediente - ' + cleanExpd);
       return L.join('\n') + '\n';
+    }
+    function sinPapelResolveLinks(fName, pin) {
+      return postJson({ a: 'listar', pin: pin }, 30000).then(function(jl) {
+        if (!jl || !jl.ok) return { ok: false, error: (jl && jl.error) || 'listar' };
+        clientRows = jl.rutinas || [];
+        var n = normName(fName), exact = [];
+        (clientRows || []).forEach(function(r) {
+          if (r && r.id && normName(r.atleta) === n) exact.push(r);
+        });
+        if (exact.length) return { ok: true, rows: exact, expdName: exact[0].atleta || fName, ambig: false };
+        var likeRows = [], nombres = {};
+        (clientRows || []).forEach(function(r) {
+          if (!r || !r.id) return;
+          var ak = normName(r.atleta);
+          if (!ak || ak.indexOf('__') === 0) return;
+          if (nameLike(r.atleta, fName)) { likeRows.push(r); nombres[ak] = 1; }
+        });
+        var nKeys = Object.keys(nombres).length;
+        if (nKeys === 1) return { ok: true, rows: likeRows, expdName: likeRows[0].atleta || fName, ambig: false };
+        if (nKeys > 1) return { ok: true, rows: [], expdName: fName, ambig: true };
+        return { ok: true, rows: [], expdName: fName, ambig: false };
+      }).catch(function(e) {
+        return { ok: false, error: (e && e.message) || 'red' };
+      });
     }
     function sinPapelWaitExpd() {
       if (!EXPD.busy) return Promise.resolve();
@@ -25425,22 +25473,22 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         }, 250);
       });
     }
-    function sinPapelUpdateExpd(fName, fRow, fl, pin) {
+    function sinPapelUpdateExpd(fName, fRow, fl, pin, resolved) {
       if (coachIsOff(fName)) return Promise.resolve({ ok: true });
       return sinPapelWaitExpd().then(function() {
-        return lastLinkFor(fName, pin);
-      }).then(function(rid) {
-        var rows = expdRows(fName);
-        if (!rows.length && rid) {
-          (clientRows || []).forEach(function(r) { if (r && r.id && nameLike(r.atleta, fName)) rows.push(r); });
-          if (!rows.length) rows = [{ id: rid, atleta: fName, f: '' }];
-        }
+        return resolved ? Promise.resolve(resolved) : sinPapelResolveLinks(fName, pin);
+      }).then(function(lk) {
+        if (!lk || !lk.ok) return { ok: false, error: (lk && lk.error) || 'listar' };
+        if (lk.ambig) return { ok: true };
+        var rows = lk.rows || [];
+        var expdName = rows.length ? (rows[0].atleta || fName) : fName;
+        if (coachIsOff(expdName)) return { ok: true };
         return sinPapelWaitExpd().then(function() {
-          return expdBuild(fName, rows, fRow, pin).then(function(txt) {
-            return postJson({ a: 'expediente_guardar', pin: pin, n: fName, t: txt }, 60000).then(function(jj) {
+          return expdBuild(expdName, rows, fRow, pin).then(function(txt) {
+            return postJson({ a: 'expediente_guardar', pin: pin, n: expdName, t: txt }, 60000).then(function(jj) {
               if (jj && jj.ok) {
                 var sigs = expdSigs();
-                sigs[normName(fName)] = expdSig(fName, fichaFind(fName, fl) || fRow);
+                sigs[normName(expdName)] = expdSig(expdName, fichaFind(expdName, fl) || fRow);
                 expdSigSave(sigs);
                 return { ok: true };
               }
@@ -25477,8 +25525,9 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       var all = sinPapelLoadPend(), rec = all[k];
       if (!rec) return sinPapelDrain();
       SINPAPEL.busy = true;
-      var pin = fichaPin(), targetName = rec.n || k, pendingDates = Array.isArray(rec.d) ? rec.d.slice() : [];
+      var pin = fichaPin(), targetName = rec.n || k;
       var sentMed = 0, hadFail = false, permDenied = false, invalidPin = false;
+      var snapV = Number(rec.v) || 0, snapDv = {}, pendingDates = [];
       return postJson({ a: 'fichas', pin: pin }, 30000).then(function(jf) {
         if (!jf || !jf.ok) {
           if (jf && jf.error === 'pin') invalidPin = true;
@@ -25489,6 +25538,12 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         var fl = jf.fichas || [], fRow = fichaFind(targetName, fl);
         if (!fRow) { sinPapelDropClient(k); return; }
         return postJson({ a: 'ficha', pin: pin, c: fRow.c }, 30000).then(function(j) {
+          var curRec = sinPapelLoadPend()[k];
+          if (!curRec) return;
+          snapV = Number(curRec.v) || 0;
+          pendingDates = Array.isArray(curRec.d) ? curRec.d.slice() : [];
+          snapDv = {};
+          pendingDates.forEach(function(dt) { snapDv[dt] = sinPapelDateVer(curRec, dt); });
           if (!j || !j.ok || !j.p) {
             if (j && j.error === 'pin') invalidPin = true;
             else if (j && (j.error === 'permiso' || j.error === 'no-permiso')) permDenied = true;
@@ -25498,62 +25553,86 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           var d = fichaDecode(j.p);
           if (!d) { hadFail = true; return; }
           var fName = fRow.n || j.n || (d.p && d.p.nombre) || targetName;
-          var adminName = (COACH && COACH.todos && COACH.name) ? COACH.name : '';
-          var di = 0;
-          function nextDate() {
-            if (di >= pendingDates.length || invalidPin || permDenied) return Promise.resolve();
-            var dt = pendingDates[di++];
-            var inLog = (d.log || []).some(function(e) { return e && e.d === dt; });
-            var au = (d.authors && d.authors[dt]) || '';
-            if (!inLog || !sinPapelAuthorIsAdmin(au, adminName)) {
-              sinPapelDropDate(k, dt);
-              return nextDate();
-            }
-            var txt = sinPapelBuildMedText(fName, d, dt, au);
-            if (!txt) { sinPapelDropDate(k, dt); return nextDate(); }
-            return postJson({ a: 'medicion_gemini', pin: pin, n: fName, d: dt, t: txt }, 45000).then(function(jm) {
-              if (jm && jm.ok) { sentMed++; sinPapelDropDate(k, dt); }
-              else if (jm && jm.error === 'pin') invalidPin = true;
-              else if (jm && (jm.error === 'permiso' || jm.error === 'no-permiso')) permDenied = true;
+          return sinPapelResolveLinks(fName, pin).then(function(lk) {
+            if (!lk || !lk.ok) {
+              if (lk && lk.error === 'pin') invalidPin = true;
+              else if (lk && (lk.error === 'permiso' || lk.error === 'no-permiso')) permDenied = true;
               else hadFail = true;
-            }).catch(function() { hadFail = true; }).then(nextDate);
-          }
-          return nextDate().then(function() {
-            if (invalidPin || permDenied) return;
-            return sinPapelUpdateExpd(fName, fRow, fl, pin).then(function(re) {
-              if (!re || !re.ok) {
-                if (re && re.error === 'pin') invalidPin = true;
-                else if (re && (re.error === 'permiso' || re.error === 'no-permiso')) permDenied = true;
-                else hadFail = true;
+              return;
+            }
+            var expdName = (lk.rows && lk.rows.length) ? (lk.rows[0].atleta || fName) : fName;
+            var adminName = (COACH && COACH.todos && COACH.name) ? COACH.name : '';
+            var di = 0;
+            function nextDate() {
+              if (di >= pendingDates.length || invalidPin || permDenied) return Promise.resolve();
+              var dt = pendingDates[di++];
+              var inLog = (d.log || []).some(function(e) { return e && e.d === dt; });
+              var au = (d.authors && d.authors[dt]) || '';
+              if (!inLog || !sinPapelAuthorIsAdmin(au, adminName)) {
+                sinPapelDropDateIfUnchanged(k, dt, snapDv[dt]);
+                return nextDate();
               }
+              var txt = sinPapelBuildMedText(fName, d, dt, au, expdName);
+              if (!txt) { sinPapelDropDateIfUnchanged(k, dt, snapDv[dt]); return nextDate(); }
+              return postJson({ a: 'medicion_gemini', pin: pin, n: fName, d: dt, t: txt }, 45000).then(function(jm) {
+                if (jm && jm.ok) { sentMed++; sinPapelDropDateIfUnchanged(k, dt, snapDv[dt]); }
+                else if (jm && jm.error === 'pin') invalidPin = true;
+                else if (jm && (jm.error === 'permiso' || jm.error === 'no-permiso')) permDenied = true;
+                else hadFail = true;
+              }).catch(function() { hadFail = true; }).then(nextDate);
+            }
+            return nextDate().then(function() {
+              if (invalidPin || permDenied) return;
+              return sinPapelUpdateExpd(fName, fRow, fl, pin, lk).then(function(re) {
+                if (!re || !re.ok) {
+                  if (re && re.error === 'pin') invalidPin = true;
+                  else if (re && (re.error === 'permiso' || re.error === 'no-permiso')) permDenied = true;
+                  else hadFail = true;
+                }
+              });
             });
           });
         });
       }).catch(function() { hadFail = true; }).then(function() {
         SINPAPEL.busy = false;
         if (permDenied) {
+          delete SINPAPEL.warned[k];
+          delete SINPAPEL.retryStep[k];
           sinPapelDropClient(k);
         } else if (invalidPin) {
           SINPAPEL.queue = [];
           coachInvalidPin();
           return false;
         } else if (!hadFail) {
-          var curAll = sinPapelLoadPend();
-          if (curAll[k] && (!curAll[k].d || !curAll[k].d.length)) sinPapelDropClient(k);
+          var dropped = sinPapelDropClientIfUnchanged(k, snapV);
+          delete SINPAPEL.warned[k];
+          delete SINPAPEL.retryStep[k];
           if (sentMed > 0) showToastTop('📁 Medición lista para Gemini');
+          if (!dropped && !SINPAPEL.timers[k] && SINPAPEL.queue.indexOf(k) < 0) SINPAPEL.queue.push(k);
         } else {
-          showToastTop('⚠️ La medición quedó en la ficha, pero no llegó a Drive. Se reintenta sola.');
-          sinPapelAutoRetry();
+          if (!SINPAPEL.warned[k]) {
+            SINPAPEL.warned[k] = 1;
+            showToastTop('⚠️ La medición quedó en la ficha, pero no llegó a Drive. Se reintenta sola.');
+          }
+          sinPapelAutoRetry(k);
         }
         return sinPapelDrain();
       });
     }
-    function sinPapelAutoRetry() {
+    function sinPapelAutoRetry(k) {
+      var step = (k && SINPAPEL.retryStep[k]) || 0;
+      if (k) SINPAPEL.retryStep[k] = step + 1;
       if (SINPAPEL.retryTimer) return;
+      var minStep = step;
+      Object.keys(SINPAPEL.retryStep).forEach(function(ck) {
+        var st = Math.max(0, (SINPAPEL.retryStep[ck] || 1) - 1);
+        if (st < minStep) minStep = st;
+      });
+      var ms = minStep === 0 ? 60000 : (minStep === 1 ? 300000 : 900000);
       SINPAPEL.retryTimer = setTimeout(function() {
         SINPAPEL.retryTimer = null;
         sinPapelReintentar();
-      }, 60000);
+      }, ms);
     }
     function sinPapelReintentar() {
       if (!sinPapelCanRun()) return;
