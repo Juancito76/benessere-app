@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-19-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-22-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -8605,6 +8605,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
 
       var isShort = link.indexOf('#i=') !== -1;
       if (isShort) { try { espDone(state.clientName); } catch (eE) {} }
+      if (isShort) { try { fichaObjetivoDesdeRutina(state.clientName, state.measures && state.measures.m_objetivo); } catch (eO) {} }
       if (isShort) { try { tcActivarEnlace(link.split('#i=')[1]); } catch (eA) {} }
       if (isShort) {   // si el cliente activó las notificaciones, se entera en el momento
         pushAvisar(link.split('#i=')[1], (modo === 'mismo' && !state.pushNueva) ? { que: 'rutina' } : { que: 'nueva', inicia: state.startDate }).then(function(n) {
@@ -20576,9 +20577,19 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
       } catch (eP) { await appAlert('No se pudo preparar el cambio.'); return; }
       var btn = document.getElementById('btn_update_routine');
       btn.disabled = true; btn.innerText = 'Actualizando…';
+      var prevObj = '', newObj = String((state.measures && state.measures.m_objetivo) || '').trim();
+      if (newObj === '-') newObj = '';
       // Siempre se parte de lo último que hay en la hoja para preservar rutina en espera, fases, mensajes directos y pesaje
       var prep = fetchRoutine(editingRoutine.id).then(function(jj) {
         if (!jj || !jj.ok || !jj.p) throw new Error('respuesta');
+        try {
+          var curPrev = decodePayload('q', jj.p);
+          if (curPrev) {
+            var basePrev = editWaiting ? curPrev.next : (pendDue(curPrev) ? pendPromote(curPrev) : curPrev);
+            prevObj = String((basePrev && basePrev.measures && basePrev.measures.m_objetivo) || '').trim();
+            if (prevObj === '-') prevObj = '';
+          }
+        } catch (eObj) {}
         if (editWaiting) {
           // La fecha de inicio de la rutina en espera NO se toca al editarla: se conserva la que ya tenía (si no, tomaba la «Fecha» del texto o del formulario y se adelantaba)
           try { var cur0 = decodePayload('q', jj.p); if (cur0 && cur0.next && isIsoDate(cur0.next.startDate)) state.startDate = cur0.next.startDate; } catch (eK) {}
@@ -20604,6 +20615,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
         btn.disabled = false;
         if (j && j.ok) {
           try { coachCacheSet(editingRoutine.id, payloadText); } catch (eC) {}
+          if (newObj && newObj !== prevObj) { try { fichaObjetivoDesdeRutina(editingRoutine.name, newObj); } catch (eO2) {} }
           if (!editWaiting) pushAvisarToast(editingRoutine.id, { que: 'rutina' });
           var t = new Date();
           showEditBanner('✅ Actualizada a las ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + '. ' + (editingRoutine.name || 'El cliente') + (editWaiting ? ' verá la rutina nueva cuando llegue su fecha de inicio.' : ' la verá al abrir su enlace.'));
@@ -24841,6 +24853,66 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
           return postJson({ a: 'ficha_guardar', pin: pin, c: f.c, n: f.n, p: fichaEncode(fichaBuild(d.p, merged, d.notes, d.texts, au, dcs, (d.hist || []).concat(fichaDiff(d.log, merged, fichaWho())).slice(-300))), rev: j.rev, r: fichaSummary(d.p, merged) }, 30000).then(function(j2) { if (j2 && j2.ok) FICHA.listAt = 0; });
         });
       }).catch(function() {});
+    }
+    // Objetivo de una rutina recién enviada o actualizada: se refleja solo en el campo objetivo de la ficha existente, sin tocar el resto del perfil ni mediciones
+    function fichaObjetivoDesdeRutina(nombre, objetivo) {
+      if (typeof PRUEBA !== 'undefined' && PRUEBA.on) return Promise.resolve(false);
+      var pin = fichaPin();
+      var nm = String(nombre || '').trim(), obj = String(objetivo || '').trim();
+      if (!pin || !nm || normName(nm) === 'atleta benessere' || !obj || obj === '-') return Promise.resolve(false);
+      function waitLoading() {
+        if (!FICHA.loading) return Promise.resolve();
+        return new Promise(function(resolve) {
+          var n = 0, t = setInterval(function() {
+            if (!FICHA.loading || ++n > 150) { clearInterval(t); resolve(); }
+          }, 200);
+        });
+      }
+      function waitOpenSave(code) {
+        if (FICHA.c !== code || (!FICHA.saving && !FICHA.dirty)) return Promise.resolve();
+        return new Promise(function(resolve) {
+          var n = 0, t = setInterval(function() {
+            if (FICHA.c !== code || (!FICHA.saving && !FICHA.dirty) || ++n > 150) { clearInterval(t); resolve(); }
+          }, 200);
+        });
+      }
+      return waitLoading().then(function() {
+        return fichaLoadList(true);
+      }).then(function() {
+        var f = fichaFind(nm);
+        if (!f) return false;
+        var code = f.c, fname = f.n;
+        function attempt(retried) {
+          return waitOpenSave(code).then(function() {
+            return postJson({ a: 'ficha', pin: pin, c: code }, 30000);
+          }).then(function(j) {
+            var d = (j && j.ok) ? fichaDecode(j.p) : null;
+            if (!d) { if (j && !j.ok) showToastTop('⚠️ No se pudo actualizar el objetivo en la ficha.'); return false; }
+            var curObj = String((d.p && d.p.objetivo) || '').trim();
+            if (curObj === obj) return false;
+            var pf = JSON.parse(JSON.stringify(d.p || {}));
+            pf.objetivo = obj;
+            var payload = fichaEncode(fichaBuild(pf, d.log, d.notes, d.texts, d.authors, d.dc, d.hist));
+            if (payload.length > 44000) { showToastTop('⚠️ No se pudo actualizar el objetivo en la ficha.'); return false; }
+            return postJson({ a: 'ficha_guardar', pin: pin, c: code, n: fname, p: payload, rev: j.rev, r: fichaSummary(pf, d.log) }, 30000).then(function(j2) {
+              if (j2 && j2.ok) {
+                if (FICHA.c === code) FICHA.rev = j2.rev || FICHA.rev;
+                FICHA.listAt = 0;
+                showToastTop('🎯 Objetivo actualizado en la ficha de ' + nm);
+                return true;
+              }
+              if (j2 && j2.error === 'conflicto' && !retried) return attempt(true);
+              if (j2 && j2.error === 'pin') coachInvalidPin();
+              showToastTop('⚠️ No se pudo actualizar el objetivo en la ficha.');
+              return false;
+            });
+          });
+        }
+        return attempt(false);
+      }).catch(function() {
+        showToastTop('⚠️ No se pudo actualizar el objetivo en la ficha.');
+        return false;
+      });
     }
 
     // ----- visor de la ficha (enlace privado, PDF) -----
