@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <script>
-    var APP_VERSION = '2026-12-22-a';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
+    var APP_VERSION = '2026-12-22-b';   // se cambia en cada entrega. IMPORTANTE: esta debe ser la PRIMERA vez que aparece este texto en el archivo (así se lee la versión publicada)
     // Manifest para Android armado al abrir la página: así el ícono y el nombre salen bien y, al instalarla, se abre ESTA misma rutina (su enlace), no la página en blanco
     (function() {
       try {
@@ -24896,7 +24896,7 @@ Estacion: Sentadilla sumo | Reps: 40 s | Tempo: 3-2-1 | Video: https://youtu.be/
             if (payload.length > 44000) { showToastTop('⚠️ No se pudo actualizar el objetivo en la ficha.'); return false; }
             return postJson({ a: 'ficha_guardar', pin: pin, c: code, n: fname, p: payload, rev: j.rev, r: fichaSummary(pf, d.log) }, 30000).then(function(j2) {
               if (j2 && j2.ok) {
-                if (FICHA.c === code) FICHA.rev = j2.rev || FICHA.rev;
+                if (FICHA.c === code && FICHA.rev === j.rev) FICHA.rev = j2.rev || FICHA.rev;
                 FICHA.listAt = 0;
                 showToastTop('🎯 Objetivo actualizado en la ficha de ' + nm);
                 return true;
